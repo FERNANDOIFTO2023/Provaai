@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/api/classes/{classId}/materials/{materialId}', [\App\Http\Controllers\ClassMaterialsController::class, 'remove'])->whereUuid(['classId', 'materialId']);
     Route::get('/api/classes/{classId}/materials/{materialId}', [\App\Http\Controllers\ClassMaterialsController::class, 'download'])->whereUuid(['classId', 'materialId']);
     Route::post('/api/students/import', \App\Http\Controllers\StudentImportController::class)->middleware('throttle:20,1');
+    Route::post('/api/students/import-existing', \App\Http\Controllers\ExistingStudentImportController::class)->middleware('throttle:20,1');
     Route::post('/api/data/{resource}', [RecordsController::class, 'handle']);
     Route::post('/api/actions/{action}', [ActionsController::class, 'handle']);
     Route::post('/api/files/{bucket}', [DocumentsController::class, 'upload']);

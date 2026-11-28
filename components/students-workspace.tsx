@@ -26,7 +26,7 @@ export default function StudentsWorkspace({ students, classes, exams, busy, demo
     <div className="page-heading"><div><span className="eyebrow">CADA ALUNO, UMA POSSIBILIDADE</span>
       <h1>Alunos<span>.</span></h1><p>Encontre os perfis, acompanhe os vínculos e compartilhe uma cópia com outro professor.</p>
     </div></div>
-    <StudentImport classes={classes} busy={busy} demo={demo} onImported={students => {
+    <StudentImport students={students} classes={classes} busy={busy} demo={demo} onImported={students => {
       setClassId(students[0]?.class_id ?? ''); setStatus('active'); setQuery(''); onImported(students);
     }} />
     <div className="library-filters">

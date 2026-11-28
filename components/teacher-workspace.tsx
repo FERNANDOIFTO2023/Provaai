@@ -1683,6 +1683,7 @@ export default function TeacherWorkspace({
             </p>
           )}
           {modal === 'import-students' && active && <StudentImport key={active.id}
+            students={data.students}
             classes={data.classes} classRoom={active} busy={busy || generation.busy} demo={demo}
             onImported={students => {
               setData(previous => ({ ...previous, students: [...students, ...previous.students] }));

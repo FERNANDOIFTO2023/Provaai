@@ -112,6 +112,10 @@
 .student-import-table th, .student-import-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; max-width: 300px; }
 .student-import-table th { position: sticky; top: 0; background: #f2edf9; }
 .student-import .student-import-success { margin: 0 24px 24px; padding: 14px; background: #e0f8f1; color: #145d4b; border-radius: 10px; }
+/* A seleção interna separa a confirmação dos campos e mantém o retorno legível no celular. */
+.existing-student-import .student-import-body > .student-import-actions { margin-top: 20px; }
+.existing-student-import .student-import-body > .student-import-success,
+.existing-student-import .student-import-body > .error { margin: 16px 0 0; }
 @media (max-width: 600px) {
   .student-import-heading, .student-import-body { padding: 18px; }
   .student-import-heading > .overview-symbol { display: none; }

@@ -8,7 +8,7 @@ import { demoData } from '../../lib/model.ts';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const artifacts = resolve(root, 'docs/relatorios/2026-11-23-importacao-alunos');
+const artifacts = resolve(root, process.env.STUDENT_IMPORT_SCREENSHOT_DIR || 'docs/relatorios/2026-11-28-importacao-aluno-cadastrado');
 await mkdir(artifacts, { recursive: true });
 const publicDir = resolve(root, 'public');
 const manifest = JSON.parse(await readFile(resolve(publicDir, 'build/manifest.json'), 'utf8'));
@@ -41,12 +41,20 @@ try {
     const data = demoData();
     data.classes[2].archived_at = '2026-11-01T00:00:00Z';
     let reject = true, imports = 0, requests = 0, expectedClass = 'c1', importedName = 'Aluno Importado';
+    let existingReject = true, existingImports = 0;
     await page.route('**/api/**', async route => {
       const path = new URL(route.request().url()).pathname;
       const fulfill = json => route.fulfill({ json });
       if (path === '/api/auth/session') return fulfill({ session: { user: { id: 'visual', email: 'professor@example.test', user_metadata: {} }, access_token: `fixture.${Buffer.from(JSON.stringify({ sub: 'visual', session_id: 'fixture' })).toString('base64url')}.fixture` } });
       if (path === '/api/config') return fulfill({ aiConfigured: true });
       if (path === '/api/exam-batch') return fulfill({ batch: null });
+      if (path === '/api/students/import-existing') {
+        assert.deepEqual(route.request().postDataJSON(), { student_id: 's1', class_id: 'c2' });
+        if (existingReject) return route.fulfill({ status: 409, json: { message: 'Já existe um aluno com esse nome na turma, ativo ou inativo.' } });
+        existingImports++;
+        await new Promise(resolve => setTimeout(resolve, 250));
+        return route.fulfill({ status: 201, json: { count: 1, students: [{ ...data.students[0], id: 'copia-s1', class_id: 'c2', code: 'A003', archived_at: null }] } });
+      }
       if (path === '/api/students/import') {
         requests++;
         const multipart = route.request().postDataBuffer().toString();
@@ -72,6 +80,35 @@ try {
     const menu = page.getByRole('button', { name: 'Abrir menu', exact: true });
     if (await menu.isVisible()) await menu.click();
     await page.locator('.sidebar').getByRole('button', { name: /^Alunos(?:\s*\d+)?$/ }).click();
+    const existingPanel = page.getByRole('region', { name: 'Importar aluno já cadastrado', exact: true });
+    await existingPanel.getByRole('button', { name: 'Importar aluno cadastrado', exact: true }).click();
+    const existingTarget = existingPanel.getByLabel('Turma de destino do aluno');
+    const existingSource = existingPanel.getByLabel('Aluno de origem');
+    const existingConfirm = existingPanel.getByRole('button', { name: 'Confirmar importação do aluno', exact: true });
+    assert.equal(await existingConfirm.isDisabled(), true);
+    assert.equal(await existingTarget.locator('option').count(), 3, 'Não oferece destino arquivado');
+    await existingTarget.selectOption('c2');
+    await existingPanel.getByLabel('Buscar aluno cadastrado').fill('Ana Clara');
+    await existingSource.selectOption('s1');
+    await existingPanel.getByRole('heading', { name: 'Confira o perfil de Ana Clara Martins' }).waitFor();
+    await existingTarget.selectOption('c1');
+    assert.equal(await existingSource.inputValue(), '', 'Trocar destino limpa a confirmação');
+    assert.equal(await existingSource.locator('option[value="s1"]').count(), 0, 'Não oferece aluno da própria turma');
+    await existingTarget.selectOption('c2');
+    await existingSource.selectOption('s1');
+    await existingConfirm.click();
+    await existingPanel.getByRole('alert').filter({ hasText: 'Já existe um aluno' }).waitFor();
+    assert.equal(existingImports, 0);
+    existingReject = false;
+    await existingConfirm.click();
+    assert.equal(await existingPanel.getByRole('button', { name: 'Importando aluno…' }).isDisabled(), true);
+    await existingPanel.getByRole('status').filter({ hasText: 'O cadastro original foi mantido' }).waitFor();
+    assert.equal(existingImports, 1);
+    assert.match(await page.locator('.directory-card').filter({ hasText: 'Ana Clara Martins' }).innerText(), /A003/);
+    await page.getByLabel('Turma dos alunos', { exact: true }).selectOption('');
+    assert.equal(await page.locator('.directory-card').filter({ hasText: 'Ana Clara Martins' }).count(), 2, 'Origem e cópia continuam na lista');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await existingPanel.screenshot({ path: resolve(artifacts, `aluno-cadastrado-${width}.png`) });
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Modelo Excel' }).click()]);
     assert.equal(download.suggestedFilename(), 'modelo-alunos.xlsx');
     assert.equal((await readFile(await download.path())).subarray(0, 2).toString(), 'PK');
@@ -88,7 +125,7 @@ try {
     await file.setInputFiles(resolve(publicDir, 'modelos/modelo-alunos.xlsx'));
     await check.click();
     await page.getByRole('alert').filter({ hasText: 'Linha 3: Informe o nome' }).waitFor();
-    assert.equal(await page.getByRole('button', { name: /Confirmar importação/ }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: /Confirmar importação de / }).count(), 0);
     reject = false;
     await check.click();
     await page.getByRole('region', { name: 'Prévia dos alunos' }).waitFor();
@@ -104,7 +141,7 @@ try {
     await check.click();
     await page.getByRole('region', { name: 'Prévia dos alunos' }).waitFor();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    await page.locator('.student-import').screenshot({ path: resolve(artifacts, `previa-${width}.png`) });
+    await page.locator('.student-import').filter({ has: page.getByRole('link', { name: 'Modelo Excel' }) }).screenshot({ path: resolve(artifacts, `previa-${width}.png`) });
     const confirm = page.getByRole('button', { name: 'Confirmar importação de 1 aluno', exact: true });
     await confirm.click();
     assert.equal(await page.getByRole('button', { name: 'Cadastrando…' }).isDisabled(), true);
@@ -120,6 +157,11 @@ try {
     await page.getByRole('button', { name: `Importar alunos para ${room.name}`, exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
+    await dialog.getByRole('button', { name: 'Importar aluno cadastrado', exact: true }).click();
+    assert.equal(await dialog.getByLabel('Turma de destino do aluno').inputValue(), room.id);
+    assert.equal(await dialog.getByLabel('Turma de destino do aluno').isDisabled(), true);
+    assert.equal(await dialog.getByLabel('Aluno de origem').locator('option[value="copia-s1"]').count(), 0);
+    await dialog.getByRole('button', { name: 'Fechar seleção', exact: true }).click();
     assert.equal(await dialog.getByLabel('1. Turma de destino').inputValue(), room.id);
     assert.equal(await dialog.getByLabel('1. Turma de destino').isDisabled(), true);
     assert.equal(await dialog.getByRole('link', { name: 'Modelo Excel' }).isVisible(), true);
@@ -132,7 +174,7 @@ try {
     await dialog.getByRole('button', { name: 'Fechar', exact: true }).click();
     const card = page.locator('.class-card').filter({ has: page.getByRole('button', { name: `Abrir turma ${room.name}`, exact: true }) });
     await card.waitFor();
-    assert.match(await card.locator('.class-count').innerText(), /3 alunos/);
+    assert.match(await card.locator('.class-count').innerText(), /4 alunos/);
     await page.locator('.class-grid').screenshot({ path: resolve(artifacts, `cartoes-${width}.png`) });
 
     // O acesso na página da turma também fixa o destino e abre sem rascunhos anteriores.

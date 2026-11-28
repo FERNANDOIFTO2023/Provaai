@@ -7,11 +7,13 @@ import { useRef, useState } from 'react';
 import type { ClassRoom, Student } from '@/lib/model';
 import { apiFetch } from '@/lib/api-client';
 import { Download, Upload, Users } from './animated-icons';
+import ExistingStudentImport from './existing-student-import';
 
 type PreviewStudent = Pick<Student, 'name' | 'level' | 'difficulties' | 'criteria'> & { line: number };
 type RowError = { line?: number; message: string };
 
-export default function StudentImport({ classes, busy, demo, onImported, classRoom }: {
+export default function StudentImport({ classes, students, busy, demo, onImported, classRoom }: {
+  students: Student[];
   classes: ClassRoom[]; busy: boolean; demo: boolean; onImported: (students: Student[]) => void;
   classRoom?: ClassRoom;
 }) {
@@ -68,7 +70,8 @@ export default function StudentImport({ classes, busy, demo, onImported, classRo
     }
   }
 
-  return <section className="student-import" aria-labelledby="student-import-title" aria-busy={pending}>
+  return <><ExistingStudentImport students={students} classes={classes} classRoom={classRoom} busy={disabled} demo={demo} onImported={onImported} />
+  <section className="student-import" aria-labelledby="student-import-title" aria-busy={pending}>
     <div className="student-import-heading">
       <span className="overview-symbol"><Users size={24} /></span>
       <div><span className="section-kicker">CADASTRO EM LOTE</span><h2 id="student-import-title">{classRoom ? `Alunos de ${classRoom.name}` : 'Traga sua lista de alunos'}</h2>
@@ -119,5 +122,5 @@ export default function StudentImport({ classes, busy, demo, onImported, classRo
         </>}
     </div>}
     {message && <p className="student-import-success" role="status">{message}</p>}
-  </section>;
+  </section></>;
 }
