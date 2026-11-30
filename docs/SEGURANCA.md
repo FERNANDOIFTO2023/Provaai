@@ -32,6 +32,10 @@ Solução proposta: limitar bytes efetivamente emitidos por entrada/documento, n
 
 ## Operação e limites
 
+Na importação interna (`POST /api/students/import-existing`), verificamos o proprietário do aluno, da turma original e do destino pela sessão. A requisição informa somente os IDs; o servidor lê os campos pedagógicos e atribui o código sob transação. Rejeitamos destino arquivado, própria turma e nomes duplicados, inclusive inativos. O novo registro não concede acesso a contas alheias nem copia provas ou arquivos.
+
+Na geração, o ID importado precisa pertencer à turma selecionada e estar ativo. A validação de 30/11/2026 confirmou o bloqueio do ID original enviado para o destino e a reversão integral de uma seleção mista inválida, sem rascunho parcial. Os cenários estão em `tests/Feature/ImportedStudentGenerationTest.php`; os testes simulam os provedores e não equivalem a auditoria integral ou verificação da produção.
+
 No Supabase, não exponha as tabelas Laravel pela Data API. Use schema privado fora dos schemas expostos ou desabilite essa API em projeto dedicado. Confira permissões, TLS, backups e limites dos workers antes do corte. O banco publicado não foi alterado aqui.
 
 Testes funcionais não substituem auditoria atualizada de dependências ou carga. Os relatórios de publicação registram Docker e PostgreSQL em operação na AWS; isso não garante disponibilidade contínua dos provedores, entrega de e-mail ou isolamento absoluto. Use `APP_DEBUG=false` em produção. O mailer `log` serve somente ao desenvolvimento, pois grava códigos no disco.

@@ -42,12 +42,17 @@ try {
     data.classes[2].archived_at = '2026-11-01T00:00:00Z';
     let reject = true, imports = 0, requests = 0, expectedClass = 'c1', importedName = 'Aluno Importado';
     let existingReject = true, existingImports = 0;
+    const generationRequests = [];
     await page.route('**/api/**', async route => {
       const path = new URL(route.request().url()).pathname;
       const fulfill = json => route.fulfill({ json });
       if (path === '/api/auth/session') return fulfill({ session: { user: { id: 'visual', email: 'professor@example.test', user_metadata: {} }, access_token: `fixture.${Buffer.from(JSON.stringify({ sub: 'visual', session_id: 'fixture' })).toString('base64url')}.fixture` } });
       if (path === '/api/config') return fulfill({ aiConfigured: true });
       if (path === '/api/exam-batch') return fulfill({ batch: null });
+      if (path === '/api/actions/sala_begin_exam_batch') {
+        generationRequests.push(route.request().postDataJSON().p_input);
+        return fulfill({ data: 'lote-importado-teste' });
+      }
       if (path === '/api/students/import-existing') {
         assert.deepEqual(route.request().postDataJSON(), { student_id: 's1', class_id: 'c2' });
         if (existingReject) return route.fulfill({ status: 409, json: { message: 'Já existe um aluno com esse nome na turma, ativo ou inativo.' } });
@@ -176,6 +181,26 @@ try {
     await card.waitFor();
     assert.match(await card.locator('.class-count').innerText(), /4 alunos/);
     await page.locator('.class-grid').screenshot({ path: resolve(artifacts, `cartoes-${width}.png`) });
+
+    // O formulário da turma usa o ID da cópia, mesmo com o mesmo nome na origem.
+    await page.getByRole('button', { name: `Abrir turma ${room.name}`, exact: true }).click();
+    await page.getByRole('button', { name: 'Preparar provas', exact: true }).click();
+    await dialog.waitFor();
+    assert.equal(await dialog.locator('input[name="student"][value="s1"]').count(), 0);
+    await dialog.locator('input[name="student"][value="copia-s1"]').waitFor();
+    for (const checkbox of await dialog.locator('input[name="student"]').all()) await checkbox.uncheck();
+    await dialog.locator('input[name="student"][value="copia-s1"]').check();
+    await dialog.getByLabel('Título da avaliação', { exact: true }).fill('Avaliação da cópia');
+    assert.equal(await dialog.getByLabel(/^Matéria desta prova/).inputValue(), room.subject);
+    await dialog.getByLabel('Conteúdos e objetivos desta prova', { exact: true }).fill('Frações');
+    await dialog.getByLabel('Total', { exact: true }).fill('10');
+    await dialog.getByLabel(/^Modelo de referência/).selectOption('builtin');
+    await dialog.getByRole('button', { name: 'Preparar provas', exact: true }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(generationRequests.length, 1);
+    assert.deepEqual(generationRequests[0], { classId: room.id, students: ['copia-s1'], title: 'Avaliação da cópia',
+      subject: room.subject, topics: 'Frações', count: 10, objectiveCount: 5, choice: 'builtin', expectedTemplateId: null, purpose: 'regular' });
+    await page.getByRole('button', { name: 'Todas as turmas', exact: true }).click();
 
     // O acesso na página da turma também fixa o destino e abre sem rascunhos anteriores.
     const firstRoom = data.classes[0];

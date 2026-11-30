@@ -28,6 +28,8 @@ As telas de alunos, provas coletivas, provas individuais e modelos estão em com
 
 | Interface | Servidor e regra principal |
 | --- | --- |
+| [existing-student-import.tsx](../components/existing-student-import.tsx) | [ExistingStudentImportController](../app/Http/Controllers/ExistingStudentImportController.php): cópia interna de perfil entre turmas do proprietário, código automático, bloqueio de duplicatas e preservação do original. Integrado ao importador em Alunos e nas turmas. |
+| [exam-library.tsx](../components/exam-library.tsx) | [exam-library.ts](../lib/exam-library.ts): agrupamento das provas coletivas por dia de criação em Brasília, sem pastas vazias. |
 | [student-import.tsx](../components/student-import.tsx) | [StudentImportController](../app/Http/Controllers/StudentImportController.php) e [StudentSpreadsheet](../app/Services/StudentSpreadsheet.php): prévia XLSX, confirmação transacional, turma do proprietário e códigos automáticos. |
 | [class-materials.tsx](../components/class-materials.tsx) | [ClassMaterialsController](../app/Http/Controllers/ClassMaterialsController.php) e [class-material.mjs](../scripts/class-material.mjs): leitura no envio, arquivos privados e preferência de pesquisa; o rascunho preserva suas fontes. |
 | [teacher-dashboard.tsx](../components/teacher-dashboard.tsx) | [TeacherDashboardController](../app/Http/Controllers/TeacherDashboardController.php) agrega dados da conta; [AiUsage](../app/Services/AiUsage.php) registra consumo informado pelo provedor sem prompts nem credenciais. |
@@ -66,6 +68,8 @@ Os convites usam `owner_id` e e-mail do destinatário. Não aplique a eles, sem 
 Os esquemas Zod em [model.ts](../lib/model.ts) e [exam.ts](../lib/exam.ts) ajudam na interface. O backend repete suas próprias verificações porque requisições podem chegar sem passar pelo formulário.
 
 ## 4. Geração e revisão de provas
+
+Para alunos importados, o vínculo usado é o ID da cópia na turma de destino. [ImportedStudentGenerationTest](../tests/Feature/ImportedStudentGenerationTest.php) percorre importação, preparação, trabalhador, geração e revisão em sete cenários, com respostas externas simuladas. O perfil e as fontes pertencem ao destino; a origem e suas provas permanecem intactas. O acompanhamento individual deve ser cadastrado para a cópia quando necessário.
 
 1. [BatchService](../app/Services/BatchService.php) confere turma, alunos, quantidade e modelo, cria os rascunhos e registra o lote.
 2. [GenerateBatchStep](../app/Jobs/GenerateBatchStep.php) obtém uma reserva temporária e processa uma prova.

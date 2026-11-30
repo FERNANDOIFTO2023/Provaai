@@ -7,11 +7,11 @@ Professor: Marcos Raimundo
 Equipe: Fernando de Paula Matos, Vinicius Celestino, João Francisco e Gabriel Gutemberg
 Paraíso do Tocantins — 2026
 
-Revisão documental: 25/11/2026. Base funcional: código e registros de validação disponíveis até esta data.
+Revisão documental: 30/11/2026. Base funcional: código e registros de validação disponíveis até esta data.
 
 # 1. HISTÓRICO DE ALTERAÇÕES
 
-O quadro reúne as principais mudanças de escopo, interface e implementação até 25/11/2026. Os registros anteriores à migração foram agrupados por período de desenvolvimento. A indicação 1.x identifica essa fase do projeto, sem atribuir um número de lançamento a cada ajuste. A versão 2.0 corresponde à migração para Laravel e às correções posteriores; as novas linhas não representam lançamentos adicionais.
+O quadro reúne as principais mudanças de escopo, interface e implementação até 30/11/2026. Os registros anteriores à migração foram agrupados por período de desenvolvimento. A indicação 1.x identifica essa fase do projeto, sem atribuir um número de lançamento a cada ajuste. A versão 2.0 corresponde à migração para Laravel e às correções posteriores; as novas linhas não representam lançamentos adicionais.
 
 O início do desenvolvimento é estimado em 04/11/2026, conforme a lembrança da equipe e o registro inicial da documentação. O primeiro commit disponível é de 05/11/2026; por isso, a data de início deve ser lida como aproximada.
 
@@ -48,6 +48,9 @@ O início do desenvolvimento é estimado em 04/11/2026, conforme a lembrança da
 | 24/11/2026 | 2.0 | Separação do salvamento da revisão e da confirmação de aprovação. Atualização da prova pela resposta do servidor, sem recarregar toda a conta; liberação dos formatos sem aguardar a preparação antecipada dos arquivos. | Equipe |
 | 25/11/2026 | 2.0 | Tela compacta de downloads após aprovação confirmada, com PDF, DOCX e gabarito. Inclusão das etapas de salvamento, foco nos erros e limite de espera por requisição. Preservados os bloqueios de operações simultâneas e a exigência de nova aprovação após edição. Funcionamento da aprovação confirmado pelo responsável após o ajuste. | Equipe |
 | 25/11/2026 | 2.0 | Retirada do título interno nos arquivos da prova do aluno, mantendo identificação, cabeçalho, questões e formato do gabarito. Atualização do cache para reconstruir os documentos. Validação local de exportações, conversão e regras do servidor; publicação não executada nesta entrega. | Equipe |
+| 27/11/2026 | 2.0 | Pastas diárias de provas coletivas, apenas para dias com registros. Área do professor com anéis animados, panorama e resumo do trabalho. Nova interface conferida no site publicado. | Equipe |
+| 28/11/2026 | 2.0 | Importação de aluno já cadastrado para outra turma da própria conta: perfil independente, código automático e preservação do original. | Equipe |
+| 30/11/2026 | 2.0 | Validação da geração para alunos importados, usando perfil e materiais do destino, com isolamento da origem e reversão de pedidos inválidos. Atualização dos documentos e PDFs. | Equipe |
 
 Responsáveis pelo projeto: Fernando de Paula Matos, Vinicius Celestino, João Francisco e Gabriel Gutemberg. Professor: Marcos Raimundo. O quadro registra as entregas do projeto de forma conjunta, sem atribuir tarefas individuais não documentadas.
 
@@ -94,7 +97,7 @@ Professor responsável: Marcos Raimundo. Equipe: Fernando de Paula Matos, Vinici
 | RF011 | Executar lotes em fila no servidor, mostrar progresso e retomar etapas interrompidas. |
 | RF012 | Validar estrutura, distribuição, duplicatas e pertinência; salvar como rascunho para revisão e aprovação pelo professor. |
 | RF013 | Após aprovação confirmada pelo servidor, exibir tela de download em PDF ou DOCX, com gabarito opcional. O título interno não é impresso na prova do aluno. Alterações relevantes exigem nova aprovação. |
-| RF014 | Organizar provas por mês/ano e permitir retornar à tela anterior pelo botão do navegador. |
+| RF014 | Organizar provas coletivas da turma em pastas por dia de criação, apenas para dias com registros, e manter a organização mensal das provas individuais. Permitir retornar à tela anterior pelo botão do navegador. |
 | RF015 | Disponibilizar modelo Excel e importar alunos para turma ativa pertencente ao professor, com prévia, confirmação e códigos automáticos, sem coluna de código na planilha. |
 | RF016 | Anexar materiais PDF, DOC, DOCX, PPT e PPTX dentro de turmas existentes, conferir o texto lido e controlar sua remoção e download autenticado. |
 | RF017 | Oferecer pesquisa externa desmarcada por padrão; com anexos e pesquisa desativada, exigir apoio nas fontes. Sem anexos, manter a geração pela matéria e pelos tópicos. |
@@ -103,6 +106,7 @@ Professor responsável: Marcos Raimundo. Equipe: Fernando de Paula Matos, Vinici
 | RF020 | Conferir resultados matemáticos nos formatos suportados e sinalizar divergências ou necessidade de revisão, sem substituir a aprovação do professor. |
 | RF021 | Preparar documentos após a aprovação em fila própria e reaproveitar arquivos válidos da mesma versão; preservar questões novas em cada geração. |
 | RF022 | Apresentar a seção Sobre e manter o perfil sem envio de fotografia nesta versão. |
+| RF023 | Importar aluno já cadastrado para outra turma ativa da própria conta, com novo ID e código, perfil independente e preservação do original. Gerar provas com o cadastro e os materiais do destino, sem copiar provas ou arquivos da origem. |
 
 ## 3.2 Requisitos não funcionais (RNF)
 
@@ -134,9 +138,9 @@ Fluxo: Acesso → Minhas turmas → Alunos/modelos → Gerar em fila → Revisar
 | Acesso | E-mail → código → área do professor; mensagens de prazo e reenvio. |
 | Minhas turmas | Busca/status, cartões de turmas, cadastro e edição de aparência. |
 | Área do professor | Indicadores por período, gráfico, calendário mensal, consumo e atualização dos dados. Acesso por Meu espaço. |
-| Detalhe da turma | Lista de alunos, importação Excel, materiais de estudo, preferência de pesquisa, edição e preparação de provas. |
+| Detalhe da turma | Alunos, importação Excel ou de aluno cadastrado, materiais, pesquisa, edição e preparação de provas. |
 | Alunos | Busca, filtros de status e turma, modelo Excel, importação, reativação e compartilhamento de cópia. |
-| Provas coletivas / individuais | Histórico por mês, acompanhamento do lote, abertura do editor e download. |
+| Provas coletivas / individuais | Pastas diárias nas coletivas e histórico mensal nas individuais; acompanhamento, revisão e download. |
 | Editor de prova | Enunciados, alternativas, respostas, objetivos e pontuação; salvar rascunho e confirmar aprovação com indicação da etapa e dos erros. |
 | Baixar prova aprovada | PDF, DOCX e gabarito em uma tela compacta; editar novamente ou voltar às provas. Também aparece ao reabrir uma prova aprovada. |
 | Modelos de prova | Upload Word/PDF, processamento, prévia e ajuste do cabeçalho PDF. |
@@ -153,6 +157,10 @@ O professor escolhe uma turma ativa, envia a planilha, confere a prévia e confi
 
 Importar uma planilha cria registros na turma do destinatário; não concede acesso à turma original de outro professor. O compartilhamento pelo site também cria cópias independentes após aceite.
 
+Também disponibilizamos Importar aluno cadastrado em Alunos e no botão Importar alunos dos cartões e páginas das turmas. O professor escolhe um aluno da própria conta, confere o perfil e confirma o destino. Criamos uma cópia ativa com novo ID e código, preservando nome, nível, dificuldades e critérios. O original permanece na turma anterior; alterações posteriores nos perfis são independentes. Bloqueamos o destino arquivado, a própria turma e nomes duplicados, inclusive inativos. Para homônimos, orientamos conferência e cadastro manual.
+
+Não copiamos provas, arquivos nem participação no acompanhamento individual. A geração coletiva usa o ID e o perfil da cópia, a matéria e os tópicos escolhidos e as referências do destino. Para provas individuais, incluímos a cópia explicitamente no acompanhamento. A inativação do original não impede gerar para a cópia ativa. Essa funcionalidade utiliza o esquema existente, sem migração nova.
+
 ## 3.5 Materiais e pesquisa externa
 
 Implementamos o painel Conteúdo para as provas com até cinco arquivos de até 20 MB cada e limite agregado de 60.000 caracteres de texto. Extraímos o texto uma vez no envio e disponibilizamos o resultado para conferência do professor. Não integramos OCR para imagens e PDFs digitalizados. Animações avançadas, vídeos e elementos complexos de PowerPoint podem não ser interpretados; recomendamos uma versão simples com texto selecionável.
@@ -162,6 +170,8 @@ Com anexos e pesquisa externa desativada, as questões devem se apoiar no texto 
 Reaproveitar a leitura dos anexos não significa reaproveitar questões: cada geração solicita conteúdo novo e confere enunciados repetidos dentro do conjunto comparado pelo sistema. Essa conferência não garante unicidade semântica universal e não dispensa revisão docente.
 
 ## 3.6 Indicadores e calendário
+
+Reorganizamos a Área do professor com panorama em anéis animados e resumo do trabalho. Os anéis mostram proporções sobre o total de provas; aprovação pode coexistir com as categorias coletiva ou individual, portanto os arcos não representam partes exclusivas de uma soma. Mantivemos os dados reais, filtros e alternativas textuais.
 
 O painel oferece períodos de um, três ou doze meses, encerrados no mês escolhido. Conta provas que possuem questões pela data de criação no fuso America/Sao_Paulo; rascunhos vazios não entram, edições não contam novamente e provas excluídas deixam o total. Aprovações refletem o estado atual das provas desse período; alunos e turmas ativos representam totais atuais.
 
@@ -176,6 +186,10 @@ Durante a gravação, a interface informa se está salvando a revisão ou confir
 A preparação antecipada continua em fila própria. Os botões não dependem da conclusão dessa preparação; um download solicitado pode aproveitar um arquivo pronto ou aguardar a conversão necessária. Durante uma geração ou um download em andamento, novas operações conflitantes permanecem bloqueadas. Isso não constitui garantia de conversão instantânea.
 
 Nos arquivos destinados ao aluno, o título cadastrado serve à organização no site e não é acrescentado ao documento. Modelos Word deixam de receber esse título nos campos vazios de Tema/Título reconhecidos pelo sistema. O cabeçalho do modelo, a identificação, as instruções, as questões, as fórmulas e os espaços de resposta mantêm suas regras anteriores; o cabeçalho permanece apenas na primeira página. O gabarito mantém sua identificação própria. Textos já presentes na imagem do cabeçalho ou no modelo original não são removidos automaticamente. A nova versão do cache evita reutilizar exportações antigas com o título; arquivos já baixados não são alterados.
+
+## 3.8 Pastas diárias de provas coletivas
+
+Agrupamos as provas coletivas de cada turma pelo dia de criação no horário de Brasília, com datas mais recentes primeiro. As pastas aparecem somente para dias com registros e são agrupamentos visuais, não diretórios de armazenamento. A seleção e a revisão continuam disponíveis dentro dos grupos. A organização mensal das provas individuais permanece independente.
 
 # 4. REQUISITOS TÉCNICOS DO PROJETO
 
@@ -219,6 +233,10 @@ Os relatórios existentes registram testes automatizados de autenticação, isol
 Na validação de 25/11, a tela de downloads passou por 20 cenários de navegador com API simulada, incluindo revisão longa em desktop e celular, recusa de aprovação, reabertura e edição. A retirada do título foi validada por 68 testes de frontend, 103 testes PHP com 755 verificações, checagem TypeScript e build. Dois testes do conversor foram reexecutados após incluir a verificação de ausência do título no PDF; os cenários preservam o cabeçalho e as questões. O build mantém um aviso sobre bundle superior a 500 kB. A execução local do backend exigiu instalar uma dependência já registrada no lockfile e preparar a configuração de testes; ao final, não houve falhas.
 
 Os registros de publicação confirmam implantação na AWS, migrações e presença dos painéis no site. Testes com respostas simuladas não comprovam disponibilidade ou precisão contínua dos provedores. A falha HTTP 503 e a reserva não configurada correspondem à última inspeção operacional citada, sem nova comprovação de resolução nesta revisão. O responsável confirmou o funcionamento da aprovação em 25/11; os testes locais não medem a latência da VM nem certificam todas as provas reais. Esta revisão altera documentação e PDFs, sem mudar código funcional, banco ou produção.
+
+Na verificação de 30/11/2026, executamos 113 testes Laravel com 1.058 verificações, 70 testes frontend, TypeScript e build, todos aprovados. Os sete novos cenários de integração cobrem importação seguida de geração de dez questões em provas coletivas e individuais, sem anexos, com fontes restritas e com pesquisa externa. Também verificamos a preservação da origem e a reversão de pedidos inválidos. No navegador, conferimos o envio do ID da cópia e da turma correta em 1440 e 375 pixels. As respostas de geração, revisão e pesquisa foram simuladas: não consumimos créditos nem produzimos provas reais nessa validação.
+
+Os detalhes estão em [Geração de alunos importados](relatorios/2026-11-30-geracao-alunos-importados.md), [Importação entre turmas](relatorios/2026-11-28-importacao-aluno-cadastrado/README.md), [Painel do professor](relatorios/2026-11-27-painel-professor-figma.md) e [Pastas diárias](relatorios/2026-11-27-pastas-diarias-provas-coletivas.md). A inspeção de 27/11 confirmou a nova interface do painel em produção. Esta atualização documental não é uma nova inspeção dos provedores ou da infraestrutura.
 
 ## 5.2 Documentação complementar
 

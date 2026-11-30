@@ -30,16 +30,18 @@ Para percorrer o fluxo com dados fictícios, abra o [site](https://provaai.verce
 | No espaço do professor | O que você pode fazer |
 | --- | --- |
 | **Minhas turmas** | Criar turmas com capa, cor e ícone. Cadastrar alunos com código automático, registrar dificuldades e reativar um aluno na turma de destino. |
-| **Alunos e importação** | Baixar o modelo Excel, escolher uma turma ativa, conferir a prévia e importar até 500 alunos. Os códigos são atribuídos pelo site. O acesso também fica nos cartões e nas páginas das turmas. |
+| **Alunos e importação** | Importar um aluno da própria conta para outra turma, preservando o original, ou usar o modelo Excel para até 500 alunos. O destino recebe códigos automáticos. O acesso também fica nos cartões e nas páginas das turmas. |
 | **Materiais da turma** | Anexar PDF, Word ou PowerPoint, conferir o texto extraído e escolher se a geração pode pesquisar fora dos materiais. Sem anexos, a geração continua pela matéria e pelos tópicos. |
 | **Modelos de prova** | Anexar PDF, DOC ou DOCX, escolher o padrão da conta e salvar uma escolha por turma. No PDF, conferir o recorte do cabeçalho. |
-| **Provas coletivas** | Preparar avaliações por turma, acompanhar a geração em segundo plano e revisar cada rascunho. |
+| **Provas coletivas** | Preparar avaliações por turma, acompanhar a geração em segundo plano e revisar cada rascunho. As provas ficam em pastas por data de criação, apenas nos dias com registros. |
 | **Provas individuais** | Selecionar um aluno para uma avaliação específica e manter seu vínculo com a turma de origem. |
 | **Revisão e downloads** | Ajustar enunciados e respostas, aprovar a prova e baixar PDF, Word ou gabarito. Em lote, acompanhar a montagem do ZIP enquanto navega. |
-| **Área do professor** | Abrir Meu espaço para consultar provas por período, calendário com intensidade por quantidade e consumo de tokens informado pelos provedores. Perfil sem envio de foto. |
+| **Área do professor** | Abrir Meu espaço para consultar panorama com anéis animados, resumo do trabalho, provas por período, calendário por intensidade e consumo informado de tokens. Perfil sem envio de foto. |
 | **Sobre** | Conhecer o funcionamento e as tecnologias do projeto. Tema claro/escuro permanece como proposta futura. |
 
 ### Da turma à impressão
+
+Em **Alunos → Importar aluno cadastrado**, escolha o destino, busque o aluno e confira o perfil. Dentro de uma turma, use **Importar alunos → Importar aluno cadastrado**; o destino já fica fixado. Criamos uma cópia independente do nome, nível, dificuldades e critérios, com novo ID e código. Provas e materiais da origem não acompanham a cópia. A geração usa o cadastro e as referências do destino; para provas individuais, inclua a cópia no acompanhamento individual. Nomes já cadastrados no destino, inclusive inativos, exigem conferência.
 
 ```mermaid
 flowchart LR

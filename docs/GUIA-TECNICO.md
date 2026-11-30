@@ -62,6 +62,9 @@ Na inspeção de produção de 23/11, o Gemini retornou HTTP 503 e a chave Groq 
 
 ## Importação, materiais e indicadores
 
+- `POST /api/students/import-existing`: recebe `student_id` e `class_id`, valida a propriedade da origem e do destino e cria uma cópia ativa do perfil. Retorna HTTP 201 com `students` e `count`. Rejeita IDs inválidos (422), recursos alheios/inexistentes (404), própria turma (422), destino arquivado e nome duplicado (409). A transação compartilha o bloqueio por professor com o cadastro manual e o Excel. Não exige migração nova.
+- A cópia tem ID próprio, novo código e perfil independente. `sala_begin_exam_batch` confere o ID dentro da turma de destino e preserva perfil e fontes no rascunho. Provas individuais exigem inclusão explícita desse ID em `sala_recovery_students`. Não copia provas, arquivos ou acompanhamento individual da origem.
+
 - `POST /api/students/import`: prévia e confirmação de XLSX para turma ativa do proprietário. Modelo em `public/modelos/modelo-alunos.xlsx`; até 5 MB e 500 alunos. A gravação é transacional e atribui códigos sem receber uma coluna de código.
 - Materiais da turma: PDF/DOC/DOCX/PPT/PPTX, até cinco arquivos e 60.000 caracteres agregados. A leitura ocorre no envio; fontes e preferência ficam congeladas no rascunho. Pesquisa externa começa desativada e, sem materiais, o fluxo anterior continua. Não há OCR. Arquivos não acompanham o compartilhamento de cópias.
 - `GET /api/teacher/dashboard`: sessão, filtro por proprietário e resposta `private, no-store`. Períodos de um, três ou doze meses, calendário no fuso de São Paulo e contagem de provas com questões pela criação. Tokens vêm dos provedores; ausência não equivale a zero.
@@ -69,6 +72,8 @@ Na inspeção de produção de 23/11, o Gemini retornou HTTP 503 e a chave Groq 
 - A conferência matemática usa Python/SymPy local, com entradas delimitadas e aviso de revisão para casos não suportados. Instalação e limites em [Verificação matemática](VERIFICACAO-MATEMATICA.md).
 
 ## Publicação
+
+As pastas de provas coletivas são agrupamentos da interface por data de criação em `America/Sao_Paulo`, apenas para dias com registros; não são diretórios físicos. O painel do professor apresenta anéis por proporção, resumo do trabalho e calendário por intensidade. Essas mudanças visuais não exigem novas migrações. Testes da geração para alunos importados estão em `tests/Feature/ImportedStudentGenerationTest.php`; o teste de navegador `tests/browser/student-import.mjs` confere o pedido de geração após importar.
 
 O Dockerfile prepara PHP-FPM, Nginx, Node, conversor, Python/SymPy, workers de geração e documentos e agendador. A construção da imagem e a migração PostgreSQL integram o CI; os relatórios de 23/11 registram execução aprovada e publicação. Os passos abaixo orientam novas instalações e alterações, sem substituir validação em homologação.
 
