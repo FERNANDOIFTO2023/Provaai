@@ -60,7 +60,7 @@ try {
         return fulfill(result);
       }
       if (path.startsWith('/api/data/')) {
-        const rows = { sala_classes: data.classes, sala_students: data.students, sala_exams: [], sala_templates: [], sala_recovery_students: [], sala_copy_invitations: [], sala_exam_batches: null, sala_teacher_template_defaults: null };
+        const rows = { sala_classes: data.classes, sala_students: data.students, sala_exams: [...data.exams, { ...data.exams[0], id: 'approved', status: 'approved' }, { ...data.exams[0], id: 'empty', content: { ...data.exams[0].content, questions: [] } }], sala_templates: [], sala_recovery_students: [], sala_copy_invitations: [], sala_exam_batches: null, sala_teacher_template_defaults: null };
         if (path.split('/').pop() in rows) return fulfill({ data: rows[path.split('/').pop()] });
       }
       errors.push(`Requisição inesperada: ${path}`);
@@ -69,20 +69,65 @@ try {
     await page.goto(`http://127.0.0.1:${server.address().port}`);
     await page.getByRole('button', { name: `Abrir turma ${data.classes[0].name}`, exact: true }).waitFor();
     const menu = page.getByRole('button', { name: 'Abrir menu', exact: true });
-    if (await menu.isVisible()) await menu.click();
+    assert.equal(await page.getByRole('navigation', { name: 'Telas do professor' }).count(), 0, 'Sem navegação superior duplicada');
+    if (await menu.isVisible()) {
+      await menu.click();
+      await page.getByRole('button', { name: 'Fechar menu principal', exact: true }).waitFor();
+      await page.screenshot({ path: resolve(artifacts, `menu-${width}.png`), animations: 'disabled' });
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.locator('.sidebar .profile').evaluate(e => e === document.activeElement), true, 'Foco permanece no menu');
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+      assert.equal(await menu.evaluate(e => e === document.activeElement), true, 'Escape devolve o foco');
+      await menu.click();
+    }
+    for (const name of ['Organização', 'Avaliações', 'Colaboração']) await page.locator('.sidebar').getByText(name, { exact: true }).waitFor();
+    // Uma janela baixa deixa o gráfico fora da tela na abertura: o preenchimento deve esperar a rolagem.
+    if (width === 1440) await page.setViewportSize({ width, height: 450 });
     await page.getByRole('button', { name: 'Área do professor', exact: true }).click();
     const panel = page.locator('.teacher-dashboard');
     await panel.getByRole('region', { name: 'Calendário de provas' }).waitFor();
     const overview = panel.getByRole('region', { name: 'Panorama das provas' });
     await overview.waitFor();
     assert.equal(await overview.locator('svg circle').count(), 6, 'Três anéis e suas trilhas');
+    const arcs = overview.locator('g circle:nth-child(2)');
+    if (width === 1440) {
+      await page.waitForTimeout(1000);
+      assert.equal(await arcs.first().evaluate(e => parseFloat(getComputedStyle(e).strokeDashoffset)), 100, 'Fora da tela, o anel ainda não começou');
+      await overview.locator('.dashboard-rings').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector('.dashboard-rings g circle:nth-child(2)')).strokeDashoffset) < 99);
+      await page.waitForTimeout(800);
+      const intermediate = await arcs.first().evaluate(e => parseFloat(getComputedStyle(e).strokeDashoffset));
+      assert.ok(intermediate > 25, 'O preenchimento lento ainda está em andamento');
+      await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector('.dashboard-rings g circle:nth-child(2)')).strokeDashoffset) < 22);
+      await page.waitForTimeout(1800);
+      const finished = await arcs.first().evaluate(e => parseFloat(getComputedStyle(e).strokeDashoffset));
+      await page.evaluate(() => scrollTo(0, 0));
+      await overview.locator('.dashboard-rings').scrollIntoViewIfNeeded();
+      assert.equal(await arcs.first().evaluate(e => parseFloat(getComputedStyle(e).strokeDashoffset)), finished, 'Reentrar na tela não reinicia os anéis');
+      await page.setViewportSize({ width, height: 1000 });
+      await page.evaluate(() => scrollTo(0, 0));
+    } else {
+      assert.ok(await arcs.first().evaluate(e => parseFloat(getComputedStyle(e).strokeDashoffset)) < 100, 'Movimento reduzido apresenta o valor sem esperar a rolagem');
+    }
     const snapshot = demoDashboard(dashboardToday().slice(0, 7), 'month');
     assert.equal(await overview.locator('.dashboard-overview-values > strong').innerText(), snapshot.summary.exams.toLocaleString('pt-BR'));
     assert.match(await overview.locator('.dashboard-approval-rate').innerText(), new RegExp(`${Math.round(snapshot.summary.approved / snapshot.summary.exams * 100)}%`));
-    assert.equal(await panel.locator('.dashboard-review-strip strong').first().innerText(), snapshot.summary.approved.toLocaleString('pt-BR'));
+    assert.equal(await panel.locator('.dashboard-next li').count(), 1, 'Só rascunhos com questões entram na fila');
+    assert.match(await panel.locator('.dashboard-next').innerText(), /todas as datas/);
+    for (const [index, selector] of [[1, '.is-collective'], [2, '.is-individual']]) {
+      const ring = await overview.locator('g').nth(index).locator('circle').nth(1).evaluate(e => getComputedStyle(e).stroke);
+      const bar = await panel.locator('.dashboard-legend ' + selector).evaluate(e => getComputedStyle(e).backgroundColor);
+      assert.equal(ring, bar, 'O tipo mantém a mesma cor no anel e nas barras');
+    }
+    await panel.getByRole('button', { name: /^Revisar Frações no cotidiano/ }).click();
+    await page.getByRole('dialog').waitFor();
+    await page.getByRole('dialog').getByRole('button', { name: 'Fechar', exact: true }).click();
+    assert.equal(await page.getByRole('dialog').count(), 0, 'Revisão fecha sem sair do painel');
     assert.equal(await page.locator('input[type=file]').count(), 0, 'Não oferece envio de foto');
     assert.match(requests[0], /period=month/);
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.dashboard-bar-stack')).transform === 'none');
+    await page.screenshot({ path: resolve(artifacts, `visao-geral-${width}.png`), animations: 'disabled' });
     const previous = shiftMonth(dashboardToday().slice(0, 7), -1);
     await panel.getByRole('button', { name: 'Mês anterior', exact: true }).click();
     await panel.getByRole('status').waitFor();
@@ -120,7 +165,7 @@ try {
     fail = false; empty = true;
     await panel.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
     await panel.getByText('Nenhuma prova com questões neste período.', { exact: false }).waitFor();
-    assert.equal(await panel.locator('.dashboard-stats article').nth(3).locator('strong').innerText(), '—');
+    assert.equal(await panel.locator('.dashboard-stats article').nth(1).locator('strong').innerText(), '—');
     assert.equal(await panel.locator('.dashboard-approval-rate').innerText(), 'Sem provas no período');
     assert.equal(await panel.locator('.dashboard-overview-values > strong').innerText(), '0');
     assert.ok(await panel.locator('.dashboard-rings circle:nth-child(2)').evaluateAll(nodes => nodes.every(node => getComputedStyle(node).opacity === '0')), 'Sem arcos fictícios no estado vazio');

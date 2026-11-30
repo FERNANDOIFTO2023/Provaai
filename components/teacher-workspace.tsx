@@ -931,7 +931,9 @@ export default function TeacherWorkspace({
   }
   return (
     <div className="app-shell">
-      <aside id="teacher-sidebar" className={`sidebar ${mobile ? 'is-open' : ''}`}>
+      {mobile && <button className="sidebar-backdrop" aria-label="Fechar navegação" tabIndex={-1} onClick={() => setMobile(false)} />}
+      <aside id="teacher-sidebar" role={mobile ? 'dialog' : undefined} aria-modal={mobile || undefined} aria-label="Menu principal" className={`sidebar ${mobile ? 'is-open' : ''}`}>
+        <button className="sidebar-close" onClick={() => setMobile(false)} aria-label="Fechar menu principal"><X size={18} /> Fechar</button>
         <button
           type="button"
           className="brand brand-button"
@@ -951,20 +953,16 @@ export default function TeacherWorkspace({
             <small>Área do professor</small>
           </div>
         </button>
-        <span className="nav-caption">ORGANIZAR & ENSINAR</span>
-        <nav aria-label="Menu lateral">
-          {sections.filter(section => section.id !== 'about' && section.id !== 'dashboard').map((n) => (
-            <button
-              key={n.id}
-              className={view === n.id ? 'active' : ''}
-              onClick={() => navigate(n.id)}
-            >
-              <n.icon size={19} />
-              {n.name}
-              {n.id === 'exams' && data.exams.some(exam => exam.purpose !== 'recovery') && (
-                <span className="nav-count">{data.exams.filter(exam => exam.purpose !== 'recovery').length}</span>
-              )}
-            </button>
+        <nav aria-label="Menu lateral" className="sidebar-groups">
+          {[{ name: 'Organização', ids: ['classes', 'students'] }, { name: 'Avaliações', ids: ['exams', 'recovery', 'templates'] }, { name: 'Colaboração', ids: ['sharing'] }].map(group => (
+            <div className="sidebar-group" key={group.name}>
+              <span className="nav-caption">{group.name}</span>
+              {sections.filter(section => group.ids.includes(section.id)).map(n => <button key={n.id}
+                className={view === n.id ? 'active' : ''} aria-current={view === n.id ? 'page' : undefined} onClick={() => navigate(n.id)}>
+                <n.icon size={19} />{n.name}
+                {n.id === 'exams' && data.exams.some(item => item.purpose !== 'recovery') && <span className="nav-count">{data.exams.filter(item => item.purpose !== 'recovery').length}</span>}
+              </button>)}
+            </div>
           ))}
         </nav>
         <nav className="bottom-nav">
@@ -996,10 +994,10 @@ export default function TeacherWorkspace({
           <LogOut size={17} aria-hidden="true" />
         </button>
       </aside>
-      <div className="app-body">
-        <WorkspaceHeader sections={sections} view={view}
-          email={user?.email} demo={demo} busy={busy} menuOpen={mobile}
-          onMenu={() => setMobile(!mobile)} onNavigate={navigate} onSignOut={() => void signout()} />
+      <div className="app-body" inert={mobile}>
+        <WorkspaceHeader sections={sections} view={view} detail={view === 'classes' ? active?.name : undefined}
+          email={user?.email} demo={demo} menuOpen={mobile}
+          onMenu={() => setMobile(value => !value)} onNavigate={navigate} />
         <main className="main-content" key={view === 'classes' ? view + String(current) : view}>
           {(downloads.busy || downloads.notice || downloads.error) && <div className="generation-notice download-notice" role="status">
             <BloubMood mood={downloads.error ? 'frustrado' : downloads.busy ? 'sonolento' : 'feliz'} />
@@ -1043,7 +1041,7 @@ export default function TeacherWorkspace({
               </button>
             </div>
           )}
-          {view === 'dashboard' && <TeacherDashboard demo={demo} name={demo ? 'professor' : user?.email?.split('@')[0] || 'professor'} onNavigate={navigate} />}
+          {view === 'dashboard' && <TeacherDashboard demo={demo} name={demo ? 'professor' : user?.email?.split('@')[0] || 'professor'} onNavigate={navigate} exams={data.exams} onReview={reviewExam} />}
           {view === 'classes' && !active && (
             <>
               <div className="page-heading">

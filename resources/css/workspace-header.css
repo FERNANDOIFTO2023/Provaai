@@ -1,238 +1,41 @@
-/*
- * Estilos / workspace-header
- * Cabeçalho da área de trabalho, identidade da conta e indicadores de operações.
- * A ordem de carregamento em resources/js/app.tsx participa da cascata. Preserve foco visível,
- * adaptação a telas pequenas e regras de movimento reduzido ao alterar este setor.
- */
-.topbar.workspace-header {
-  container-type: inline-size;
-  container-name: workspace-header;
-  position: relative;
-  z-index: 5;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  height: 64px;
-  min-width: 0;
-  gap: 18px;
-  padding: 0 32px;
-  background: #fff;
-  border-bottom: 1px solid #e6e0ef;
+/* Navegação / um menu principal e localização da tela, com movimento reduzido. */
+.topbar.workspace-header { position: relative; z-index: 5; display: flex; align-items: center; gap: 18px; height: 64px; padding: 0 32px; background: #fff; border-bottom: 1px solid #e6e0ef; min-width: 0; }
+.workspace-location { display: flex; align-items: center; flex: 1; min-width: 0; gap: 12px; font-size: 14px; }
+.workspace-location button { width: auto; min-height: 44px; padding: 8px 0; flex-shrink: 0; font-size: inherit; color: #586171; border-radius: 5px; }
+.workspace-location button:hover { background: transparent; color: #5210ce; }
+.workspace-location [aria-current] { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.location-separator { color: #8d8699; }
+.workspace-session { flex-shrink: 0; padding: 6px 12px; background: #f1ecfa; color: #5a397f; border-radius: 20px; font-size: 12px; }
+.sidebar .workspace { margin: 24px 0 18px; flex-shrink: 0; }
+.sidebar-groups { gap: 22px; }
+.sidebar-group { display: grid; gap: 5px; }
+.sidebar-group .nav-caption { display: block; margin: 0 0 3px; font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase; color: #586171; }
+.sidebar-group button { min-height: 44px; font-size: 13px; transition: background-color .18s ease, color .18s ease, transform .18s ease; }
+.sidebar-group button:hover { transform: translateX(2px); }
+.sidebar .bottom-nav { margin-top: auto; padding-top: 24px; margin-bottom: 12px; }
+.sidebar .profile { flex-shrink: 0; padding-block: 18px; }
+.sidebar-close, .sidebar-backdrop { display: none; }
+.workspace-location button:focus-visible, .sidebar button:focus-visible, .workspace-header .mobile-menu:focus-visible { outline: 3px solid #5210ce; outline-offset: 3px; }
+@media (max-height: 780px) and (min-width: 761px) {
+  .sidebar { padding-top: 18px; }
+  .sidebar .workspace { margin-block: 16px 12px; }
+  .sidebar-groups { gap: 12px; }
+  .sidebar .bottom-nav { padding-top: 12px; }
 }
-.workspace-header-nav {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  gap: 4px;
-  overflow: visible;
-  padding: 4px 2px;
-}
-.workspace-header-nav button {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: auto;
-  min-height: 40px;
-  padding: 9px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
-}
-.header-more {
-  display: none;
-  position: relative;
-}
-.header-more summary {
-  list-style: none;
-  cursor: pointer;
-  border-radius: 14px;
-  padding: 9px 14px;
-  min-height: 40px;
-  display: flex;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-muted);
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
-}
-.header-more summary::-webkit-details-marker {
-  display: none;
-}
-.header-more summary:hover,
-.header-more[open] summary {
-  background: var(--color-canvas);
-  color: #5210ce;
-}
-.header-more summary.is-active {
-  background: var(--color-successSurface);
-  color: var(--color-ink);
-  box-shadow: none;
-}
-.header-more summary:focus-visible {
-  outline: 2px solid #5210ce;
-  outline-offset: 2px;
-}
-.header-more-pages {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 210px;
-  padding: 6px;
-  background: white;
-  border: 1px solid #e6e0ef;
-  border-radius: 14px;
-  box-shadow: 0 8px 26px #2816451a;
-}
-.workspace-header-nav .header-more-pages button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: 9px;
-}
-.header-more-pages button[aria-current="page"] {
-  background: var(--color-successSurface);
-}
-@container workspace-header (max-width: 900px) {
-  .workspace-header-nav > .header-overflow-link {
-    display: none;
-  }
-  .header-more {
-    display: block;
-  }
-  .header-session-label {
-    display: none;
-  }
-}
-.workspace-header-nav button:hover {
-  color: #5210ce;
-  background: var(--color-canvas);
-}
-.workspace-header-nav button[aria-current="page"] {
-  color: var(--color-ink);
-}
-.header-active-indicator {
-  position: absolute;
-  inset: 0;
-  border-radius: 14px;
-  background: var(--color-successSurface);
-  box-shadow: none;
-  pointer-events: none;
-  z-index: 0;
-}
-.header-nav-label {
-  position: relative;
-  z-index: 1;
-}
-.workspace-header-account {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 0 0 auto;
-  min-width: 0;
-}
-.header-session-label {
-  color: #81788a;
-  font-size: 11px;
-  max-width: 170px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.header-signout {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 9px 12px;
-  border: 1px solid #e5dfec;
-  border-radius: 11px;
-  background: #fff;
-  color: #62596f;
-  font-size: 12px;
-  font-weight: 600;
-  transition:
-    background 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease;
-}
-.header-signout:hover:not(:disabled) {
-  background: #f2edfb;
-  color: #5210ce;
-  border-color: #d8c7f5;
-}
-.workspace-header-nav button:focus-visible,
-.header-signout:focus-visible,
-.workspace-header .mobile-menu:focus-visible {
-  outline: 2px solid #5210ce;
-  outline-offset: 2px;
-}
-/* Responsividade: adapta a composição à condição de largura ou altura abaixo. */
-@media (max-width: 1250px) {
-  .header-session-label {
-    display: none;
-  }
-  .topbar.workspace-header {
-    padding-inline: 22px;
-    gap: 12px;
-  }
-}
-/* Responsividade: adapta a composição à condição de largura ou altura abaixo. */
 @media (max-width: 760px) {
-  .topbar.workspace-header {
-    height: 60px;
-    padding: 0 12px;
-    gap: 8px;
-  }
-  .workspace-header .mobile-menu {
-    flex: 0 0 auto;
-    height: 38px;
-    padding: 8px;
-    font-size: 12px;
-    border: 1px solid #e5dfec;
-    border-radius: 10px;
-    background: #fff;
-  }
-  .workspace-header-nav {
-    gap: 3px;
-  }
-  .workspace-header-nav button {
-    font-size: 12px;
-    padding: 10px 8px;
-    min-height: 40px;
-  }
-  .header-more summary {
-    font-size: 12px;
-    padding: 10px 8px;
-  }
-  .header-signout {
-    min-height: 38px;
-    min-width: 38px;
-    padding: 8px;
-  }
+  .topbar.workspace-header { height: 64px; padding: 0 16px; gap: 12px; }
+  .workspace-header .mobile-menu { display: flex; min-height: 44px; min-width: 44px; font-size: 13px; border: 1px solid #ddd5e9; border-radius: 10px; padding: 8px; flex-shrink: 0; }
+  .workspace-location { gap: 8px; font-size: 13px; }
+  .workspace-location .location-home, .workspace-session { display: none; }
+  .sidebar { width: min(300px, calc(100vw - 44px)); visibility: hidden; transition: transform .22s ease, visibility .22s; }
+  .sidebar.is-open { visibility: visible; }
+  .sidebar-close { display: flex; align-items: center; align-self: flex-end; gap: 6px; min-height: 44px; padding: 8px 12px; border: 1px solid #ddd5e9; background: white; color: #452878; border-radius: 10px; margin-bottom: 12px; }
+  .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 29; background: #15233060; border: 0; animation: sidebar-shade .18s ease-out; }
+  .sidebar-groups { gap: 16px; }
 }
-/* Acessibilidade: adapta animações à preferência de movimento do usuário. */
+@keyframes sidebar-shade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .workspace-header-nav button,
-  .header-signout,
-  .header-more summary {
-    transition: none;
-  }
+  .sidebar, .sidebar-group button { transition: none; }
+  .sidebar-group button:hover { transform: none; }
+  .sidebar-backdrop { animation: none; }
 }

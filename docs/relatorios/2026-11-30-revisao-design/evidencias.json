@@ -1,0 +1,18 @@
+{
+  "contract": "Revisão visual sem modificar o aplicativo: preservar identidade roxa e menta, priorizar tarefas do professor, distinguir evidência observada de proposta ilustrativa e registrar limites.",
+  "targetViewports": ["1440x900", "375x812"],
+  "accessibility": {"status": "needs-improvement", "evidence": "Diálogo Perfil do aluno sem aria-label/aria-labelledby; Escape fecha. Auditoria completa e leitor de tela não realizados."},
+  "responsive": {"status": "pass", "evidence": "Observação limitada à lista de alunos publicada: desktop em colunas; mobile em uma coluna, innerWidth e scrollWidth de 375 px. Não é aprovação de todas as telas."},
+  "contentStates": {
+    "loading": {"status": "not-tested", "evidence": "Estado transitório visto no painel, mas duração e comportamento não avaliados."},
+    "empty": {"status": "not-tested", "evidence": "Estado vazio da aplicação não avaliado. A busca sem resultados foi conferida apenas no protótipo documental."},
+    "error": {"status": "not-tested", "evidence": "Nenhum erro induzido na produção."},
+    "partial": {"status": "not-tested", "evidence": "Dados parciais não exercitados sistematicamente."},
+    "success": {"status": "pass", "evidence": "Painel e listas renderizados na demonstração com conteúdo ilustrativo."},
+    "permission": {"status": "pass", "evidence": "Materiais informa necessidade de conta para anexar arquivos no modo demonstração; não houve upload."}
+  },
+  "renderedEvidence": [
+    {"viewport": "1440x900", "artifact": "painel-desktop.jpg", "observation": "Página inteira do painel publicado em modo demonstração; repetição de indicadores e mudança de significado das cores entre gráficos."},
+    {"viewport": "375x812", "artifact": "alunos-mobile.jpg", "observation": "Página inteira da lista mobile; blocos de importação adiam primeiro aluno para aproximadamente 1007 px."}
+  ]
+}

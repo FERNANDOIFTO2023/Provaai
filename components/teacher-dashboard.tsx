@@ -1,6 +1,7 @@
 /* Área do professor / atividade privada, calendário e consumo informado pelos provedores. */
-import { useEffect, useState, type CSSProperties } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
+import type { Exam } from '@/lib/model';
 import { apiFetch } from '@/lib/api-client';
 import { activityBars, activityLevel, calendarDays, dashboardToday, demoDashboard, formatDay, monthLabel, shiftMonth, type DashboardData } from '@/lib/teacher-dashboard';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, GraduationCap, Loader2, Sparkles, Users } from './animated-icons';
@@ -11,22 +12,25 @@ const stageNames: Record<string, string> = { generation: 'Geração', review: 'R
 /** Anéis independentes: cada arco representa uma parcela do total, sem sugerir uma meta. */
 function ExamOverview({ summary }: { summary: DashboardData['summary'] }) {
   const reduce = useReducedMotion();
+  const rings = useRef<SVGSVGElement>(null);
+  // Aguarda a maior parte do gráfico aparecer. Rolar para fora e voltar não reinicia os anéis.
+  const visible = useInView(rings, { once: true, amount: .6 });
   const series = [
-    { label: 'Aprovadas', value: summary.approved, color: 'var(--dashboard-purple)' },
-    { label: 'Coletivas', value: summary.regular, color: 'var(--dashboard-teal)' },
-    { label: 'Individuais', value: summary.recovery, color: 'var(--dashboard-amber)' },
+    { label: 'Aprovadas', value: summary.approved, color: 'var(--dashboard-approved)' },
+    { label: 'Coletivas', value: summary.regular, color: 'var(--dashboard-purple)' },
+    { label: 'Individuais', value: summary.recovery, color: 'var(--dashboard-teal)' },
   ];
   const approvedPercent = summary.exams ? Math.round(summary.approved / summary.exams * 100) : 0;
   return <section className="dashboard-card dashboard-overview" aria-label="Panorama das provas">
     <div className="dashboard-card-heading"><h2><FileText size={20}/>Panorama das provas</h2><span className="dashboard-total">No período</span></div>
     <div className="dashboard-overview-body">
-      <svg className="dashboard-rings" viewBox="0 0 240 240" aria-hidden="true">
+      <svg ref={rings} className="dashboard-rings" viewBox="0 0 240 240" aria-hidden="true">
         {series.map((item, i) => <g key={item.label} transform="rotate(-90 120 120)">
           <circle cx="120" cy="120" r={102 - i * 22} fill="none" stroke="var(--dashboard-track)" strokeWidth="13" />
           <motion.circle cx="120" cy="120" r={102 - i * 22} fill="none" stroke={item.color} strokeWidth="13" strokeLinecap="round" pathLength="100"
             strokeDasharray="100 100" initial={reduce ? false : { strokeDashoffset: 100 }}
-            animate={{ strokeDashoffset: 100 - (summary.exams ? Math.min(100, item.value / summary.exams * 100) : 0) }}
-            style={{ opacity: item.value > 0 ? 1 : 0 }} transition={{ duration: reduce ? 0 : .7, delay: reduce ? 0 : i * .08 }} />
+            animate={{ strokeDashoffset: reduce || visible ? 100 - (summary.exams ? Math.min(100, item.value / summary.exams * 100) : 0) : 100 }}
+            style={{ opacity: item.value > 0 ? 1 : 0 }} transition={{ duration: reduce ? 0 : 2.2, delay: reduce ? 0 : i * .15, ease: 'easeOut' }} />
         </g>)}
       </svg>
       <div className="dashboard-overview-values"><p>Total de provas</p><strong>{number(summary.exams)}</strong>
@@ -38,7 +42,10 @@ function ExamOverview({ summary }: { summary: DashboardData['summary'] }) {
   </section>;
 }
 
-export default function TeacherDashboard({ demo, name, onNavigate }: { demo: boolean; name: string; onNavigate: (view: string) => void }) {
+export default function TeacherDashboard({ demo, name, onNavigate, exams, onReview }: { demo: boolean; name: string; onNavigate: (view: string) => void; exams: Exam[]; onReview: (exam: Exam) => void }) {
+  // A fila reúne provas reais da conta, independentemente do período dos indicadores.
+  const pending = exams.filter(exam => exam.status === 'draft' && exam.content.questions.length > 0)
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   const today = dashboardToday(), currentMonth = today.slice(0, 7);
   const [month, setMonth] = useState(currentMonth), [period, setPeriod] = useState('month');
   const [data, setData] = useState<DashboardData | null>(null), [error, setError] = useState('');
@@ -72,8 +79,6 @@ export default function TeacherDashboard({ demo, name, onNavigate }: { demo: boo
   const days = calendarDays(month), byDate = new Map(data?.daily.map(day => [day.date, day]));
   const selectedDay = byDate.get(selected);
   const cards = data ? [
-    { label: 'Provas feitas', value: number(data.summary.exams), hint: `${number(data.summary.regular)} coletivas · ${number(data.summary.recovery)} individuais`, icon: FileText },
-    { label: 'Aprovadas', value: number(data.summary.approved), hint: `${number(data.summary.drafts)} com questões em revisão`, icon: CheckCircle2 },
     { label: 'Questões criadas', value: number(data.summary.questions), hint: 'Nas provas do período', icon: GraduationCap },
     { label: 'Tokens de IA', value: data.usage.measured_requests ? number(data.usage.total_tokens) : '—', hint: data.usage.measured_requests ? 'Consumo informado pelo provedor' : 'Sem medição disponível no período', icon: Sparkles },
   ] : [];
@@ -95,8 +100,14 @@ export default function TeacherDashboard({ demo, name, onNavigate }: { demo: boo
         <section className="dashboard-card dashboard-work-summary" aria-label="Resumo do trabalho">
           <div className="dashboard-card-heading"><h2><GraduationCap size={20}/>Resumo do trabalho</h2><span className="dashboard-total">{number(data.active_classes)} turmas ativas</span></div>
           <div className="dashboard-stats">{cards.map(card => <article key={card.label}><span className="dashboard-stat-icon"><card.icon size={18} /></span><p>{card.label}</p><strong>{card.value}</strong><small>{card.hint}</small></article>)}</div>
-          <div className="dashboard-review-strip"><span><i className="dashboard-dot-approved"/>Aprovadas <strong>{number(data.summary.approved)}</strong></span><span><i className="dashboard-dot-draft"/>Em revisão <strong>{number(data.summary.drafts)}</strong></span></div>
-          <div className="dashboard-review-bar" aria-hidden="true"><span style={{ width: `${data.summary.exams ? data.summary.approved / data.summary.exams * 100 : 0}%` }}/><i style={{ width: `${data.summary.exams ? data.summary.drafts / data.summary.exams * 100 : 0}%` }}/></div>
+          <div className="dashboard-next" aria-label="Provas pendentes de revisão">
+            <div className="dashboard-next-heading"><h3>Continue de onde parou</h3><span>{number(pending.length)} {pending.length === 1 ? 'pendente' : 'pendentes'}</span></div>
+            <p>Provas da sua conta em todas as datas.</p>
+            {pending.length ? <ul>{pending.slice(0, 3).map(item => <li key={item.id}>
+              <div><strong>{item.title || item.subject}</strong><small>{item.profile_snapshot.name} · {item.content.questions.length} questões</small></div>
+              <button className="button secondary" onClick={() => onReview(item)} aria-label={`Revisar ${item.title || item.subject} de ${item.profile_snapshot.name}`}>Revisar <ArrowRight size={16}/></button>
+            </li>)}</ul> : <p className="dashboard-next-empty"><CheckCircle2 size={18}/> Nenhuma prova com questões aguardando revisão.</p>}
+          </div>
         </section>
       </div>
       <p className="dashboard-definition">Cada prova com questões conta uma vez, pela data de criação. Rascunhos vazios ({number(data.summary.empty_drafts)}) ficam fora da contagem. Provas excluídas deixam de aparecer.</p>
