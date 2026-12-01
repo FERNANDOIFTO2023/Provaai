@@ -1,8 +1,8 @@
 /* Cabeçalho / sessão e abertura acessível do menu no celular, sem hierarquia entre as seções. */
 "use client";
 import { useEffect, useRef } from 'react';
-export default function WorkspaceHeader({ email, demo, menuOpen, onMenu }: {
-  email?: string; demo: boolean;
+export default function WorkspaceHeader({ demo, menuOpen, onMenu }: {
+  demo: boolean;
   menuOpen: boolean; onMenu: () => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
@@ -32,6 +32,6 @@ export default function WorkspaceHeader({ email, demo, menuOpen, onMenu }: {
   return <header className="topbar workspace-header">
     <button ref={trigger} type="button" className="icon-button mobile-menu" onClick={onMenu}
       aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="teacher-sidebar">Menu</button>
-    <span className="workspace-session" title={demo ? 'Modo demonstração' : email}>{demo ? 'Demonstração' : 'Área do professor'}</span>
+    {demo && <span className="workspace-session">Demonstração</span>}
   </header>;
 }

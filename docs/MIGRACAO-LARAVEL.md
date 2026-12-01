@@ -10,6 +10,10 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 01/12/2026 — Filtros e busca de alunos
+
+Retirado o ícone de confirmação dos filtros Ativas/Inativas/Todas, mantendo a seleção roxa e os controles de teclado. Removida a etiqueta Área do professor do cabeçalho; a identificação da demonstração permanece. As buscas de alunos passam a comparar o início do nome, sem distinguir acentos ou maiúsculas, respeitando a turma, o status e os participantes de cada área. Após revisão do layout, a seleção para adicionar alunos a Provas individuais exibe nomes somente ao digitar. Os resultados ocupam a largura abaixo dos controles, com adaptação para celular. As listas de alunos cadastrados e acompanhados continuam completas quando não há busca. [Relatório](relatorios/2026-12-01-filtros-busca-alunos.md).
+
 ### 25/11/2026 — Atualização da documentação acadêmica
 
 Atualizada a especificação acadêmica em Markdown e sincronizadas suas duas cópias PDF. O histórico passou a incluir a confirmação da aprovação, a tela compacta de downloads, o tratamento da espera no salvamento e a retirada do título impresso. Revisados os requisitos, o mapa de telas e as evidências de testes, distinguindo confirmação do responsável, validação local e publicação. Mantida a capa anterior, conferida por comparação de imagens. [Relatório documental](relatorios/2026-11-25-documentacao-academica.md).

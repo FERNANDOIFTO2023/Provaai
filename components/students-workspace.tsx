@@ -31,7 +31,7 @@ export default function StudentsWorkspace({ students, classes, exams, busy, demo
       setClassId(students[0]?.class_id ?? ''); setStatus('active'); setQuery(''); onImported(students);
     }} />
     <div className="library-filters">
-      <div className="search"><Search size={17} /><input aria-label="Buscar alunos" placeholder="Nome, código, turma ou matéria…" value={query} onChange={e => setQuery(e.target.value)} /></div>
+      <div className="search"><Search size={17} /><input aria-label="Buscar alunos" placeholder="Digite o início do nome…" value={query} onChange={e => setQuery(e.target.value)} /></div>
       <select aria-label="Status dos alunos" value={status} onChange={e => setStatus(e.target.value)}>
         <option value="active">Ativos</option><option value="inactive">Inativos</option><option value="all">Todos os alunos</option>
       </select>

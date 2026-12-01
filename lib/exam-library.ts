@@ -47,21 +47,20 @@ export const matchesSearch = (text: string, query: string) => {
   const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
   return normalize(text).includes(normalize(query.trim()));
 };
+// Busca de alunos: começa pelo nome completo, sem distinguir acentos ou caixa.
+export const matchesStudentName = (name: string, query: string) => {
+  const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+  return normalize(name).startsWith(normalize(query));
+};
 export function regularExams(exams: Exam[], classId?: string) {
   return exams.filter(exam => exam.purpose !== 'recovery' && (!classId || exam.class_id === classId));
 }
-export function searchStudents(students: Student[], classes: ClassRoom[], query: string) {
-  const rooms = new Map(classes.map(room => [room.id, room]));
-  return students.filter(student => !student.archived_at && matchesSearch(
-    `${student.name} ${student.code} ${rooms.get(student.class_id)?.name ?? ''} ${rooms.get(student.class_id)?.subject ?? ''}`,query,
-  ));
+export function searchStudents(students: Student[], _classes: ClassRoom[], query: string) {
+  return students.filter(student => !student.archived_at && matchesStudentName(student.name, query));
 }
 
 // A lista ativa exige participação; a lista inativa oferece alunos arquivados para reativação.
-export function individualStudents(students: Student[], classes: ClassRoom[], members: string[], inactive: boolean, query: string) {
-  const rooms = new Map(classes.map(room => [room.id, room]));
+export function individualStudents(students: Student[], _classes: ClassRoom[], members: string[], inactive: boolean, query: string) {
   const enrolled = new Set(members);
-  return students.filter(student => (inactive ? Boolean(student.archived_at) : !student.archived_at && enrolled.has(student.id)) && matchesSearch(
-    `${student.name} ${student.code} ${rooms.get(student.class_id)?.name ?? ''} ${rooms.get(student.class_id)?.subject ?? ''}`, query,
-  ));
+  return students.filter(student => (inactive ? Boolean(student.archived_at) : !student.archived_at && enrolled.has(student.id)) && matchesStudentName(student.name, query));
 }

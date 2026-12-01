@@ -50,6 +50,7 @@ import {
 import { apiClient } from '@/lib/api-client';
 import { nextStudentCode, saveWithStudentCode } from '@/lib/student-code';
 import ExamLibrary from './exam-library';
+import { matchesStudentName } from '@/lib/exam-library';
 import RecoveryWorkspace from './recovery-workspace';
 import QuestionCounts from './question-counts';
 import TemplateFilePicker from './template-file-picker';
@@ -996,7 +997,7 @@ export default function TeacherWorkspace({
         </button>
       </aside>
       <div className="app-body" inert={mobile}>
-        <WorkspaceHeader email={user?.email} demo={demo} menuOpen={mobile}
+        <WorkspaceHeader demo={demo} menuOpen={mobile}
           onMenu={() => setMobile(value => !value)} />
         <main className="main-content" data-view={view} key={view === 'classes' ? view + String(current) : view}>
           {(downloads.busy || downloads.notice || downloads.error) && <div className="generation-notice download-notice" role="status">
@@ -1141,7 +1142,7 @@ export default function TeacherWorkspace({
                     <label className="class-status-choice" key={option.value}>
                       <input type="radio" name="class-status" value={option.value} checked={classStatus === option.value}
                         onChange={() => setClassStatus(option.value)} />
-                      <span><Check size={14} aria-hidden="true" />{option.label}</span>
+                      <span>{option.label}</span>
                     </label>
                   ))}
                 </fieldset>
@@ -1379,11 +1380,7 @@ export default function TeacherWorkspace({
                     </thead>
                     <tbody>
                       {data.students.filter(s => s.class_id === current && Boolean(s.archived_at) === showArchived)
-                        .filter((s) =>
-                          `${s.name} ${s.code}`
-                            .toLowerCase()
-                            .includes(search.toLowerCase()),
-                        )
+                        .filter((s) => matchesStudentName(s.name, search))
                         .map((s) => (
                           <tr key={s.id}>
                             <td>

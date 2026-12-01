@@ -93,6 +93,48 @@ async function run(name, test, width = 1440) {
 
 try {
   browser = await chromium.launch({ headless: true, timeout: 20000, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
+  await run('busca de alunos mostra todos e filtra desde a primeira letra', async page => {
+    assert.equal(await page.locator('.class-status-choice svg').count(), 0);
+    await navigate(page, 'Alunos');
+    const cards = page.locator('.student-directory .directory-card');
+    const names = await cards.locator('h2').allTextContents();
+    assert.ok(names.length > 1);
+    const search = page.getByRole('textbox', {name: 'Buscar alunos', exact: true});
+    await search.fill('a');
+    assert.deepEqual(await cards.locator('h2').allTextContents(), names.filter(name => name.toLowerCase().startsWith('a')));
+    await search.fill('zzzz');
+    assert.equal(await cards.count(), 0);
+    await search.fill('');
+    assert.equal(await cards.count(), names.length);
+    await navigate(page, 'Provas individuais');
+    const available = page.locator('.recovery-results > div');
+    assert.equal(await available.count(), 0, 'a seleção individual aguarda a busca');
+    await page.getByLabel('Buscar aluno para prova individual', {exact:true}).fill('a');
+    assert.deepEqual(await available.locator('strong').allTextContents(), names.filter(name => name.toLowerCase().startsWith('a')));
+    await page.getByLabel('Buscar aluno para prova individual', {exact:true}).fill('');
+    assert.equal(await available.count(), 0);
+  });
+  for (const width of [1440, 375, 320]) {
+    await run(`seleção individual compacta e responsiva (${width}px)`, async page => {
+      await navigate(page, 'Provas individuais');
+      const results = page.locator('.recovery-search-results');
+      assert.equal(await results.count(), 0);
+      await page.getByLabel('Filtrar alunos por turma', {exact:true}).selectOption('c1');
+      assert.equal(await results.count(), 0, 'escolher turma não revela nomes sem pesquisa');
+      await page.getByLabel('Buscar aluno para prova individual', {exact:true}).fill('a');
+      assert.equal(await page.locator('.recovery-results > div').count(), 1);
+      const box = await results.boundingBox();
+      const panel = await page.locator('.recovery-add').boundingBox();
+      const search = await page.locator('.recovery-add-search').boundingBox();
+      assert.ok(box.width > panel.width * .8, 'resultados ocupam a largura do painel');
+      assert.ok(box.y >= search.y + search.height, 'resultados abaixo dos controles');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      await page.getByLabel('Buscar aluno para prova individual', {exact:true}).fill('zzzz');
+      await page.getByText('Nenhum aluno disponível nesta busca. Confira os já adicionados abaixo.').waitFor();
+      await page.getByLabel('Buscar aluno para prova individual', {exact:true}).fill(' ');
+      assert.equal(await results.count(), 0);
+    }, width);
+  }
   for (const width of [1440, 375]) {
     await run(`pastas diárias: filtros, seleção, teclado e retorno (${width}px)`, async page => {
       // Dados sintéticos: a primeira prova UTC ainda pertence ao dia 27 em Brasília.

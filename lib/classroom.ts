@@ -4,7 +4,7 @@
  * as ações persistidas precisam passar pelas validações do servidor.
  */
 import type { ClassRoom, Student } from './model.ts';
-import { matchesSearch } from './exam-library.ts';
+import { matchesStudentName } from './exam-library.ts';
 
 export type ShareTarget = { kind: 'class' | 'student'; id: string; name: string };
 export type CopyInvitation = {
@@ -23,9 +23,8 @@ export function deletionDate(archivedAt: string) {
   if (date.getUTCMonth() !== month) date.setUTCDate(0);
   return date.toISOString();
 }
-export function filterStudents(students: Student[], classes: ClassRoom[], query: string, status: string, classId: string) {
-  const rooms = new Map(classes.map(room => [room.id, room]));
+export function filterStudents(students: Student[], _classes: ClassRoom[], query: string, status: string, classId: string) {
   return students.filter(student => (!classId || student.class_id === classId) &&
     (status === 'all' || Boolean(student.archived_at) === (status === 'inactive')) &&
-    matchesSearch(`${student.name} ${student.code} ${rooms.get(student.class_id)?.name ?? ''} ${rooms.get(student.class_id)?.subject ?? ''}`, query));
+    matchesStudentName(student.name, query));
 }

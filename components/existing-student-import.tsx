@@ -2,7 +2,7 @@
 import { useId, useRef, useState } from 'react';
 import type { ClassRoom, Student } from '@/lib/model';
 import { apiFetch } from '@/lib/api-client';
-import { matchesSearch } from '@/lib/exam-library';
+import { matchesStudentName } from '@/lib/exam-library';
 import { Users } from './animated-icons';
 
 export default function ExistingStudentImport({ students, classes, classRoom, busy, demo, onImported }: {
@@ -22,7 +22,7 @@ export default function ExistingStudentImport({ students, classes, classRoom, bu
   const available = students.filter(student => student.class_id !== destination?.id);
   const selected = available.find(student => student.id === studentId);
   const roomName = (student: Student) => classes.find(room => room.id === student.class_id)?.name ?? 'Turma de origem';
-  const filtered = available.filter(student => matchesSearch(`${student.name} ${student.code} ${roomName(student)}`, query));
+  const filtered = available.filter(student => matchesStudentName(student.name, query));
   const disabled = busy || pending;
 
   async function submit() {
@@ -65,7 +65,7 @@ export default function ExistingStudentImport({ students, classes, classRoom, bu
               <option value="">Selecione uma turma</option>
               {classes.filter(room => !room.archived_at).map(room => <option key={room.id} value={room.id}>{room.name} · {room.subject}</option>)}
             </select></label>
-            <label>Buscar aluno cadastrado<input type="search" value={query} disabled={disabled} placeholder="Nome, código ou turma de origem"
+            <label>Buscar aluno cadastrado<input type="search" value={query} disabled={disabled} placeholder="Digite o início do nome"
               onChange={event => { setQuery(event.target.value); setStudentId(''); setError(''); setMessage(''); }} /></label>
           </div>
           <div className="student-import-fields"><label>Aluno de origem<select value={studentId} disabled={disabled || !destination} onChange={event => { setStudentId(event.target.value); setError(''); setMessage(''); }}>

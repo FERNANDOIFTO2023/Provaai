@@ -23,7 +23,8 @@ export default function RecoveryWorkspace({classes, students, members, exams, bu
   const [memberQuery,setMemberQuery]=useState('');
   const [showArchived,setShowArchived]=useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
-  const candidates=searchStudents(students,classes,query).filter(student => !members.includes(student.id) && (!classId || student.class_id === classId));
+  const hasSearch = query.trim().length > 0;
+  const candidates=hasSearch ? searchStudents(students,classes,query).filter(student => !members.includes(student.id) && (!classId || student.class_id === classId)) : [];
   const enrolled=individualStudents(students,classes,members,showArchived,memberQuery);
   const recoveryExams=exams.filter(exam => exam.purpose === 'recovery');
   const activeCount = individualStudents(students, classes, members, false, '').length;
@@ -38,13 +39,17 @@ export default function RecoveryWorkspace({classes, students, members, exams, bu
       <div><span className="summary-icon mint"><CheckCircle2 size={20}/></span><dt>Provas aprovadas</dt><dd>{recoveryExams.filter(exam => exam.status === 'approved').length}</dd></div>
     </dl>
     <section className="recovery-add"><div className="recovery-add-intro"><span className="section-kicker">COMECE POR AQUI</span><h2>Quem precisa de uma nova avaliação?</h2><p>Encontre um aluno e adicione à lista. Ele continua na turma de origem.</p></div>
-      <div className="recovery-add-search"><div className="library-filters"><div className="search"><Search size={17}/><input ref={searchInput} aria-label="Buscar aluno para prova individual" placeholder="Busque por nome, código ou turma…" value={query} onChange={event => setQuery(event.target.value)}/></div>
+      <div className="recovery-add-search"><div className="library-filters"><div className="search"><Search size={17}/><input ref={searchInput} aria-label="Buscar aluno para prova individual" placeholder="Digite o início do nome…" value={query} onChange={event => setQuery(event.target.value)}/></div>
         <select aria-label="Filtrar alunos por turma" value={classId} onChange={event => setClassId(event.target.value)}><option value="">Todas as turmas</option>{classes.map(room => <option key={room.id} value={room.id}>{room.name} · {room.subject}</option>)}</select></div>
-      {query.trim() || classId ? <><div className="recovery-results">{candidates.slice(0,20).map(student => <div key={student.id}>
+        {!hasSearch && <p className="helper-note">Digite o início do nome para encontrar um aluno.</p>}
+      </div>
+      {hasSearch && <div className="recovery-search-results">
+      <p className="helper-note" role="status">{candidates.length ? `${candidates.length} ${candidates.length === 1 ? 'aluno encontrado' : 'alunos encontrados'}.` : 'Nenhum aluno disponível nesta busca. Confira os já adicionados abaixo.'}</p>
+      <div className="recovery-results">{candidates.map(student => <div key={student.id}>
         <span><strong>{student.name}</strong><small>{student.code} · {classes.find(room => room.id === student.class_id)?.name}</small></span>
         <button className="button secondary small-button" disabled={busy} onClick={() => onAdd(student)} aria-label={`Adicionar ${student.name} a Provas individuais`}><Plus size={15}/>Adicionar</button>
-      </div>)}</div><p className="helper-note" role="status">{candidates.length ? `${Math.min(candidates.length,20)} de ${candidates.length} alunos disponíveis. Refine a busca se necessário.` : 'Nenhum aluno disponível nesta busca. Confira os já adicionados abaixo.'}</p></> : <p className="helper-note"><Search size={14}/>Busque um nome ou escolha uma turma para começar.</p>}
-      </div>
+      </div>)}</div>
+      </div>}
     </section>
     <div className="section-heading individual-list-heading"><div><span className="section-kicker">ACOMPANHAMENTO</span><h2>Alunos para provas individuais <span className="count-pill">{enrolled.length}</span></h2></div></div>
     <div className="library-filters">
