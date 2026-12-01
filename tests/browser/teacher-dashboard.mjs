@@ -37,7 +37,7 @@ try {
     const page = await context.newPage();
     page.setDefaultTimeout(10000);
     const errors = [], data = demoData(), requests = [];
-    let fail = false, empty = false;
+    let fail = false, empty = false, partial = false;
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/api/**', async route => {
       const url = new URL(route.request().url()), path = url.pathname;
@@ -48,8 +48,9 @@ try {
       if (path === '/api/teacher/dashboard') {
         requests.push(url.search);
         await new Promise(resolve => setTimeout(resolve, 120));
-        if (fail) return route.fulfill({ status: 500, json: {} });
+        if (fail) return route.fulfill({ status: typeof fail === 'number' ? fail : 500, json: {} });
         const result = demoDashboard(url.searchParams.get('month'), url.searchParams.get('period'));
+        if (partial) Object.assign(result.usage, { unmeasured_requests: 2, input_measured_requests: 0, input_tokens: 0 });
         if (empty) {
           for (const key of Object.keys(result.summary)) result.summary[key] = 0;
           for (const key of Object.keys(result.usage)) if (typeof result.usage[key] === 'number') result.usage[key] = 0;
@@ -112,6 +113,16 @@ try {
       assert.ok(await arcs.first().evaluate(e => parseFloat(getComputedStyle(e).strokeDashoffset)) < 100, 'Movimento reduzido apresenta o valor sem esperar a rolagem');
     }
     const snapshot = demoDashboard(dashboardToday().slice(0, 7), 'month');
+    const personal = panel.getByRole('region', { name: 'Seu espaço de professor', exact: true });
+    assert.equal(await personal.locator('.dashboard-personal-identity strong').innerText(), 'Meu espaço');
+    assert.deepEqual(await personal.locator('dd').allTextContents(), [String(snapshot.active_classes), String(snapshot.active_students)]);
+    assert.deepEqual(await panel.locator('.dashboard-stats article').evaluateAll(nodes => nodes.map(el => getComputedStyle(el).backgroundColor)), ['rgb(173, 56, 99)', 'rgb(149, 88, 14)', 'rgb(89, 64, 155)']);
+    const art = personal.locator('.dashboard-personal-art');
+    assert.equal(await art.getAttribute('aria-hidden'), 'true');
+    assert.ok(await art.locator('img').evaluate(el => el.complete && el.naturalWidth > 0), 'Mascote carregado');
+    const artBox = await art.boundingBox(), identityBox = await personal.locator('.dashboard-personal-identity').boundingBox();
+    assert.ok(identityBox.y >= artBox.y + artBox.height - 1, 'Identificação abaixo da ilustração');
+    await personal.screenshot({ path: resolve(artifacts, `cartao-professor-${width}.png`), animations: 'disabled' });
     assert.equal(await overview.locator('.dashboard-overview-values > strong').innerText(), snapshot.summary.exams.toLocaleString('pt-BR'));
     assert.match(await overview.locator('.dashboard-approval-rate').innerText(), new RegExp(`${Math.round(snapshot.summary.approved / snapshot.summary.exams * 100)}%`));
     assert.equal(await panel.locator('.dashboard-next li').count(), 1, 'Só rascunhos com questões entram na fila');
@@ -198,8 +209,23 @@ try {
     await panel.getByLabel('Período', { exact: true }).selectOption('month');
     await panel.locator('.dashboard-chart-column').nth(3).waitFor();
     await page.waitForFunction(() => [...document.querySelectorAll('.dashboard-bar-stack')].every(e => getComputedStyle(e).transform === 'none'));
+    const previousData = demoDashboard(previous, 'month');
+    await page.waitForFunction(expected => Math.abs(parseFloat(getComputedStyle(document.querySelector('.dashboard-rings g circle:nth-child(2)')).strokeDashoffset) - expected) < .1, 100 - previousData.summary.approved / previousData.summary.exams * 100);
     await panel.screenshot({ path: resolve(artifacts, `painel-${width}.png`), animations: 'disabled' });
+    await panel.locator('.dashboard-stats').screenshot({ path: resolve(artifacts, `indicadores-painel-${width}.png`), animations: 'disabled' });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px: painel sem rolagem horizontal`);
+    partial = true;
+    await panel.getByRole('button', { name: 'Atualizar dados', exact: true }).click();
+    await panel.getByText(/2 chamadas sem contagem informada/).waitFor();
+    assert.equal(await panel.locator('.dashboard-token-breakdown > div').first().locator('dd').innerText(), '—');
+    await panel.locator('.dashboard-measurement-note').screenshot({ path: resolve(artifacts, `medicao-parcial-${width}.png`) });
+    fail = 403;
+    await panel.getByRole('button', { name: 'Atualizar dados', exact: true }).click();
+    await panel.getByRole('alert').waitFor();
+    assert.equal(await panel.locator('.dashboard-rings').count(), 0, '403 não mantém métricas anteriores');
+    fail = false; partial = false;
+    await panel.getByRole('button', { name: 'Tentar novamente', exact: true }).click();
+    await panel.locator('.dashboard-rings').waitFor();
     fail = true;
     await panel.getByRole('button', { name: 'Atualizar dados', exact: true }).click();
     await panel.getByRole('alert').waitFor();

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion, useInView, useReducedMotion } from 'motion/react';
 import type { Exam } from '@/lib/model';
 import { apiFetch } from '@/lib/api-client';
+import { BloubMood } from './motion';
 import { activityBars, activityLevel, calendarDays, dashboardToday, demoDashboard, formatDay, monthLabel, shiftMonth, type DashboardData } from '@/lib/teacher-dashboard';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, GraduationCap, Loader2, Sparkles, Users } from './animated-icons';
 
@@ -82,12 +83,11 @@ export default function TeacherDashboard({ demo, name, onNavigate, exams, onRevi
   const cards = data ? [
     { label: 'Questões criadas', value: number(data.summary.questions), hint: 'Nas provas do período', icon: GraduationCap },
     { label: 'Tokens de IA', value: data.usage.measured_requests ? number(data.usage.total_tokens) : '—', hint: data.usage.measured_requests ? 'Consumo informado pelo provedor' : 'Sem medição disponível no período', icon: Sparkles },
+    { label: 'Provas aprovadas', value: number(data.summary.approved), hint: 'Revisadas pelo professor', icon: CheckCircle2 },
   ] : [];
   return <div className="teacher-dashboard">
     <div className="dashboard-title"><div><span className="eyebrow">MEU ESPAÇO</span><h1>Área do professor<span>.</span></h1><p>Um olhar sobre suas provas e o uso da IA.</p></div>
       <button className="button secondary" disabled={loading} onClick={() => setRevision(n => n + 1)}>Atualizar dados</button></div>
-    <div className="dashboard-welcome"><div><h2>Olá, {name}.</h2><p>{formatDay(today)} · Seu trabalho em perspectiva.</p></div>
-      <button className="button primary" onClick={() => onNavigate('classes')}>Ir para minhas turmas <ArrowRight size={17} /></button></div>
     {demo && <p className="dashboard-demo" role="note">Dados ilustrativos de demonstração. Não representam provas ou consumo reais.</p>}
     <div className="dashboard-filters"><div><label htmlFor="dashboard-period">Período</label><select id="dashboard-period" value={period} onChange={e => setPeriod(e.target.value)}>
       <option value="month">Mês selecionado</option><option value="quarter">3 meses até o selecionado</option><option value="year">12 meses até o selecionado</option></select></div>
@@ -113,32 +113,25 @@ export default function TeacherDashboard({ demo, name, onNavigate, exams, onRevi
       <p className="dashboard-filter-range"><span>{data ? `${formatDay(data.from)} a ${formatDay(data.to)}` : 'Selecione o período para consultar.'}</span><span>Horário de Brasília</span></p></div>
     {loading && <div className="dashboard-loading" role="status"><Loader2 size={22} />Carregando seus indicadores…</div>}
     {error && <div className="dashboard-error" role="alert">{error}<button className="button secondary" onClick={() => setRevision(n => n + 1)}>Tentar novamente</button></div>}
-    {data && <motion.div key={`${month}-${period}-${revision}`} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25 }}>
-      <div className="dashboard-overview-grid">
-        <ExamOverview summary={data.summary}/>
-        <section className="dashboard-card dashboard-work-summary" aria-label="Resumo do trabalho">
-          <div className="dashboard-card-heading"><h2><GraduationCap size={20}/>Resumo do trabalho</h2><span className="dashboard-total">{number(data.active_classes)} turmas ativas</span></div>
-          <div className="dashboard-stats">{cards.map(card => <article key={card.label}><span className="dashboard-stat-icon"><card.icon size={18} /></span><p>{card.label}</p><strong>{card.value}</strong><small>{card.hint}</small></article>)}</div>
-          <div className="dashboard-next" aria-label="Provas pendentes de revisão">
-            <div className="dashboard-next-heading"><h3>Continue de onde parou</h3><span>{number(pending.length)} {pending.length === 1 ? 'pendente' : 'pendentes'}</span></div>
-            <p>Provas da sua conta em todas as datas.</p>
-            {pending.length ? <ul>{pending.slice(0, 3).map(item => <li key={item.id}>
-              <div><strong>{item.title || item.subject}</strong><small>{item.profile_snapshot.name} · {item.content.questions.length} questões</small></div>
-              <button className="button secondary" onClick={() => onReview(item)} aria-label={`Revisar ${item.title || item.subject} de ${item.profile_snapshot.name}`}>Revisar <ArrowRight size={16}/></button>
-            </li>)}</ul> : <p className="dashboard-next-empty"><CheckCircle2 size={18}/> Nenhuma prova com questões aguardando revisão.</p>}
+    {data && <motion.div className="dashboard-composition" key={`${month}-${period}-${revision}`} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25 }}>
+      <aside className="dashboard-personal-column">
+        <section className="dashboard-personal-card" aria-label="Seu espaço de professor">
+          <div className="dashboard-personal-cover"><span className="eyebrow">SEU ESPAÇO DE ENSINO</span><h2>Olá, {name}.</h2><p>Cada prova, uma nova oportunidade de ensinar.</p>
           </div>
-        </section>
-      </div>
-      <p className="dashboard-definition">Cada prova com questões conta uma vez, pela data de criação. Rascunhos vazios ({number(data.summary.empty_drafts)}) ficam fora da contagem. Provas excluídas deixam de aparecer.</p>
-      <div className="dashboard-main-grid">
-        <section className="dashboard-card dashboard-activity" aria-label="Provas por período"><div className="dashboard-card-heading"><div><h2>Seu ritmo de criação</h2><p>{period === 'month' ? 'Provas agrupadas por dias do mês' : 'Provas agrupadas por mês'}</p></div><span className="dashboard-total">{number(data.summary.exams)} provas</span></div>
-          <div className="dashboard-chart" aria-hidden="true">{bars.map((bar, i) => <div className="dashboard-chart-column" key={bar.label}>
-            <span>{number(bar.regular + bar.recovery)}</span><div className="dashboard-bar-track"><motion.div className="dashboard-bar-stack" initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: .4, delay: reduce ? 0 : i * .025 }} style={{ height: `${(bar.regular + bar.recovery) / highest * 100}%` }}>
-              <i className="is-individual" style={{ flex: bar.recovery }} /><i className="is-collective" style={{ flex: bar.regular }} /></motion.div></div><small>{bar.label}</small></div>)}</div>
-          <div className="dashboard-legend"><span><i className="is-collective" />Coletivas</span><span><i className="is-individual" />Individuais</span></div>
-          {!data.summary.exams && <p className="dashboard-empty">Nenhuma prova com questões neste período. Suas próximas provas aparecerão aqui.</p>}
-          <details className="dashboard-data-table"><summary>Ver valores do gráfico</summary><table><caption>Provas por {period === 'month' ? 'dias do mês' : 'mês'}</caption><thead><tr><th>Período</th><th>Coletivas</th><th>Individuais</th></tr></thead><tbody>{bars.map(b => <tr key={b.label}><th scope="row">{b.label}</th><td>{b.regular}</td><td>{b.recovery}</td></tr>)}</tbody></table></details>
-          <div className="dashboard-workspace-totals"><span><Users size={17} /><strong>{number(data.active_students)}</strong> alunos ativos</span><span><GraduationCap size={17} /><strong>{number(data.active_classes)}</strong> turmas ativas</span></div>
+          {/* Ilustração decorativa leve: formas CSS e o mascote já usado pelo site. */}
+          <div className="dashboard-personal-art" aria-hidden="true">
+            <span className="personal-art-orbit"/>
+            <span className="personal-art-sheet"><i/><i/><i/><b>✓</b></span>
+            <span className="personal-art-book personal-art-book-bottom"/>
+            <span className="personal-art-book personal-art-book-top"/>
+            <BloubMood mood="feliz"/>
+            <span className="personal-art-star">✦</span><span className="personal-art-spark">✦</span>
+          </div>
+          <div className="dashboard-personal-body">
+            <div className="dashboard-personal-identity"><span className="personal-initials" aria-hidden="true">{name.slice(0, 2).toLocaleUpperCase('pt-BR')}</span><div><strong>Meu espaço</strong><p>Professor · Provaai</p></div></div>
+            <dl><div><dt>Turmas ativas</dt><dd>{number(data.active_classes)}</dd></div><div><dt>Alunos ativos</dt><dd>{number(data.active_students)}</dd></div></dl>
+            <button className="button primary" onClick={() => onNavigate('classes')}>Ir para minhas turmas <ArrowRight size={17}/></button>
+          </div>
         </section>
         <section className="dashboard-card dashboard-calendar" aria-label="Calendário de provas"><div className="dashboard-card-heading"><h2>Calendário de atividade</h2></div>
           <div className="dashboard-calendar-nav"><button className="icon-button" aria-label="Mês anterior" disabled={month <= '2000-01'} onClick={() => changeMonth(shiftMonth(month, -1))}><ArrowLeft size={18} /></button><strong>{monthLabel(month)}</strong><button className="icon-button" aria-label="Próximo mês" disabled={month >= currentMonth} onClick={() => changeMonth(shiftMonth(month, 1))}><ArrowRight size={18} /></button></div>
@@ -150,7 +143,34 @@ export default function TeacherDashboard({ demo, name, onNavigate, exams, onRevi
           <div className="dashboard-heat-legend" aria-label="Intensidade: nenhuma, 1 a 2, 3 a 5, 6 a 10, 11 ou mais provas"><span>Menos</span>{[0, 1, 2, 3, 4].map(level => <i key={level} className={`level-${level}`} aria-hidden="true" />)}<span>Mais provas</span></div>
           <div className="dashboard-day-detail" aria-live="polite"><strong>{formatDay(selected)}</strong><p>{number(selectedDay?.exams ?? 0)} provas · {number(selectedDay?.regular ?? 0)} coletivas · {number(selectedDay?.recovery ?? 0)} individuais</p></div>
         </section>
-      </div>
+      </aside>
+      <div className="dashboard-work-column">
+        <section className="dashboard-card dashboard-review-card" aria-label="Revisões pendentes">
+          <div className="dashboard-next" aria-label="Provas pendentes de revisão">
+            <div className="dashboard-next-heading"><h3>Continue de onde parou</h3><span>{number(pending.length)} {pending.length === 1 ? 'pendente' : 'pendentes'}</span></div>
+            <p>Provas da sua conta em todas as datas.</p>
+            {pending.length ? <ul>{pending.slice(0, 3).map(item => <li key={item.id}>
+              <div><strong>{item.title || item.subject}</strong><small>{item.profile_snapshot.name} · {item.content.questions.length} questões</small></div>
+              <button className="button secondary" onClick={() => onReview(item)} aria-label={`Revisar ${item.title || item.subject} de ${item.profile_snapshot.name}`}>Revisar <ArrowRight size={16}/></button>
+            </li>)}</ul> : <p className="dashboard-next-empty"><CheckCircle2 size={18}/> Nenhuma prova com questões aguardando revisão.</p>}
+          </div>
+        </section>
+        <div className="dashboard-chart-pair">
+        <section className="dashboard-card dashboard-activity" aria-label="Provas por período"><div className="dashboard-card-heading"><div><h2>Seu ritmo de criação</h2><p>{period === 'month' ? 'Provas agrupadas por dias do mês' : 'Provas agrupadas por mês'}</p></div><span className="dashboard-total">{number(data.summary.exams)} provas</span></div>
+          <div className="dashboard-chart" aria-hidden="true">{bars.map((bar, i) => <div className="dashboard-chart-column" key={bar.label}>
+            <span>{number(bar.regular + bar.recovery)}</span><div className="dashboard-bar-track"><motion.div className="dashboard-bar-stack" initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: .4, delay: reduce ? 0 : i * .025 }} style={{ height: `${(bar.regular + bar.recovery) / highest * 100}%` }}>
+              <i className="is-individual" style={{ flex: bar.recovery }} /><i className="is-collective" style={{ flex: bar.regular }} /></motion.div></div><small>{bar.label}</small></div>)}</div>
+          <div className="dashboard-legend"><span><i className="is-collective" />Coletivas</span><span><i className="is-individual" />Individuais</span></div>
+          {!data.summary.exams && <p className="dashboard-empty">Nenhuma prova com questões neste período. Suas próximas provas aparecerão aqui.</p>}
+          <details className="dashboard-data-table"><summary>Ver valores do gráfico</summary><table><caption>Provas por {period === 'month' ? 'dias do mês' : 'mês'}</caption><thead><tr><th>Período</th><th>Coletivas</th><th>Individuais</th></tr></thead><tbody>{bars.map(b => <tr key={b.label}><th scope="row">{b.label}</th><td>{b.regular}</td><td>{b.recovery}</td></tr>)}</tbody></table></details>
+          <div className="dashboard-workspace-totals"><span><Users size={17} /><strong>{number(data.active_students)}</strong> alunos ativos</span><span><GraduationCap size={17} /><strong>{number(data.active_classes)}</strong> turmas ativas</span></div>
+        </section>
+        <ExamOverview summary={data.summary}/>
+        </div>
+        <section className="dashboard-work-summary" aria-label="Resumo do trabalho">
+          <div className="dashboard-stats">{cards.map(card => <article key={card.label}><span className="dashboard-stat-icon"><card.icon size={18}/></span><p>{card.label}</p><strong>{card.value}</strong><small>{card.hint}</small></article>)}</div>
+        </section>
+      <p className="dashboard-definition">Cada prova com questões conta uma vez, pela data de criação. Rascunhos vazios ({number(data.summary.empty_drafts)}) ficam fora da contagem. Provas excluídas deixam de aparecer.</p>
       <div className="dashboard-bottom-grid">
         <section className="dashboard-card" aria-label="Consumo de IA"><div className="dashboard-card-heading"><div><h2>Consumo de IA</h2><p>Geração, revisão e pesquisa externa</p></div><Sparkles size={23} /></div>
           <div className="dashboard-token-head"><strong>{data.usage.measured_requests ? number(data.usage.total_tokens) : '—'}</strong><span>tokens informados</span></div>
@@ -165,6 +185,7 @@ export default function TeacherDashboard({ demo, name, onNavigate, exams, onRevi
           {!data.classes.length ? <p className="dashboard-empty">As turmas aparecerão aqui quando tiverem provas com questões.</p> : <ol className="dashboard-class-ranking">{data.classes.map((room, i) => <li key={i}><div><span className="dashboard-rank">{i + 1}</span><strong>{room.name}</strong><span>{number(room.exams)} provas</span></div><div className="dashboard-rank-track" aria-hidden="true"><span style={{ '--rank-width': `${room.exams / Math.max(1, data.classes[0].exams) * 100}%` } as CSSProperties} /></div></li>)}</ol>}
           <button className="button secondary" onClick={() => onNavigate('exams')}>Ver provas coletivas <ArrowRight size={16} /></button>
         </section>
+      </div>
       </div>
     </motion.div>}
   </div>;

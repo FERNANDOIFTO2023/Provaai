@@ -13,7 +13,7 @@ import { demoData } from '../../lib/model.ts';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const artifacts = resolve(root, 'docs/relatorios/2026-11-13-colecoes');
+const artifacts = resolve(root, process.env.COLLECTIONS_SCREENSHOT_DIR || 'docs/relatorios/2026-11-13-colecoes');
 await mkdir(artifacts, { recursive: true });
 await build({ root, logLevel: 'error' });
 const publicDir = resolve(root, 'public');

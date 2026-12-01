@@ -1,0 +1,176 @@
+/* SETOR — Tema compartilhado. Carregado depois dos estilos funcionais, sem alterar rotas ou dados. */
+:root { --color-canvas: #e7edfc; --color-action: #6034d7; --color-actionHover: #4822b3; --color-ink: #242640; --color-muted: #535d75; --color-line: #dce3f2; --wash: #eee8ff; }
+.sidebar, .topbar.workspace-header, .app-footer { background: #f8faff; border-color: var(--border); }
+.sidebar { padding-inline: 18px; }
+.sidebar .workspace { padding: 15px 12px; border: 0; border-radius: 18px; background: #f0eaff; }
+.sidebar .workspace-avatar { background: var(--color-action); border: 0; color: #fff; }
+.sidebar nav button.active, .sidebar nav button[aria-current='page'] { background: var(--color-action); color: #fff; box-shadow: 0 5px 12px #45309916; }
+.main-content { padding: 28px; }
+.page-heading h1 { font-size: clamp(28px, 3vw, 38px); }
+.search, .collection-search, .library-filters select, .section-heading select { border-color: var(--border); border-radius: 12px; }
+.library-filters { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.class-card, .directory-card, .recovery-card, .model-card, .settings-card, .class-materials { border-color: var(--border); border-radius: 20px; }
+.directory-card { border-top: 4px solid #7655b9; }
+.class-cover { border-radius: 18px 18px 38% 18px / 18px 18px 14% 18px; }
+.class-page-cover { max-width: 720px; box-shadow: none; }
+.class-summary, .library-overview { background: #fff; border-color: var(--border); border-radius: 20px; }
+.class-content { padding: 22px; }
+.class-content .class-subject { color: #5434a6; }
+.model-preview.builtin { background: #e4dcf6; }
+.model-preview.word { background: #e0e9fa; }
+.model-preview.pdf { background: #d9eee8; }
+.modal { border: 1px solid var(--border); border-radius: 22px; background: #fff; }
+.modal-header, .modal-footer { border-color: var(--border); }
+.auth-story { background: #6034d7; }
+.auth-side { background: #e7edfc; }
+.auth-form { background: #fff; border: 1px solid var(--border); border-radius: 24px; padding: 30px; }
+
+/* SETOR — Abertura das turmas. Cores vivas com texto ajustado ao fundo, sem aparência apagada ou escura. */
+.classes-overview { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; margin-bottom: 30px; }
+.classes-overview .welcome-banner { background: #6034d7; border: 0; border-radius: 24px; padding: 28px; min-height: 290px; }
+.welcome-banner h2 { color: #fff; font-size: clamp(24px, 2vw, 30px); }
+.welcome-banner p { color: #fff; max-width: 39ch; }
+.welcome-banner em { color: #6af5d7; }
+.welcome-banner .tag { color: #fff; background: #ffffff19; border: 0; font-size: 9px; letter-spacing: 1px; }
+.welcome-banner .text-button { background: #fff; color: #4c24ad; border-radius: 11px; min-height: 44px; padding: 12px 16px; margin-top: 12px; }
+.welcome-banner .banner-art { width: 150px; min-width: 130px; margin: 0 -10px 0 8px; }
+.welcome-banner .banner-art .bloub-mood { width: 160px; height: 160px; }
+.welcome-banner .banner-circle { width: 150px; height: 150px; border-color: #ffffff60; }
+.welcome-banner .banner-star { color: #ffe5a2; }
+.classes-overview .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; margin: 0; gap: 14px; border: 0; }
+.classes-overview .stats > div { position: relative; isolation: isolate; overflow: hidden; background: var(--metric-color); color: var(--metric-ink); border-radius: 22px; padding: 24px 20px; min-width: 0; }
+.classes-overview .stats > div::after, .dashboard-stats article::after { content: ''; pointer-events: none; position: absolute; z-index: -1; width: 105px; height: 105px; border: 16px solid #ffffff18; border-radius: 50%; top: -40px; right: -30px; }
+/* Texto escuro nos fundos mais luminosos; branco apenas no violeta. O painel conserva sua paleta. */
+.classes-overview .stats > div:nth-child(4n + 1) { --metric-color: #ef83a5; --metric-ink: #30223b; --metric-delay: 0s; }
+.classes-overview .stats > div:nth-child(4n + 2) { --metric-color: #efb650; --metric-ink: #30223b; --metric-delay: .15s; }
+.classes-overview .stats > div:nth-child(4n + 3) { --metric-color: #58cdb1; --metric-ink: #30223b; --metric-delay: .3s; }
+.classes-overview .stats > div:nth-child(4n + 4) { --metric-color: #8054d1; --metric-ink: #fff; --metric-delay: .45s; }
+.dashboard-stats article:nth-child(1) { --metric-color: #ad3863; --metric-delay: 0s; }
+.dashboard-stats article:nth-child(2) { --metric-color: #95580e; --metric-delay: .15s; }
+.dashboard-stats article:nth-child(3) { --metric-color: #59409b; --metric-delay: .3s; }
+/* Só o detalhe decorativo se move. Uma passagem curta evita trabalho contínuo em repouso.
+   Sem vídeos, canvas, bibliotecas, blur animado ou alteração de tamanho/posição do layout. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='on'] :is(.classes-overview .stats > div, .dashboard-stats article)::after { animation: metric-background-arrive 3.8s ease-out var(--metric-delay) 1; }
+}
+@keyframes metric-background-arrive {
+  from { transform: translate(-24px, 18px) scale(.8); opacity: .25; }
+  to { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+.classes-overview .stats .stat-icon { background: #ffffff30; color: var(--metric-ink); width: 40px; height: 40px; }
+.classes-overview .stats strong { color: var(--metric-ink); font-size: 30px; font-variant-numeric: tabular-nums; }
+.classes-overview .stats small { color: var(--metric-ink); font-size: 12px; line-height: 1.5; }
+
+/* SETOR — Filtros da lista, juntos à busca, em vez de distribuídos pelo centro da tela. */
+.class-list-toolbar { flex-wrap: wrap; }
+.class-list-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-left: auto; }
+.class-list-filters select { min-height: 44px; border: 1px solid var(--border); padding: 10px 12px; background: #fff; color: var(--ink); }
+.class-list-filters .search { min-width: 0; width: 260px; min-height: 44px; }
+.class-list-filters .search input { width: 100%; min-width: 0; }
+
+/* SETOR — Importações: superfície branca, acento visível e ícone com contraste. */
+.student-import { border-color: #cbd4e8; border-left: 4px solid #6545a6; border-radius: 18px; box-shadow: 0 5px 15px #24365305; }
+.student-import-heading { background: #fff; padding: 24px; }
+.student-import-heading > .overview-symbol { background: #49347d; color: #fff; }
+.student-import .section-kicker { color: #54358f; }
+.student-import-body { background: #fff; }
+
+/* SETOR — Indicadores individuais. O recuo externo permanece inclusive no primeiro ícone. */
+.individual-summary { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 24px; }
+.individual-summary > div, .individual-summary > div:first-child { padding-inline: 20px; }
+.individual-summary > div:first-child { padding-left: 0; }
+.individual-summary > div:last-child { padding-right: 0; }
+
+/* SETOR — Painel: trabalho ao centro, professor/calendário à direita. Dados e animações são preservados. */
+.teacher-dashboard { --dashboard-line: #dce3f2; --dashboard-muted: #535d75; }
+.dashboard-composition { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.dashboard-personal-column { grid-column: 2; grid-row: 1; display: grid; gap: 20px; min-width: 0; }
+.dashboard-work-column { grid-column: 1; grid-row: 1; display: grid; gap: 20px; min-width: 0; }
+.dashboard-card { background: #fff; border: 1px solid var(--border); border-radius: 22px; padding: 22px; }
+.dashboard-personal-card { background: #fff; border: 1px solid var(--border); border-radius: 24px; overflow: hidden; }
+.dashboard-personal-cover { position: relative; background: #6034d7; border-radius: 0 0 46% 8% / 0 0 14% 4%; padding: 24px 24px 36px; color: #fff; }
+.dashboard-personal-cover h2 { color: #fff; font-size: 25px; margin: 12px 0 8px; overflow-wrap: anywhere; }
+.dashboard-personal-cover .eyebrow { color: #fff; font-size: 9px; letter-spacing: 1.1px; }
+.dashboard-personal-cover p { color: #fff; font-size: 12px; max-width: 26ch; }
+/* A arte participa do fluxo para não encobrir textos longos nem os indicadores. */
+.dashboard-personal-art { position: relative; z-index: 2; width: 252px; max-width: 100%; height: 184px; margin: -16px auto 0; pointer-events: none; }
+.personal-art-orbit { position: absolute; width: 180px; height: 180px; border-radius: 50%; top: 0; left: 50px; background: #f1eaff; }
+.personal-art-orbit::after { content: ''; position: absolute; inset: 18px; border: 1px solid #dfd1fa; border-radius: 50%; }
+.personal-art-sheet { position: absolute; z-index: 1; left: 24px; top: 6px; width: 112px; height: 120px; background: #fff; border-radius: 9px; box-shadow: 6px 6px 0 #e0d5f5; transform: rotate(-13deg); padding: 22px 18px; }
+.personal-art-sheet i { display: block; height: 4px; margin-bottom: 9px; width: 60px; border-radius: 3px; background: #d7c5f5; }
+.personal-art-sheet i:nth-child(2) { width: 42px; }
+.personal-art-sheet b { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #c8f6e9; color: #14745e; font-size: 20px; }
+.personal-art-book { position: absolute; height: 25px; width: 166px; border: 5px solid; border-right-width: 12px; border-radius: 6px 11px 11px 6px; box-shadow: 0 5px 8px #37265b0c; }
+.personal-art-book-bottom { left: 36px; bottom: 10px; border-color: #f6b56d; background: #fff8ec; transform: rotate(-5deg); }
+.personal-art-book-top { z-index: 2; left: 25px; bottom: 40px; border-color: #a9a0ff; background: #f3f1ff; transform: rotate(5deg); }
+.dashboard-personal-art .bloub-mood { position: absolute; z-index: 3; width: 135px; height: 135px; top: 29px; right: 12px; }
+.personal-art-star { position: absolute; top: 4px; right: 11px; font-size: 29px; color: #9565e7; }
+.personal-art-spark { position: absolute; bottom: 44px; left: 4px; font-size: 23px; color: #aaf1e2; }
+.dashboard-personal-body { padding: 0 24px 24px; }
+.dashboard-personal-identity { display: flex; align-items: center; gap: 12px; }
+.personal-initials { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 13px; background: #dff9f1; color: #14745e; font-size: 12px; font-weight: 700; }
+.dashboard-personal-identity strong { display: block; font-size: 14px; }
+.dashboard-personal-identity p { font-size: 11px; margin-top: 3px; }
+.dashboard-personal-body dl { display: grid; grid-template-columns: repeat(2, 1fr); margin: 18px 0 24px; padding-top: 18px; border-top: 1px solid var(--border); gap: 12px; }
+.dashboard-personal-body dt { font-size: 12px; color: var(--muted); }
+.dashboard-personal-body dd { margin: 8px 0 0; font-size: 24px; font-weight: 700; }
+.dashboard-personal-body .button { width: 100%; }
+.dashboard-review-card .dashboard-next { border: 0; margin: 0; padding: 0; }
+.dashboard-chart-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.dashboard-chart-pair .dashboard-card-heading { flex-wrap: wrap; }
+.dashboard-overview-body { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.dashboard-rings { max-width: 210px; }
+.dashboard-overview-values { text-align: center; }
+.dashboard-overview-values dl { text-align: left; margin-top: 16px; }
+.dashboard-work-summary .dashboard-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.dashboard-stats article { position: relative; isolation: isolate; overflow: hidden; border-radius: 20px; background: var(--metric-color); color: #fff; padding: 20px; }
+.dashboard-stats :is(p, strong, small), .dashboard-stat-icon { color: #fff; }
+.dashboard-stats p { font-size: 12px; }
+.dashboard-stats strong { font-size: 27px; }
+.dashboard-work-column .dashboard-definition { margin: 0; }
+.dashboard-bottom-grid { margin: 0; grid-template-columns: minmax(0, 1fr); }
+.dashboard-calendar { padding: 20px 16px; }
+.dashboard-calendar .dashboard-day { min-height: 38px; }
+.dashboard-calendar-nav strong { font-size: 13px; }
+.dashboard-chart-column small { overflow-wrap: anywhere; }
+
+/* SETOR — Adaptação à largura disponível, mantendo as ações acessíveis. */
+@media (min-width: 1201px) {
+  .sidebar { width: 220px; }
+  .app-body { margin-left: 220px; width: calc(100% - 220px); }
+}
+@media (max-width: 1200px) {
+  .classes-overview { grid-template-columns: minmax(0, 1fr); }
+  .classes-overview .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .classes-overview .stats > div { flex-wrap: wrap; }
+  .dashboard-composition { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-personal-column, .dashboard-work-column { grid-column: auto; grid-row: auto; }
+  .dashboard-personal-column { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 1000px) {
+  .classes-overview .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-personal-column, .dashboard-chart-pair { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-work-summary .dashboard-stats { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .main-content { padding: 24px 16px; }
+  .sidebar { width: min(300px, calc(100vw - 44px)); }
+  .classes-overview .welcome-banner { padding: 24px; }
+  .welcome-banner .banner-art { display: none; }
+  .class-list-filters { width: 100%; margin: 0; }
+  .class-list-filters select { flex: 1; }
+  .class-list-filters .search { flex: 1 1 220px; width: auto; }
+  .individual-summary { padding: 20px; gap: 12px; }
+  .individual-summary > div, .individual-summary > div:first-child { padding-inline: 0; border-left: 0; }
+  .auth-form { padding: 24px; }
+}
+@media (max-width: 400px) {
+  .classes-overview .stats > div { padding: 18px; gap: 12px; }
+  .classes-overview .stats small { font-size: 11px; }
+  .student-import-heading { padding: 20px 16px; }
+  .individual-summary { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .individual-summary > div { grid-template-columns: 44px 1fr; }
+  .individual-summary .summary-icon { grid-row: span 2; width: 44px; height: 44px; }
+  .individual-summary > div + div { border-top: 1px solid var(--border); padding-top: 18px; }
+  .dashboard-card { padding: 20px 16px; }
+}

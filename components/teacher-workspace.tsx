@@ -78,6 +78,7 @@ import { ProgressMeter } from './progress-meter';
 import { Dialog, Field, Empty } from './workspace-ui';
 import StudentsWorkspace from './students-workspace';
 import StudentImport from './student-import';
+import { StudentLevelBadge, StudentLevelPicker } from './student-level';
 import ClassMaterials from './class-materials';
 import ExternalResearch from './external-research';
 import CopySharing, { ShareCopyForm } from './copy-sharing';
@@ -998,7 +999,7 @@ export default function TeacherWorkspace({
         <WorkspaceHeader sections={sections} view={view} detail={view === 'classes' ? active?.name : undefined}
           email={user?.email} demo={demo} menuOpen={mobile}
           onMenu={() => setMobile(value => !value)} onNavigate={navigate} />
-        <main className="main-content" key={view === 'classes' ? view + String(current) : view}>
+        <main className="main-content" data-view={view} key={view === 'classes' ? view + String(current) : view}>
           {(downloads.busy || downloads.notice || downloads.error) && <div className="generation-notice download-notice" role="status">
             <BloubMood mood={downloads.error ? 'frustrado' : downloads.busy ? 'sonolento' : 'feliz'} />
             <div><strong>{downloads.busy ? 'Preparando seu download em segundo plano…' : downloads.error || downloads.notice}</strong>
@@ -1062,6 +1063,7 @@ export default function TeacherWorkspace({
                   Nova turma
                 </button>
               </div>
+              <div className="classes-overview">
               <section className="welcome-banner">
                 <div>
                   <span className="tag">MAIS TEMPO PARA ENSINAR</span>
@@ -1076,14 +1078,10 @@ export default function TeacherWorkspace({
                   </p>
                   <button
                     className="text-button"
-                    onClick={() =>
-                      data.classes.length
-                        ? classListHeading.current?.focus()
-                        : open('class')
-                    }
+                    onClick={() => open('class')}
                   >
                     {data.classes.length
-                      ? 'Escolher uma turma'
+                      ? 'Criar nova turma'
                       : 'Criar primeira turma'}{' '}
                     <ArrowRight size={17} />
                   </button>
@@ -1132,10 +1130,12 @@ export default function TeacherWorkspace({
                   </strong>
                 </div>
               </div>
-              <div className="section-heading">
+              </div>
+              <div className="section-heading class-list-toolbar">
                 <h2 ref={classListHeading} tabIndex={-1}>
                   Suas turmas <span>{data.classes.length}</span>
                 </h2>
+                <div className="class-list-filters">
                 <select aria-label="Status das turmas" value={classStatus} onChange={e => setClassStatus(e.target.value)}>
                   <option value="active">Turmas ativas</option><option value="inactive">Turmas inativas</option><option value="all">Todas as turmas</option>
                 </select>
@@ -1148,6 +1148,7 @@ export default function TeacherWorkspace({
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
+              </div>
               </div>
               <div className="class-grid">
                 {data.classes
@@ -1394,7 +1395,7 @@ export default function TeacherWorkspace({
                               {s.difficulties || 'Ainda não informado'}
                             </td>
                             <td>
-                              <span className="neutral-badge">{s.level}</span>
+                              <StudentLevelBadge level={s.level}/>
                             </td>
                             <td>
                               <span
@@ -1757,7 +1758,6 @@ export default function TeacherWorkspace({
                   maxLength={100}
                 />
               </Field>
-              <div className="form-grid">
                 <Field label="Código na turma">
                   <input
                     name="code"
@@ -1771,17 +1771,7 @@ export default function TeacherWorkspace({
                     {editing ? 'Código vinculado a este aluno.' : studentCodePending ? 'Confirmando código disponível…' : 'Gerado automaticamente e confirmado ao salvar.'}
                   </small>
                 </Field>
-                <Field label="Nível atual">
-                  <select
-                    name="level"
-                    defaultValue={editing?.level || 'Intermediário'}
-                  >
-                    <option>Em desenvolvimento</option>
-                    <option>Intermediário</option>
-                    <option>Avançado</option>
-                  </select>
-                </Field>
-              </div>
+              <StudentLevelPicker defaultValue={editing?.level || 'Intermediário'}/>
               <Field label="Dificuldades e objetivos de aprendizagem">
                 <textarea
                   name="difficulties"

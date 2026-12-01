@@ -1,0 +1,20 @@
+{
+  "contract": "CONTRATO.md: restaurar a composição anterior com indicadores escuros, filtros agrupados, banner funcional, importação branca e recuo dos ícones.",
+  "targetViewports": ["1440x1000", "768x1000", "375x1000", "320x1000"],
+  "accessibility": {"status": "pass", "evidence": "Testei foco, Tab, Enter, Escape e movimento reduzido. Indicadores com texto branco sobre #49347d (10,14:1 na cor base). Rótulos acessíveis preservados. Não é auditoria WCAG completa."},
+  "responsive": {"status": "pass", "evidence": "Onze telas/estados em quatro larguras sem transbordamento. Testes verificam agrupamento de filtros, recuo de ícones e coluna lateral do painel; capturas inspecionadas em desktop e celular."},
+  "contentStates": {
+    "loading": {"status": "pass", "evidence": "Consulta de indicadores com atraso simulado apresenta role=status antes dos novos dados."},
+    "empty": {"status": "pass", "evidence": "Painel zerado sem arcos fictícios; filtros de turmas inativas e listas vazias preservam navegação."},
+    "error": {"status": "pass", "evidence": "500 no painel remove números antigos, exibe alerta e recupera por Tentar novamente; coleções também verificadas."},
+    "partial": {"status": "pass", "evidence": "Duas chamadas sem medição exibem aviso de total incompleto; entrada sem contagem aparece como travessão. Capturas em painel/medicao-parcial-*.png."},
+    "success": {"status": "pass", "evidence": "Banner abre Nova turma; filtros consultam lista; navegação, seleção de meses e revisão operam com fixtures."},
+    "permission": {"status": "pass", "evidence": "403 simulado remove os gráficos anteriores e apresenta alerta; recuperação testada. Sem auditoria do backend."}
+  },
+  "renderedEvidence": [
+    {"viewport": "1440x1000", "artifact": "turmas-1440.png", "observation": "Banner com CTA funcional e quatro métricas escuras; filtro e busca agrupados à direita."},
+    {"viewport": "768x1000", "artifact": "turmas-768.png", "observation": "Abertura e indicadores reorganizados para a largura disponível, sem transbordamento."},
+    {"viewport": "375x1000", "artifact": "individuais-375.png", "observation": "Indicadores empilhados e ícones com recuo interno mínimo de 20 px, verificado pelo teste."},
+    {"viewport": "320x1000", "artifact": "turmas-320.png", "observation": "Banner compacto, indicadores em duas colunas, status e busca empilhados, cartões legíveis."}
+  ]
+}

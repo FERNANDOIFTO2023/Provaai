@@ -8,6 +8,7 @@ import type { ClassRoom, Student } from '@/lib/model';
 import { apiFetch } from '@/lib/api-client';
 import { Download, Upload, Users } from './animated-icons';
 import ExistingStudentImport from './existing-student-import';
+import { StudentLevelBadge } from './student-level';
 
 type PreviewStudent = Pick<Student, 'name' | 'level' | 'difficulties' | 'criteria'> & { line: number };
 type RowError = { line?: number; message: string };
@@ -112,7 +113,7 @@ export default function StudentImport({ classes, students, busy, demo, onImporte
             <p className="helper-note">Nenhum aluno foi salvo ainda. Nomes repetidos ou já cadastrados na turma precisam ser conferidos. Para homônimos, use o cadastro manual.</p>
             <div className="student-import-table" tabIndex={0} role="region" aria-label="Prévia dos alunos">
               <table><thead><tr><th>Linha</th><th>Nome</th><th>Nível</th><th>Dificuldades e objetivos</th><th>Critérios para as provas</th></tr></thead>
-                <tbody>{preview.map(student => <tr key={student.line}><td>{student.line}</td><td>{student.name}</td><td>{student.level}</td><td>{student.difficulties || 'Não informados'}</td><td>{student.criteria || 'Não informados'}</td></tr>)}</tbody>
+                <tbody>{preview.map(student => <tr key={student.line}><td>{student.line}</td><td>{student.name}</td><td><StudentLevelBadge level={student.level}/></td><td>{student.difficulties || 'Não informados'}</td><td>{student.criteria || 'Não informados'}</td></tr>)}</tbody>
               </table>
             </div>
             <div className="student-import-actions"><button className="button primary" disabled={disabled} onClick={() => void send(true)}>

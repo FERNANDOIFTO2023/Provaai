@@ -14,6 +14,8 @@ import '../css/class-appearance.css';
 import '../css/workspace-header.css';
 import '../css/collections.css';
 import '../css/teacher-dashboard.css';
+import '../css/studio.css';
+import '../css/student-level.css';
 createRoot(document.getElementById('app')!).render(
   <React.StrictMode>
     <MotionProvider>

@@ -265,6 +265,66 @@ try {
     await expectPage(page, 'students');
   });
 
+  for (const width of [1440, 375, 320]) {
+    await run(`níveis coloridos: editar, criar, teclado e cancelar (${width}px)`, async page => {
+      await navigate(page, 'Alunos');
+      const choices = [
+        ['Em desenvolvimento', 'developing', 'rgb(201, 52, 52)'],
+        ['Intermediário', 'intermediate', 'rgb(215, 164, 0)'],
+        ['Avançado', 'advanced', 'rgb(37, 130, 83)'],
+      ];
+      for (const [index, [level, tone, color]] of choices.entries()) {
+        const card = page.locator('.directory-card').nth(index);
+        await card.getByRole('button', { name: 'Editar perfil', exact: true }).click();
+        const dialog = page.getByRole('dialog');
+        const group = dialog.getByRole('group', { name: 'Nível atual', exact: true });
+        assert.equal(await group.getByRole('radio').count(), 3);
+        for (const [label, optionTone, optionColor] of choices) {
+          assert.equal(await group.locator(`[data-level="${optionTone}"] .student-level-dot`).evaluate(el => getComputedStyle(el).backgroundColor), optionColor);
+          assert.equal(await group.getByRole('radio', { name: label, exact: true }).isVisible(), true);
+        }
+        await group.getByRole('radio', { name: level, exact: true }).check();
+        assert.equal(await dialog.locator('form').evaluate(form => new FormData(form).get('level')), level, 'Valor enviado mantém o contrato atual');
+        await dialog.getByRole('button', { name: 'Salvar perfil', exact: true }).click();
+        await expectPage(page, 'students');
+        assert.equal(await card.locator('.student-level').innerText(), level);
+        assert.equal(await card.locator('.student-level-dot').evaluate(el => getComputedStyle(el).backgroundColor), color);
+        assert.equal(await card.locator('.student-level').getAttribute('data-level'), tone);
+        await card.getByRole('button', { name: 'Editar perfil', exact: true }).click();
+        assert.equal(await page.getByRole('radio', { name: level, exact: true }).isChecked(), true, 'Reabertura conserva a seleção salva');
+        await page.keyboard.press('Escape');
+      }
+      if (process.env.NAVIGATION_SCREENSHOT_DIR) {
+        await mkdir(process.env.NAVIGATION_SCREENSHOT_DIR, { recursive: true });
+        await page.evaluate(() => scrollTo(0, 0));
+        await page.screenshot({ path: resolve(process.env.NAVIGATION_SCREENSHOT_DIR, `niveis-alunos-${width}.png`), fullPage: true });
+      }
+      await page.locator('.directory-card').first().getByRole('button', { name: 'Editar perfil', exact: true }).click();
+      await page.getByRole('radio', { name: 'Em desenvolvimento', exact: true }).focus();
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.getByRole('radio', { name: 'Intermediário', exact: true }).isChecked(), true, 'Teclado troca nível');
+      assert.equal(await page.locator('.student-level-option').nth(1).evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
+      if (process.env.NAVIGATION_SCREENSHOT_DIR) await page.getByRole('dialog').screenshot({ path: resolve(process.env.NAVIGATION_SCREENSHOT_DIR, `niveis-edicao-${width}.png`) });
+      await page.getByRole('button', { name: 'Cancelar', exact: true }).click();
+      assert.equal(await page.locator('.directory-card').first().locator('.student-level').innerText(), 'Em desenvolvimento', 'Cancelar descarta mudança');
+      await navigate(page, 'Minhas turmas');
+      await page.getByRole('button', { name: 'Abrir turma 7º ano A', exact: true }).click();
+      await expectPage(page, 'classes', 'c1');
+      await page.getByRole('button', { name: 'Adicionar aluno', exact: true }).first().click();
+      assert.equal(await page.getByRole('radio', { name: 'Intermediário', exact: true }).isChecked(), true, 'Novo aluno mantém padrão intermediário');
+      await page.getByLabel('Nome do aluno', { exact: true }).fill('Aluno nível verde');
+      await page.getByRole('radio', { name: 'Avançado', exact: true }).check();
+      await page.getByRole('button', { name: 'Salvar perfil', exact: true }).click();
+      await expectPage(page, 'classes', 'c1');
+      const row = page.getByRole('row').filter({ hasText: 'Aluno nível verde' });
+      assert.equal(await row.locator('.student-level').innerText(), 'Avançado');
+      assert.equal(await row.locator('.student-level-dot').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(37, 130, 83)');
+      await navigate(page, 'Alunos');
+      assert.equal(await page.locator('.directory-card').filter({ hasText: 'Aluno nível verde' }).locator('.student-level').innerText(), 'Avançado');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Sem transbordamento');
+    }, width);
+  }
+
   await run('cancelar geração pela biblioteca não deixa filtro de turma nem formulário no histórico', async page => {
     await navigate(page, 'Provas coletivas');
     await page.getByRole('button', { name: 'Preparar provas de 7º ano A', exact: true }).click();
