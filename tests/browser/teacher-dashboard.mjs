@@ -132,6 +132,14 @@ try {
     const picker = panel.getByRole('group', { name: 'Mês de referência', exact: true });
     const monthSelect = picker.getByLabel('Mês', { exact: true }), yearSelect = picker.getByLabel('Ano', { exact: true });
     const currentMonth = dashboardToday().slice(0, 7);
+    const periodBox = await panel.getByLabel('Período', { exact: true }).boundingBox();
+    const monthBox = await monthSelect.boundingBox(), yearBox = await yearSelect.boundingBox();
+    assert.equal(monthBox.y, yearBox.y, 'Mês e ano na mesma linha');
+    assert.equal(monthBox.height, periodBox.height, 'Campos com altura uniforme');
+    if (width === 1440) assert.equal(periodBox.y, monthBox.y, 'Período, mês e ano alinhados no desktop');
+    const rangeBox = await panel.locator('.dashboard-filter-range').boundingBox();
+    const shortcutsBox = await picker.locator('.dashboard-month-shortcuts').boundingBox();
+    assert.ok(rangeBox.y >= shortcutsBox.y + shortcutsBox.height, 'Intervalo de datas abaixo dos controles');
     assert.equal(await monthSelect.locator('option').count(), 12, 'Meses por extenso, sem calendário nativo');
     assert.equal(await picker.getByRole('button', { name: 'Mês atual', exact: true }).isDisabled(), true);
     assert.equal(await picker.getByRole('button', { name: 'Referência: próximo mês', exact: true }).isDisabled(), true);
@@ -162,6 +170,7 @@ try {
     assert.equal(await monthSelect.inputValue(), currentMonth.slice(5));
     assert.match(requests.at(-1), new RegExp(`month=${currentMonth}`));
     await picker.screenshot({ path: resolve(artifacts, `seletor-${width}.png`) });
+    await panel.locator('.dashboard-filters').screenshot({ path: resolve(artifacts, `filtros-${width}.png`) });
     const previous = shiftMonth(dashboardToday().slice(0, 7), -1);
     await panel.getByRole('button', { name: 'Mês anterior', exact: true }).click();
     await panel.getByRole('status').waitFor();

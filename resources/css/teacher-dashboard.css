@@ -18,17 +18,19 @@
 .dashboard-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
 .dashboard-filters label { display: block; font-size: 12px; font-weight: 650; margin-bottom: 8px; }
 .dashboard-filters :is(select, input) { min-height: 44px; padding: 10px 12px; border: 1px solid #d8d1e3; border-radius: 10px; font: inherit; font-size: 14px; background: white; color: #233143; max-width: 100%; }
-.dashboard-filters p { margin-left: auto; font-size: 12px; }
-/* Mês e ano separados evitam o calendário nativo; atalhos mantêm a consulta rápida. */
-.dashboard-month-picker { border: 1px solid var(--dashboard-line); border-radius: 14px; padding: 10px 12px 12px; margin: 0; min-width: 0; display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
-.dashboard-month-picker legend { font-size: 12px; font-weight: 650; padding: 0 5px; }
-.dashboard-month-fields { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(88px, .65fr); gap: 10px; flex: 1; min-width: 0; }
-.dashboard-month-fields label { color: var(--dashboard-muted); margin-bottom: 5px; }
+.dashboard-filters > div:first-child { flex: 0 1 230px; min-width: 0; }
+.dashboard-filters > div:first-child select { width: 100%; }
+/* Um único alinhamento de rótulos e campos, sem uma caixa extra em torno da referência. */
+.dashboard-month-picker { min-width: 0; display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.dashboard-month-fields { display: grid; grid-template-columns: minmax(130px, 1fr) 92px; gap: 12px; flex: 1; min-width: 0; }
 .dashboard-month-fields select { width: 100%; font-variant-numeric: tabular-nums; }
 .dashboard-month-shortcuts { display: flex; gap: 6px; align-items: center; }
 .dashboard-month-shortcuts .icon-button { min-width: 44px; min-height: 44px; border: 1px solid var(--dashboard-line); border-radius: 10px; background: white; color: var(--dashboard-purple); }
 .dashboard-month-shortcuts button:disabled { opacity: .45; cursor: default; }
+.teacher-dashboard .dashboard-filter-range { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 16px; border-top: 1px solid var(--dashboard-line); padding-top: 12px; font-size: 12px; }
+.dashboard-filter-range span:last-child { color: var(--dashboard-muted); }
 @media (max-width: 600px) {
+  .dashboard-filters > div:first-child { flex-basis: 100%; }
   .dashboard-month-picker { width: 100%; box-sizing: border-box; }
   .dashboard-month-fields { flex-basis: 100%; }
   .dashboard-month-shortcuts { width: 100%; }

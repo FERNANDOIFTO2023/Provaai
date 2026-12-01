@@ -91,8 +91,7 @@ export default function TeacherDashboard({ demo, name, onNavigate, exams, onRevi
     {demo && <p className="dashboard-demo" role="note">Dados ilustrativos de demonstração. Não representam provas ou consumo reais.</p>}
     <div className="dashboard-filters"><div><label htmlFor="dashboard-period">Período</label><select id="dashboard-period" value={period} onChange={e => setPeriod(e.target.value)}>
       <option value="month">Mês selecionado</option><option value="quarter">3 meses até o selecionado</option><option value="year">12 meses até o selecionado</option></select></div>
-      <fieldset className="dashboard-month-picker">
-        <legend>Mês de referência</legend>
+      <div className="dashboard-month-picker" role="group" aria-label="Mês de referência">
         <div className="dashboard-month-fields">
           <div><label htmlFor="dashboard-month">Mês</label><select id="dashboard-month" value={month.slice(5)} onChange={e => changeMonth(`${month.slice(0, 4)}-${e.target.value}`)}>
             {monthNames.map((label, index) => { const value = String(index + 1).padStart(2, '0'); return <option key={value} value={value} disabled={`${month.slice(0, 4)}-${value}` > currentMonth}>{label}</option>; })}
@@ -110,8 +109,8 @@ export default function TeacherDashboard({ demo, name, onNavigate, exams, onRevi
           <button type="button" className="button secondary" disabled={month === currentMonth} onClick={() => changeMonth(currentMonth)}>Mês atual</button>
           <button type="button" className="icon-button" aria-label="Referência: próximo mês" disabled={month >= currentMonth} onClick={() => changeMonth(shiftMonth(month, 1))}><ArrowRight size={18}/></button>
         </div>
-      </fieldset>
-      <p>Datas no horário de Brasília.<br />{data ? `${formatDay(data.from)} a ${formatDay(data.to)}` : 'Selecione o período para consultar.'}</p></div>
+      </div>
+      <p className="dashboard-filter-range"><span>{data ? `${formatDay(data.from)} a ${formatDay(data.to)}` : 'Selecione o período para consultar.'}</span><span>Horário de Brasília</span></p></div>
     {loading && <div className="dashboard-loading" role="status"><Loader2 size={22} />Carregando seus indicadores…</div>}
     {error && <div className="dashboard-error" role="alert">{error}<button className="button secondary" onClick={() => setRevision(n => n + 1)}>Tentar novamente</button></div>}
     {data && <motion.div key={`${month}-${period}-${revision}`} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25 }}>
