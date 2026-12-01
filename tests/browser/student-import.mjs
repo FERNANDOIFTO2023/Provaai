@@ -223,7 +223,7 @@ try {
     assert.equal(await dialog.count(), 0, 'Avançar não reabre a importação concluída');
     assert.equal(imports, 3);
     await page.getByRole('button', { name: 'Todas as turmas', exact: true }).click();
-    await page.getByLabel('Status das turmas').selectOption('inactive');
+    await page.getByRole('group', { name: 'Status das turmas' }).getByRole('radio', { name: 'Inativas', exact: true }).check();
     const archived = data.classes[2];
     assert.equal(await page.getByRole('button', { name: `Importar alunos para ${archived.name}`, exact: true }).isDisabled(), true);
     await page.getByRole('button', { name: `Abrir turma ${archived.name}`, exact: true }).click();

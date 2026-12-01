@@ -1,11 +1,6 @@
-/* Navegação / um menu principal e localização da tela, com movimento reduzido. */
+/* Navegação / menu principal e identificação da sessão, com movimento reduzido. */
 .topbar.workspace-header { position: relative; z-index: 5; display: flex; align-items: center; gap: 18px; height: 64px; padding: 0 32px; background: #fff; border-bottom: 1px solid #e6e0ef; min-width: 0; }
-.workspace-location { display: flex; align-items: center; flex: 1; min-width: 0; gap: 12px; font-size: 14px; }
-.workspace-location button { width: auto; min-height: 44px; padding: 8px 0; flex-shrink: 0; font-size: inherit; color: #586171; border-radius: 5px; }
-.workspace-location button:hover { background: transparent; color: #5210ce; }
-.workspace-location [aria-current] { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.location-separator { color: #8d8699; }
-.workspace-session { flex-shrink: 0; padding: 6px 12px; background: #f1ecfa; color: #5a397f; border-radius: 20px; font-size: 12px; }
+.workspace-session { margin-left: auto; flex-shrink: 0; padding: 6px 12px; background: #f1ecfa; color: #5a397f; border-radius: 20px; font-size: 12px; }
 .sidebar .workspace { margin: 24px 0 18px; flex-shrink: 0; }
 .sidebar-groups { gap: 22px; }
 .sidebar-group { display: grid; gap: 5px; }
@@ -15,7 +10,7 @@
 .sidebar .bottom-nav { margin-top: auto; padding-top: 24px; margin-bottom: 12px; }
 .sidebar .profile { flex-shrink: 0; padding-block: 18px; }
 .sidebar-close, .sidebar-backdrop { display: none; }
-.workspace-location button:focus-visible, .sidebar button:focus-visible, .workspace-header .mobile-menu:focus-visible { outline: 3px solid #5210ce; outline-offset: 3px; }
+.sidebar button:focus-visible, .workspace-header .mobile-menu:focus-visible { outline: 3px solid #5210ce; outline-offset: 3px; }
 @media (max-height: 780px) and (min-width: 761px) {
   .sidebar { padding-top: 18px; }
   .sidebar .workspace { margin-block: 16px 12px; }
@@ -25,8 +20,6 @@
 @media (max-width: 760px) {
   .topbar.workspace-header { height: 64px; padding: 0 16px; gap: 12px; }
   .workspace-header .mobile-menu { display: flex; min-height: 44px; min-width: 44px; font-size: 13px; border: 1px solid #ddd5e9; border-radius: 10px; padding: 8px; flex-shrink: 0; }
-  .workspace-location { gap: 8px; font-size: 13px; }
-  .workspace-location .location-home, .workspace-session { display: none; }
   .sidebar { width: min(300px, calc(100vw - 44px)); visibility: hidden; transition: transform .22s ease, visibility .22s; }
   .sidebar.is-open { visibility: visible; }
   .sidebar-close { display: flex; align-items: center; align-self: flex-end; gap: 6px; min-height: 44px; padding: 8px 12px; border: 1px solid #ddd5e9; background: white; color: #452878; border-radius: 10px; margin-bottom: 12px; }

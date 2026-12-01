@@ -202,6 +202,42 @@ try {
     }, width);
   }
 
+  for (const width of [1440, 375]) {
+    await run(`capa com foto: base reta e proporção preservada (${width}px)`, async page => {
+      // Imagem sintética 600x400; a geometria deve preservar a proporção 1,5 sem esticar.
+      const fixture = await page.evaluate(() => {
+        const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 400;
+        const ctx = canvas.getContext('2d'); ctx.fillStyle = '#23517d'; ctx.fillRect(0, 0, 600, 400);
+        ctx.fillStyle = '#35d4b2'; ctx.beginPath(); ctx.arc(300, 200, 110, 0, Math.PI * 2); ctx.fill();
+        return canvas.toDataURL('image/jpeg').split(',')[1];
+      });
+      await page.getByRole('button', { name: 'Editar turma 7º ano A', exact: true }).click();
+      await page.getByLabel('Selecionar foto do banner', { exact: true }).setInputFiles({ name: 'capa-teste.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(fixture, 'base64') });
+      const checkPhoto = async selector => {
+        await page.waitForFunction(sel => { const img = document.querySelector(`${sel} img`); return img?.complete && img.naturalWidth && getComputedStyle(img).opacity === '1'; }, selector);
+        const geometry = await page.locator(selector).first().evaluate(el => {
+          const frame = el.getBoundingClientRect(), image = el.querySelector('img').getBoundingClientRect(), style = getComputedStyle(el);
+          return { aspect: image.width / image.height, frame: frame.width / frame.height, left: (image.left - frame.left) / frame.width, top: (image.top - frame.top) / frame.height, imageWidth: image.width / frame.width, imageHeight: image.height / frame.height, bottom: style.borderBottomLeftRadius };
+        });
+        assert.ok(Math.abs(geometry.aspect - 1.5) < .01, 'Foto sem distorção');
+        assert.ok(Math.abs(geometry.frame - 2.5) < .01, 'Faixa 20% mais alta');
+        assert.equal(geometry.bottom, '0px');
+        return geometry;
+      };
+      const preview = await checkPhoto('.class-appearance-preview .class-cover');
+      await page.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
+      await expectPage(page, 'classes', 'c1');
+      await checkPhoto('.class-page-cover .class-cover');
+      await navigate(page, 'Minhas turmas');
+      const card = await checkPhoto('.class-card .class-cover');
+      for (const key of ['left', 'top', 'imageWidth', 'imageHeight']) assert.ok(Math.abs(card[key] - preview[key]) < .01, 'Editor e cartão compartilham recorte');
+      if (process.env.NAVIGATION_SCREENSHOT_DIR) {
+        await mkdir(process.env.NAVIGATION_SCREENSHOT_DIR, { recursive: true });
+        await page.locator('.class-card').first().screenshot({ path: resolve(process.env.NAVIGATION_SCREENSHOT_DIR, `capa-foto-${width}.png`) });
+      }
+    }, width);
+  }
+
   await run('cancelar, fechar e Escape não criam etapas nem mudam a página de origem', async page => {
     await navigate(page, 'Sobre');
     await navigate(page, 'Minhas turmas');
@@ -290,6 +326,7 @@ try {
         assert.equal(await card.locator('.student-level').innerText(), level);
         assert.equal(await card.locator('.student-level-dot').evaluate(el => getComputedStyle(el).backgroundColor), color);
         assert.equal(await card.locator('.student-level').getAttribute('data-level'), tone);
+        assert.equal(await card.evaluate(el => getComputedStyle(el).borderTopColor), color, 'Faixa acompanha a bolinha após salvar');
         await card.getByRole('button', { name: 'Editar perfil', exact: true }).click();
         assert.equal(await page.getByRole('radio', { name: level, exact: true }).isChecked(), true, 'Reabertura conserva a seleção salva');
         await page.keyboard.press('Escape');

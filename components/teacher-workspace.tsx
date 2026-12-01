@@ -996,9 +996,8 @@ export default function TeacherWorkspace({
         </button>
       </aside>
       <div className="app-body" inert={mobile}>
-        <WorkspaceHeader sections={sections} view={view} detail={view === 'classes' ? active?.name : undefined}
-          email={user?.email} demo={demo} menuOpen={mobile}
-          onMenu={() => setMobile(value => !value)} onNavigate={navigate} />
+        <WorkspaceHeader email={user?.email} demo={demo} menuOpen={mobile}
+          onMenu={() => setMobile(value => !value)} />
         <main className="main-content" data-view={view} key={view === 'classes' ? view + String(current) : view}>
           {(downloads.busy || downloads.notice || downloads.error) && <div className="generation-notice download-notice" role="status">
             <BloubMood mood={downloads.error ? 'frustrado' : downloads.busy ? 'sonolento' : 'feliz'} />
@@ -1136,9 +1135,16 @@ export default function TeacherWorkspace({
                   Suas turmas <span>{data.classes.length}</span>
                 </h2>
                 <div className="class-list-filters">
-                <select aria-label="Status das turmas" value={classStatus} onChange={e => setClassStatus(e.target.value)}>
-                  <option value="active">Turmas ativas</option><option value="inactive">Turmas inativas</option><option value="all">Todas as turmas</option>
-                </select>
+                {/* Opções sempre visíveis; radios nativos mantêm navegação por setas e seleção única. */}
+                <fieldset className="class-status-filter" aria-label="Status das turmas">
+                  {([{ value: 'active', label: 'Ativas' }, { value: 'inactive', label: 'Inativas' }, { value: 'all', label: 'Todas' }] as const).map(option => (
+                    <label className="class-status-choice" key={option.value}>
+                      <input type="radio" name="class-status" value={option.value} checked={classStatus === option.value}
+                        onChange={() => setClassStatus(option.value)} />
+                      <span><Check size={14} aria-hidden="true" />{option.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
                 <div className="search">
                   <Search size={17} />
                   <input

@@ -46,14 +46,15 @@ export const classColor = (value: string) =>
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-// A mesma janela de 3:1 é usada no editor, no cartão e na página da turma.
+// Janela 2,5:1: 20% mais alta, compartilhada pelo editor, cartão e página da turma.
+export const bannerAspectRatio = 2.5;
 export function bannerGeometry(
   width: number,
   height: number,
   crop: BannerCrop,
   viewport = 300,
 ) {
-  const frameHeight = viewport / 3;
+  const frameHeight = viewport / bannerAspectRatio;
   if (width <= 0 || height <= 0 || !Number.isFinite(width + height))
     return {
       width: viewport,

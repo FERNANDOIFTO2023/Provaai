@@ -28,7 +28,8 @@ test("recorte mantém a janela preenchida em retrato, paisagem e zoom, sem espa�
             b = bannerGeometry(w, h, crop, 660);
           assert.ok(a.left <= 0 && a.top <= 0);
           assert.ok(a.left + a.width >= 300 - 1e-9);
-          assert.ok(a.top + a.height >= 100 - 1e-9);
+          assert.ok(a.top + a.height >= 120 - 1e-9);
+          assert.ok(Math.abs(a.width / a.height - w / h) < 1e-8, 'foto mantém proporção original');
           for (const key of ["width", "height", "left", "top"])
             assert.ok(
               Math.abs(b[key] - a[key] * 2.2) < 1e-8,
@@ -37,7 +38,7 @@ test("recorte mantém a janela preenchida em retrato, paisagem e zoom, sem espa�
         }
   assert.deepEqual(bannerGeometry(0, 0, { x: 0, y: 0, zoom: 1 }), {
     width: 300,
-    height: 100,
+    height: 120,
     left: 0,
     top: 0,
     overflowX: 0,

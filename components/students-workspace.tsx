@@ -10,7 +10,7 @@ import { filterStudents } from '@/lib/classroom';
 import { Search, Pencil, Users } from './animated-icons';
 import { Empty } from './workspace-ui';
 import StudentImport from './student-import';
-import { StudentLevelBadge } from './student-level';
+import { StudentLevelBadge, studentLevelTone } from './student-level';
 
 export default function StudentsWorkspace({ students, classes, exams, busy, demo, onImported, onEdit, onShare, onArchive, onReactivate, onClass }: {
   students: Student[]; classes: ClassRoom[]; exams: Exam[]; busy: boolean;
@@ -43,7 +43,7 @@ export default function StudentsWorkspace({ students, classes, exams, busy, demo
     <div className="student-directory">{filtered.map(student => {
       const room = classes.find(item => item.id === student.class_id);
       const previous = classes.filter(item => item.id !== student.class_id && exams.some(exam => exam.student_id === student.id && exam.class_id === item.id));
-      return <article className="directory-card" key={student.id}>
+      return <article className="directory-card student-level-card" data-level={studentLevelTone(student.level)} key={student.id}>
         <div className="directory-heading"><span className="file-icon"><Users size={22} /></span><div><h2>{student.name}</h2><p className="student-card-meta"><span>{student.code}</span><StudentLevelBadge level={student.level}/></p></div>
           <span className={`status ${student.archived_at ? 'pending' : 'good'}`}>{student.archived_at ? 'Inativo' : 'Ativo'}</span></div>
         <p>Turma vinculada: <button className="text-button" onClick={() => onClass(student.class_id)}>{room?.name ?? 'Turma'}{room?.archived_at ? ' (inativa)' : ''}</button></p>

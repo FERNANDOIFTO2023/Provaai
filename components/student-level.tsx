@@ -7,8 +7,10 @@ const levels = [
   { label: 'Avançado', tone: 'advanced' },
 ] as const;
 
+export const studentLevelTone = (level: Student['level']) => levels.find(item => item.label === level)?.tone;
+
 export function StudentLevelBadge({ level }: { level: Student['level'] }) {
-  const tone = levels.find(item => item.label === level)?.tone;
+  const tone = studentLevelTone(level);
   return <span className="student-level" data-level={tone}>
     <span className="student-level-dot" aria-hidden="true" />{level}
   </span>;

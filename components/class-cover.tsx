@@ -8,6 +8,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { apiClient } from "@/lib/api-client";
 import {
   bannerGeometry,
+  bannerAspectRatio,
   classColor,
   defaultCrop,
   type BannerCrop,
@@ -79,9 +80,9 @@ export function BannerImage({
         position: "absolute",
         maxWidth: "none",
         width: `${box.width / 3}%`,
-        height: `${box.height}%`,
+        height: `${box.height * bannerAspectRatio / 3}%`,
         left: `${box.left / 3}%`,
-        top: `${box.top}%`,
+        top: `${box.top * bannerAspectRatio / 3}%`,
         opacity: ready ? 1 : 0,
       }}
     />

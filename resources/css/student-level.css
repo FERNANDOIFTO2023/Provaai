@@ -1,9 +1,10 @@
 /* Nível pedagógico: o texto acompanha a cor; não se confunde com o status ativo/inativo. */
 .student-level { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 1.5; color: var(--ink); }
-.student-level-dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: #6b7280; box-shadow: inset 0 0 0 1px #00000012; }
-.student-level[data-level='developing'] .student-level-dot { background: #c93434; }
-.student-level[data-level='intermediate'] .student-level-dot { background: #d7a400; }
-.student-level[data-level='advanced'] .student-level-dot { background: #258253; }
+.student-level-dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: var(--student-level-color, #6b7280); box-shadow: inset 0 0 0 1px #00000012; }
+:is(.student-level, .student-level-card)[data-level='developing'] { --student-level-color: #c93434; }
+:is(.student-level, .student-level-card)[data-level='intermediate'] { --student-level-color: #d7a400; }
+:is(.student-level, .student-level-card)[data-level='advanced'] { --student-level-color: #258253; }
+.directory-card.student-level-card { border-top-color: var(--student-level-color, #6b7280); }
 .student-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .student-level-picker { min-width: 0; padding: 0; margin: 0 0 22px; border: 0; }
 .student-level-picker legend { padding: 0; margin-bottom: 10px; font-size: 13px; font-weight: 650; color: var(--ink); }

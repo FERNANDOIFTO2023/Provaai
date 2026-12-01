@@ -9,7 +9,7 @@ import { demoData } from '../../lib/model.ts';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const publicDir = resolve(root, 'public');
-const artifacts = resolve(root, 'docs/relatorios/2026-11-23-materiais-ui');
+const artifacts = resolve(root, process.env.CLASS_MATERIALS_SCREENSHOT_DIR || 'docs/relatorios/2026-11-23-materiais-ui');
 await mkdir(artifacts, { recursive: true });
 const entry = JSON.parse(await readFile(resolve(publicDir, 'build/manifest.json'), 'utf8'))['resources/js/app.tsx'];
 const server = createServer(async (req, res) => {
@@ -93,7 +93,8 @@ try {
     const buttonBox = await select.boundingBox();
     assert.ok(buttonBox.height >= 44, 'Alvo de toque com pelo menos 44 px');
     const file = { name: 'aula.pdf', mimeType: 'application/pdf', buffer: await readFile(resolve(root, 'tests/fixtures/class-material.pdf')) };
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]);
+    // Reafirma o alvo depois das leituras assíncronas: a abertura inicial da tela pode mover o foco.
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), select.press('Enter')]);
     await chooser.setFiles(file);
     await panel.getByRole('status').filter({ hasText: 'Processando' }).waitFor();
     assert.equal(await page.getByRole('button', { name: 'Preparar provas', exact: true }).isDisabled(), true);
@@ -130,7 +131,7 @@ try {
     await panel.getByRole('status').filter({ hasText: 'Material removido' }).waitFor();
     assert.equal(materials.length, 0);
     await page.getByRole('button', { name: 'Todas as turmas', exact: true }).click();
-    await page.getByLabel('Status das turmas').selectOption('inactive');
+    await page.getByRole('group', { name: 'Status das turmas' }).getByRole('radio', { name: 'Inativas', exact: true }).check();
     await page.getByRole('button', { name: `Abrir turma ${data.classes[2].name}`, exact: true }).click();
     await page.getByRole('button', { name: 'Materiais da turma', exact: true }).click();
     await panel.getByText('Sem materiais anexados,', { exact: false }).waitFor();

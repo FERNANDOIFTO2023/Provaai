@@ -49,6 +49,8 @@ try {
     await capture('acesso');
     await page.getByRole('button', { name: 'Explorar demonstração', exact: true }).click();
     await page.locator('.class-card').first().waitFor();
+    const covers = await page.locator('.class-card .class-cover').evaluateAll(nodes => nodes.map(el => ({ ratio: el.clientWidth / el.clientHeight, left: getComputedStyle(el).borderBottomLeftRadius, right: getComputedStyle(el).borderBottomRightRadius })));
+    assert.ok(covers.every(c => Math.abs(c.ratio - 2.5) < .04 && c.left === '0px' && c.right === '0px'), 'Capas mais altas, com base reta');
     const metrics = page.locator('.classes-overview .stats > div');
     assert.deepEqual(await metrics.evaluateAll(nodes => nodes.map(el => getComputedStyle(el).backgroundColor)), ['rgb(239, 131, 165)', 'rgb(239, 182, 80)', 'rgb(88, 205, 177)', 'rgb(128, 84, 209)']);
     assert.ok(await metrics.evaluateAll(nodes => nodes.every(el => getComputedStyle(el, '::after').animationName === 'none')), 'Movimento reduzido mantém fundos estáticos');
@@ -74,18 +76,22 @@ try {
       return nodes.map(el => { const bg = luminance(getComputedStyle(el).backgroundColor), fg = luminance(getComputedStyle(el.querySelector('small')).color); return (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05); });
     });
     assert.ok(contrasts.every(value => value >= 4.5), `Contrastes do texto: ${contrasts.join(', ')}`);
-    const status = page.getByLabel('Status das turmas'), search = page.getByLabel('Buscar turma');
+    assert.equal(await page.getByRole('navigation', { name: 'Localização atual' }).count(), 0, 'Sem hierarquia do painel no cabeçalho');
+    const status = page.getByRole('group', { name: 'Status das turmas' }), search = page.getByLabel('Buscar turma');
     if (width === 1440) {
       const a = await status.boundingBox(), b = await search.boundingBox();
-      assert.ok(b.x - (a.x + a.width) < 60 && a.y >= b.y - 5, 'Filtro junto da busca');
+      assert.ok(b.x - (a.x + a.width) < 60 && Math.abs((a.y + a.height / 2) - (b.y + b.height / 2)) < 2, 'Filtro junto da busca, alinhado pelo centro');
     }
-    await status.selectOption('inactive');
+    await status.getByRole('radio', { name: 'Inativas', exact: true }).check();
     assert.equal(await page.locator('.class-card').count(), 0);
-    await status.selectOption('all');
+    // Setas e foco continuam funcionando sem depender de um menu nativo do sistema.
+    await status.getByRole('radio', { name: 'Inativas', exact: true }).focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await status.getByRole('radio', { name: 'Todas', exact: true }).isChecked(), true);
     assert.equal(await page.locator('.class-card').count(), 3);
     await search.fill('Matemática');
     assert.ok(await page.locator('.class-card').count() > 0);
-    await search.fill(''); await status.selectOption('active');
+    await search.fill(''); await status.getByRole('radio', { name: 'Ativas', exact: true }).check();
     await capture('turmas');
     await page.locator('.classes-overview .stats').screenshot({ path: resolve(artifacts, `indicadores-${width}.png`) });
     await page.locator('.welcome-banner').getByRole('button', { name: 'Criar nova turma', exact: true }).click();

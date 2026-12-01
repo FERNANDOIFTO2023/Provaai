@@ -1,18 +1,13 @@
-/* Cabeçalho / localização atual e abertura acessível do menu no celular. */
+/* Cabeçalho / sessão e abertura acessível do menu no celular, sem hierarquia entre as seções. */
 "use client";
 import { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-
-type Section = { id: string; short: string; name: string };
-export default function WorkspaceHeader({ sections, view, detail, email, demo, menuOpen, onMenu, onNavigate }: {
-  sections: Section[]; view: string; detail?: string; email?: string; demo: boolean;
-  menuOpen: boolean; onMenu: () => void; onNavigate: (view: string) => void;
+export default function WorkspaceHeader({ email, demo, menuOpen, onMenu }: {
+  email?: string; demo: boolean;
+  menuOpen: boolean; onMenu: () => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const closeMenu = useRef(onMenu);
   closeMenu.current = onMenu;
-  const reduce = useReducedMotion();
-  const section = sections.find(item => item.id === view);
   // O menu móvel conserva o foco enquanto aberto e devolve-o ao botão ao fechar.
   useEffect(() => {
     if (!menuOpen) return;
@@ -37,11 +32,6 @@ export default function WorkspaceHeader({ sections, view, detail, email, demo, m
   return <header className="topbar workspace-header">
     <button ref={trigger} type="button" className="icon-button mobile-menu" onClick={onMenu}
       aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="teacher-sidebar">Menu</button>
-    <nav className="workspace-location" aria-label="Localização atual">
-      {view !== 'dashboard' && <><button className="location-home" onClick={() => onNavigate('dashboard')}>Meu espaço</button><span className="location-home location-separator" aria-hidden="true">/</span></>}
-      {detail ? <><button onClick={() => onNavigate(view)}>{section?.name}</button><span className="location-separator" aria-hidden="true">/</span><span aria-current="page" title={detail}>{detail}</span></>
-        : <motion.span key={view} aria-current="page" initial={reduce ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduce ? 0 : .18 }}>{section?.name || 'Meu espaço'}</motion.span>}
-    </nav>
     <span className="workspace-session" title={demo ? 'Modo demonstração' : email}>{demo ? 'Demonstração' : 'Área do professor'}</span>
   </header>;
 }
