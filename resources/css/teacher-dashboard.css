@@ -19,6 +19,21 @@
 .dashboard-filters label { display: block; font-size: 12px; font-weight: 650; margin-bottom: 8px; }
 .dashboard-filters :is(select, input) { min-height: 44px; padding: 10px 12px; border: 1px solid #d8d1e3; border-radius: 10px; font: inherit; font-size: 14px; background: white; color: #233143; max-width: 100%; }
 .dashboard-filters p { margin-left: auto; font-size: 12px; }
+/* Mês e ano separados evitam o calendário nativo; atalhos mantêm a consulta rápida. */
+.dashboard-month-picker { border: 1px solid var(--dashboard-line); border-radius: 14px; padding: 10px 12px 12px; margin: 0; min-width: 0; display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.dashboard-month-picker legend { font-size: 12px; font-weight: 650; padding: 0 5px; }
+.dashboard-month-fields { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(88px, .65fr); gap: 10px; flex: 1; min-width: 0; }
+.dashboard-month-fields label { color: var(--dashboard-muted); margin-bottom: 5px; }
+.dashboard-month-fields select { width: 100%; font-variant-numeric: tabular-nums; }
+.dashboard-month-shortcuts { display: flex; gap: 6px; align-items: center; }
+.dashboard-month-shortcuts .icon-button { min-width: 44px; min-height: 44px; border: 1px solid var(--dashboard-line); border-radius: 10px; background: white; color: var(--dashboard-purple); }
+.dashboard-month-shortcuts button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 600px) {
+  .dashboard-month-picker { width: 100%; box-sizing: border-box; }
+  .dashboard-month-fields { flex-basis: 100%; }
+  .dashboard-month-shortcuts { width: 100%; }
+  .dashboard-month-shortcuts .button { flex: 1; }
+}
 /* Os anéis usam os dados da API, nunca o desenho estático ou números do Figma. */
 .dashboard-overview-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
 .dashboard-overview-body { display: grid; grid-template-columns: minmax(130px, 1.1fr) minmax(0, 1fr); align-items: center; gap: 20px; }

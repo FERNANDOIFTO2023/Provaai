@@ -7,6 +7,7 @@ import { activityBars, activityLevel, calendarDays, dashboardToday, demoDashboar
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, GraduationCap, Loader2, Sparkles, Users } from './animated-icons';
 
 const number = (value: number) => value.toLocaleString('pt-BR');
+const monthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const stageNames: Record<string, string> = { generation: 'Geração', review: 'Revisão', research: 'Pesquisa externa' };
 
 /** Anéis independentes: cada arco representa uma parcela do total, sem sugerir uma meta. */
@@ -90,7 +91,26 @@ export default function TeacherDashboard({ demo, name, onNavigate, exams, onRevi
     {demo && <p className="dashboard-demo" role="note">Dados ilustrativos de demonstração. Não representam provas ou consumo reais.</p>}
     <div className="dashboard-filters"><div><label htmlFor="dashboard-period">Período</label><select id="dashboard-period" value={period} onChange={e => setPeriod(e.target.value)}>
       <option value="month">Mês selecionado</option><option value="quarter">3 meses até o selecionado</option><option value="year">12 meses até o selecionado</option></select></div>
-      <div><label htmlFor="dashboard-month">Mês de referência</label><input id="dashboard-month" type="month" min="2000-01" max={currentMonth} value={month} onChange={e => changeMonth(e.target.value)} /></div>
+      <fieldset className="dashboard-month-picker">
+        <legend>Mês de referência</legend>
+        <div className="dashboard-month-fields">
+          <div><label htmlFor="dashboard-month">Mês</label><select id="dashboard-month" value={month.slice(5)} onChange={e => changeMonth(`${month.slice(0, 4)}-${e.target.value}`)}>
+            {monthNames.map((label, index) => { const value = String(index + 1).padStart(2, '0'); return <option key={value} value={value} disabled={`${month.slice(0, 4)}-${value}` > currentMonth}>{label}</option>; })}
+          </select></div>
+          <div><label htmlFor="dashboard-year">Ano</label><select id="dashboard-year" value={month.slice(0, 4)} onChange={e => {
+            // Ao voltar ao ano atual, ajusta um mês futuro para o último mês disponível.
+            const next = `${e.target.value}-${month.slice(5)}`;
+            changeMonth(next > currentMonth ? currentMonth : next);
+          }}>
+            {Array.from({ length: Number(currentMonth.slice(0, 4)) - 1999 }, (_, index) => String(Number(currentMonth.slice(0, 4)) - index)).map(year => <option key={year} value={year}>{year}</option>)}
+          </select></div>
+        </div>
+        <div className="dashboard-month-shortcuts">
+          <button type="button" className="icon-button" aria-label="Referência: mês anterior" disabled={month <= '2000-01'} onClick={() => changeMonth(shiftMonth(month, -1))}><ArrowLeft size={18}/></button>
+          <button type="button" className="button secondary" disabled={month === currentMonth} onClick={() => changeMonth(currentMonth)}>Mês atual</button>
+          <button type="button" className="icon-button" aria-label="Referência: próximo mês" disabled={month >= currentMonth} onClick={() => changeMonth(shiftMonth(month, 1))}><ArrowRight size={18}/></button>
+        </div>
+      </fieldset>
       <p>Datas no horário de Brasília.<br />{data ? `${formatDay(data.from)} a ${formatDay(data.to)}` : 'Selecione o período para consultar.'}</p></div>
     {loading && <div className="dashboard-loading" role="status"><Loader2 size={22} />Carregando seus indicadores…</div>}
     {error && <div className="dashboard-error" role="alert">{error}<button className="button secondary" onClick={() => setRevision(n => n + 1)}>Tentar novamente</button></div>}
