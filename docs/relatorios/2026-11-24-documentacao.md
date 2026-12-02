@@ -44,13 +44,13 @@ Não foram reexecutadas suítes PHP, frontend ou matemática porque não houve a
 
 Esta revisão não resolve a indisponibilidade do Gemini nem cadastra a chave Groq; a limitação operacional verificada anteriormente continua explicitada. Não houve acesso remoto, alteração de credenciais ou operação sobre dados de professores nesta tarefa.
 
-Os relatórios de diagnóstico/publicação que já estavam sem rastreamento antes desta revisão foram preservados. A documentação está pronta para revisão e commit pelo usuário. Os dois PDFs devem acompanhar o Markdown; o gerador permite mantê-los sincronizados nas próximas revisões.
+Os relatórios de diagnóstico/publicação que já estavam sem rastreamento antes desta revisão foram preservados. A documentação está pronta para revisão e commit. Os dois PDFs devem acompanhar o Markdown; o gerador permite mantê-los sincronizados nas próximas revisões.
 
 A limpeza dos arquivos intermediários foi rejeitada pela revisão automática de segurança (`blocked by policy`, sem justificativa detalhada). As renderizações e o verificador pontual permanecem em `tmp/pdfs/`, fora da entrega documental e sem credenciais; não precisam integrar o commit. A renderização final das dez páginas foi comparada byte a byte às imagens inspecionadas e permaneceu idêntica.
 
 ## Revisão posterior: estética acadêmica original
 
-Por solicitação do usuário, a diagramação inicial descrita acima foi substituída pela estética de `ESPECIFICACAO-LTP3-PROVAAI.pdf` na versão de referência do Git. A entrega vigente tem **13 páginas**, mantendo o conteúdo atualizado. A contagem de dez páginas e o comando com Arial acima registram a primeira revisão, agora substituída visualmente.
+A diagramação inicial descrita acima foi substituída pela estética de `ESPECIFICACAO-LTP3-PROVAAI.pdf` na versão de referência do Git. A entrega vigente tem **13 páginas**, mantendo o conteúdo atualizado. A contagem de dez páginas e o comando com Arial acima registram a primeira revisão, agora substituída visualmente.
 
 - Recuperação do PDF anterior com `git show HEAD:docs/ESPECIFICACAO-LTP3-PROVAAI.pdf`, sem restaurar ou sobrescrever o Markdown atualizado.
 - Inspeção visual e dos recursos do original: Times New Roman regular/negrito, corpo de 11 pt, títulos de 14/12 pt, células de 10 pt, entrelinhas, margens, grade de tabelas, cores e posições da capa.

@@ -33,4 +33,4 @@ O teste de navegador usa o build real, dados fictícios e API simulada. Confere 
 
 O navegador foi executado com Playwright do runtime local e Chrome instalado. A primeira tentativa não encontrou o Chromium empacotado; o teste foi refeito com `CHROME_PATH`. O PHP padrão da estação é 8.2, portanto foi utilizado PHP 8.3.35 com extensões em um INI temporário e chave fictícia exclusiva do processo de teste. A execução via Artisan encontrou avisos pela ausência de `.env` local; a mesma suíte foi validada diretamente pelo PHPUnit, com SQLite em memória, sem os avisos.
 
-Não foram feitas requisições autenticadas ao site publicado, chamadas reais ao Gemini ou alterações na AWS/Vercel. Não houve commit, staging ou deploy. A correção está pronta localmente para revisão e publicação pelo responsável.
+Não foram feitas requisições autenticadas ao site publicado, chamadas reais ao Gemini ou alterações na AWS/Vercel. Não houve commit, staging ou deploy. A correção está pronta localmente para revisão e publicação.

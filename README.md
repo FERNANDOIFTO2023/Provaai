@@ -61,6 +61,18 @@ Os materiais são privados: até cinco arquivos, 20 MB por arquivo e 60.000 cara
 
 Após a aprovação, uma fila própria prepara os arquivos de exportação. Downloads posteriores podem usar o arquivo pronto da mesma versão. O tempo depende da fila e da conversão; a preparação de uma nova prova continua sujeita à disponibilidade dos provedores. A conferência local com SymPy cobre formatos matemáticos delimitados e não substitui a revisão do professor.
 
+### Navegação e busca de alunos
+
+A navegação principal fica no menu lateral. Retiramos a faixa superior com a indicação Demonstração e a etiqueta Área do professor. No celular, mantemos apenas o botão Menu para abrir a navegação, com fechamento por Escape e controle do foco. Meu espaço continua levando ao painel do professor; o modo de demonstração permanece identificado no perfil lateral.
+
+A busca compara o início do nome completo, sem distinguir acentos, maiúsculas ou espaços excedentes. Digitar “a” encontra Ana e outros nomes iniciados por essa letra; sobrenome isolado, código e matéria não substituem a busca pelo início do nome. Os filtros de turma e status continuam aplicados.
+
+Nas listas de alunos cadastrados e acompanhados, a consulta vazia mostra os registros permitidos pelos filtros. A seleção para adicionar alunos a Provas individuais é a exceção: os nomes aparecem somente após digitar. Escolher uma turma sem preencher a busca não revela candidatos; apagar a consulta recolhe os resultados. A lista ocupa toda a largura abaixo dos controles, com altura limitada e adaptação para telas pequenas. A inclusão mantém o aluno na turma de origem.
+
+O nível pedagógico aparece com texto e cor: vermelho para Em desenvolvimento, amarelo para Intermediário e verde para Avançado. Cadastro e edição oferecem as três opções por rádio; a faixa do cartão acompanha a escolha. Nível pedagógico e status Ativo/Inativo são informações independentes.
+
+[Guia das telas e da busca](docs/GUIA-DE-USO.md) · [Histórico de alterações](docs/MIGRACAO-LARAVEL.md#histórico-de-alterações)
+
 ## Tecnologias e bibliotecas
 
 <table align="center">
@@ -179,7 +191,7 @@ A aplicação e o PostgreSQL de produção rodam na AWS. A Vercel mantém o dom�
 
 Projeto acadêmico do **IFTO**, desenvolvido na disciplina **Linguagens e Técnicas de Programação III**, com orientação do professor **Marcos Raimundo**.
 
-Campus **Paraíso do Tocantins** · **Bacharelado em Sistemas de Informação** · 2026. Documentação revisada em **24/11/2026**.
+Campus **Paraíso do Tocantins** · **Bacharelado em Sistemas de Informação** · 2026. Documentação revisada em **01/12/2026**.
 
 **Fernando de Paula Matos** · **Vinicius Celestino** · **João Francisco** · **Gabriel Gutemberg**
 

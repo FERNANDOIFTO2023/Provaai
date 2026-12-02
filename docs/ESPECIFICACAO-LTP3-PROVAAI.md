@@ -7,11 +7,11 @@ Professor: Marcos Raimundo
 Equipe: Fernando de Paula Matos, Vinicius Celestino, João Francisco e Gabriel Gutemberg
 Paraíso do Tocantins — 2026
 
-Revisão documental: 30/11/2026. Base funcional: código e registros de validação disponíveis até esta data.
+Revisão documental: 02/12/2026. Base funcional: código e registros de validação disponíveis até esta data.
 
 # 1. HISTÓRICO DE ALTERAÇÕES
 
-O quadro reúne as principais mudanças de escopo, interface e implementação até 30/11/2026. Os registros anteriores à migração foram agrupados por período de desenvolvimento. A indicação 1.x identifica essa fase do projeto, sem atribuir um número de lançamento a cada ajuste. A versão 2.0 corresponde à migração para Laravel e às correções posteriores; as novas linhas não representam lançamentos adicionais.
+O quadro reúne as principais mudanças de escopo, interface e implementação até 02/12/2026. Os registros anteriores à migração foram agrupados por período de desenvolvimento. A indicação 1.x identifica essa fase do projeto, sem atribuir um número de lançamento a cada ajuste. A versão 2.0 corresponde à migração para Laravel e às correções posteriores; as novas linhas não representam lançamentos adicionais.
 
 O início do desenvolvimento é estimado em 04/11/2026, conforme a lembrança da equipe e o registro inicial da documentação. O primeiro commit disponível é de 05/11/2026; por isso, a data de início deve ser lida como aproximada.
 
@@ -38,7 +38,7 @@ O início do desenvolvimento é estimado em 04/11/2026, conforme a lembrança da
 | 11/11/2026 | 2.0 | Correção da retomada de geração pelo editor: o pedido passou a utilizar o rascunho e a turma já vinculados, eliminando o erro de campo class_id obrigatório. Melhoria das mensagens e dos registros de falha dos provedores. | Equipe |
 | 11/11/2026 | 2.0 | Preservação do modelo escolhido na geração e na exportação. Inclusão da conversão de DOC para DOCX, reaproveitamento da montagem dos documentos em cache e conferência do cabeçalho e da distribuição das questões nos arquivos de saída. | Equipe |
 | 11/11/2026 | 2.0 | Inclusão de porcentagem no download, com acompanhamento do preparo, transferência e montagem do ZIP. Adição de progresso por etapas na geração com IA, mantendo o acompanhamento durante a navegação. | Equipe |
-| 11/11/2026 | 2.0 | Revisão da README com capa animada, tecnologias em uso e ícones Devicons. Criação do kit de marca e telas editáveis no Figma; a conferência final do kit permanece pendente. Atualização deste histórico e da identificação da equipe. | Equipe |
+| 11/11/2026 | 2.0 | Revisão da README com capa animada, tecnologias em uso e ícones Devicons. Criação do kit de marca e telas editáveis no Figma, com conferência final pendente nessa etapa. Atualização deste histórico e da identificação da equipe. | Equipe |
 | 13/11/2026 | 2.0 | Proteções da main para colaboradores, revisão pelo proprietário e CI obrigatório. Correção do histórico de navegação para não reabrir edições concluídas ao usar Voltar. Reformulação de Modelos de prova e Provas individuais; seção Sobre no lugar de Ajustes. | Equipe |
 | 16/11/2026 | 2.0 | Comentários explicativos em português e mapa do código. Preparação antecipada de documentos após aprovação, fila própria de exportação e armazenamento privado de arquivos prontos por versão. Conferência matemática local com SymPy nos formatos suportados. | Equipe |
 | 23/11/2026 | 2.0 | Modelo Excel para importar alunos, prévia e confirmação transacional; códigos automáticos por turma. Acesso em Alunos, cartões e páginas das turmas. Ampliação dos testes de isolamento entre professores. | Equipe |
@@ -46,15 +46,16 @@ O início do desenvolvimento é estimado em 04/11/2026, conforme a lembrança da
 | 23/11/2026 | 2.0 | Área do professor com períodos, gráficos, calendário por intensidade, indicadores de provas e consumo informado pelos provedores. Publicação dos painéis de materiais e atividade confirmada; perfil sem envio de foto. | Equipe |
 | 23 a 24/11/2026 | 2.0 | Diagnóstico de indisponibilidade de geração: respostas HTTP 503 do provedor principal e ausência da chave de reserva na produção inspecionada. Revisão da documentação, identificação acadêmica e sincronização dos PDFs. | Equipe |
 | 24/11/2026 | 2.0 | Separação do salvamento da revisão e da confirmação de aprovação. Atualização da prova pela resposta do servidor, sem recarregar toda a conta; liberação dos formatos sem aguardar a preparação antecipada dos arquivos. | Equipe |
-| 25/11/2026 | 2.0 | Tela compacta de downloads após aprovação confirmada, com PDF, DOCX e gabarito. Inclusão das etapas de salvamento, foco nos erros e limite de espera por requisição. Preservados os bloqueios de operações simultâneas e a exigência de nova aprovação após edição. Funcionamento da aprovação confirmado pelo responsável após o ajuste. | Equipe |
+| 25/11/2026 | 2.0 | Tela compacta de downloads após aprovação confirmada, com PDF, DOCX e gabarito. Inclusão das etapas de salvamento, foco nos erros e limite de espera por requisição. Preservados os bloqueios de operações simultâneas e a exigência de nova aprovação após edição. Funcionamento da aprovação confirmado em uso após o ajuste. | Equipe |
 | 25/11/2026 | 2.0 | Retirada do título interno nos arquivos da prova do aluno, mantendo identificação, cabeçalho, questões e formato do gabarito. Atualização do cache para reconstruir os documentos. Validação local de exportações, conversão e regras do servidor; publicação não executada nesta entrega. | Equipe |
 | 27/11/2026 | 2.0 | Pastas diárias de provas coletivas, apenas para dias com registros. Área do professor com anéis animados, panorama e resumo do trabalho. Nova interface conferida no site publicado. | Equipe |
 | 28/11/2026 | 2.0 | Importação de aluno já cadastrado para outra turma da própria conta: perfil independente, código automático e preservação do original. | Equipe |
 | 30/11/2026 | 2.0 | Validação da geração para alunos importados, usando perfil e materiais do destino, com isolamento da origem e reversão de pedidos inválidos. Atualização dos documentos e PDFs. | Equipe |
+| 01/12/2026 | 2.0 | Revisão da interface: navegação lateral sem faixa superior, filtros sem ícone de confirmação, busca pelo início do nome e seleção individual somente após digitar. Resultados responsivos na largura do painel. | Equipe |
+| 01/12/2026 | 2.0 | Níveis pedagógicos com texto e cor, capas de turmas com proporção 2,5:1 e filtros separados de mês e ano. Atualização dos guias, requisitos e PDFs, preservando a capa institucional. Validação local; sem nova publicação nesta revisão. | Equipe |
+| 02/12/2026 | 2.0 | Atualização do kit Figma com a interface publicada: navegação lateral, cores, buscas, painel do professor e estados de aprovação. Organização de 14 quadros desktop, 13 mobile e 17 formulários e estados. Revisão da redação dos guias e relatórios, com sincronização do PDF acadêmico. | Equipe |
 
 Responsáveis pelo projeto: Fernando de Paula Matos, Vinicius Celestino, João Francisco e Gabriel Gutemberg. Professor: Marcos Raimundo. O quadro registra as entregas do projeto de forma conjunta, sem atribuir tarefas individuais não documentadas.
-
-Nas seções seguintes, descrevemos a implementação atual. Mantemos as evidências e limitações de cada entrega em relatórios datados; um teste local aprovado não comprova disponibilidade contínua dos serviços externos.
 
 # 2. DEFINIÇÃO DO PROJETO
 
@@ -74,7 +75,7 @@ Implementamos o backend em Laravel para atender ao requisito da disciplina e man
 
 Na inspeção de 23/11, a geração apresentou respostas HTTP 503 do Gemini e a produção não tinha a chave Groq configurada. Uma reprodução com o contrato de geração recebeu a indicação de alta demanda do modelo. Isso limita a disponibilidade da geração automática, sem significar que a publicação ou os cadastros estejam indisponíveis. A reserva precisa de credencial válida e validação real após sua configuração.
 
-Em 25/11, o responsável confirmou que o fluxo de aprovação voltou a disponibilizar os downloads. A retirada do título impresso foi concluída e validada localmente; sua publicação não foi executada nesta entrega. A revisão documental não constitui uma nova inspeção da disponibilidade dos provedores de IA.
+Em 25/11, o fluxo de aprovação voltou a disponibilizar os downloads, conforme a conferência manual em uso. A retirada do título impresso foi concluída e validada localmente; sua publicação não foi executada nesta entrega. A revisão documental não constitui uma nova inspeção da disponibilidade dos provedores de IA.
 
 Professor responsável: Marcos Raimundo. Equipe: Fernando de Paula Matos, Vinicius Celestino, João Francisco e Gabriel Gutemberg.
 
@@ -88,7 +89,7 @@ Professor responsável: Marcos Raimundo. Equipe: Fernando de Paula Matos, Vinici
 | RF002 | Cadastrar e editar turmas: nome, série, disciplina, período, cor, ícone e capa. |
 | RF003 | Inativar turmas, permitir reativação antes de um ano e excluir turmas vencidas por tarefa agendada. Exigir motivo na exclusão manual. |
 | RF004 | Cadastrar e editar perfis de alunos com dificuldades, critérios pedagógicos e nível; atribuir código único dentro da turma. |
-| RF005 | Listar alunos por turma e status, com busca; permitir inativação e reativação, inclusive em outra turma ativa. |
+| RF005 | Listar alunos por turma e status, com busca pelo início do nome; permitir inativação e reativação, inclusive em outra turma ativa. |
 | RF006 | Compartilhar turma ou aluno com professor identificado por e-mail. A aceitação cria cópia independente e editável pelo destinatário. |
 | RF007 | Anexar modelos Word/PDF, processar seu conteúdo apropriado ao formato e configurar modelo padrão ou por turma. |
 | RF008 | Usar apenas o cabeçalho visual recortado de um PDF como modelo; não utilizar suas questões como conteúdo para a IA. |
@@ -191,6 +192,18 @@ Nos arquivos destinados ao aluno, o título cadastrado serve à organização no
 
 Agrupamos as provas coletivas de cada turma pelo dia de criação no horário de Brasília, com datas mais recentes primeiro. As pastas aparecem somente para dias com registros e são agrupamentos visuais, não diretórios de armazenamento. A seleção e a revisão continuam disponíveis dentro dos grupos. A organização mensal das provas individuais permanece independente.
 
+## 3.9 Navegação, busca e apresentação dos alunos
+
+A navegação principal fica no menu lateral. Retiramos a faixa superior com a indicação Demonstração e a etiqueta Área do professor. No celular, mantemos apenas o botão Menu para abrir a navegação, com fechamento por Escape e controle do foco. Meu espaço continua levando ao painel do professor; o modo de demonstração permanece identificado no perfil lateral.
+
+A busca compara o início do nome completo, sem distinguir acentos, maiúsculas ou espaços excedentes. Digitar “a” encontra Ana e outros nomes iniciados por essa letra; sobrenome isolado, código e matéria não substituem a busca pelo início do nome. Os filtros de turma e status continuam aplicados.
+
+Nas listas de alunos cadastrados e acompanhados, a consulta vazia mostra os registros permitidos pelos filtros. A seleção para adicionar alunos a Provas individuais é a exceção: os nomes aparecem somente após digitar. Escolher uma turma sem preencher a busca não revela candidatos; apagar a consulta recolhe os resultados. A lista ocupa toda a largura abaixo dos controles, com altura limitada e adaptação para telas pequenas. A inclusão mantém o aluno na turma de origem.
+
+O nível pedagógico aparece com texto e cor: vermelho para Em desenvolvimento, amarelo para Intermediário e verde para Avançado. Cadastro e edição oferecem as três opções por rádio; a faixa do cartão acompanha a escolha. Nível pedagógico e status Ativo/Inativo são informações independentes.
+
+As capas das turmas usam proporção 2,5:1, base reta e cantos superiores arredondados; editor, cartão e página da turma compartilham o recorte. Os filtros Ativas/Inativas/Todas mantêm seleção roxa e suporte ao teclado, sem ícone de confirmação. O painel oferece seletores separados de mês e ano, setas e Mês atual, sem permitir meses futuros e com limite inferior em janeiro de 2000.
+
 # 4. REQUISITOS TÉCNICOS DO PROJETO
 
 | Elemento | Tecnologia / responsabilidade |
@@ -232,17 +245,21 @@ Os relatórios existentes registram testes automatizados de autenticação, isol
 
 Na validação de 25/11, a tela de downloads passou por 20 cenários de navegador com API simulada, incluindo revisão longa em desktop e celular, recusa de aprovação, reabertura e edição. A retirada do título foi validada por 68 testes de frontend, 103 testes PHP com 755 verificações, checagem TypeScript e build. Dois testes do conversor foram reexecutados após incluir a verificação de ausência do título no PDF; os cenários preservam o cabeçalho e as questões. O build mantém um aviso sobre bundle superior a 500 kB. A execução local do backend exigiu instalar uma dependência já registrada no lockfile e preparar a configuração de testes; ao final, não houve falhas.
 
-Os registros de publicação confirmam implantação na AWS, migrações e presença dos painéis no site. Testes com respostas simuladas não comprovam disponibilidade ou precisão contínua dos provedores. A falha HTTP 503 e a reserva não configurada correspondem à última inspeção operacional citada, sem nova comprovação de resolução nesta revisão. O responsável confirmou o funcionamento da aprovação em 25/11; os testes locais não medem a latência da VM nem certificam todas as provas reais. Esta revisão altera documentação e PDFs, sem mudar código funcional, banco ou produção.
+Os registros de publicação confirmam implantação na AWS, migrações e presença dos painéis no site. Testes com respostas simuladas não comprovam disponibilidade ou precisão contínua dos provedores. A falha HTTP 503 e a reserva não configurada correspondem à última inspeção operacional citada, sem nova comprovação de resolução nesta revisão. O funcionamento da aprovação foi confirmado em uso em 25/11; os testes locais não medem a latência da VM nem certificam todas as provas reais. Esta revisão altera documentação e PDFs, sem mudar código funcional, banco ou produção.
 
 Na verificação de 30/11/2026, executamos 113 testes Laravel com 1.058 verificações, 70 testes frontend, TypeScript e build, todos aprovados. Os sete novos cenários de integração cobrem importação seguida de geração de dez questões em provas coletivas e individuais, sem anexos, com fontes restritas e com pesquisa externa. Também verificamos a preservação da origem e a reversão de pedidos inválidos. No navegador, conferimos o envio do ID da cópia e da turma correta em 1440 e 375 pixels. As respostas de geração, revisão e pesquisa foram simuladas: não consumimos créditos nem produzimos provas reais nessa validação.
 
 Os detalhes estão em [Geração de alunos importados](relatorios/2026-11-30-geracao-alunos-importados.md), [Importação entre turmas](relatorios/2026-11-28-importacao-aluno-cadastrado/README.md), [Painel do professor](relatorios/2026-11-27-painel-professor-figma.md) e [Pastas diárias](relatorios/2026-11-27-pastas-diarias-provas-coletivas.md). A inspeção de 27/11 confirmou a nova interface do painel em produção. Esta atualização documental não é uma nova inspeção dos provedores ou da infraestrutura.
 
+Na validação local de 01/12/2026, passaram 70 testes frontend, 31 cenários de navegação, TypeScript e build. Os cenários usam demonstração ou respostas de API simuladas, incluindo larguras de 1440, 375 e 320 pixels. A prévia confirmou a retirada da faixa superior e a abertura e o fechamento do menu. Não foi feita nova inspeção de produção, banco, entrega de e-mail ou provedores de IA. O build mantém o aviso de bundle maior que 500 kB.
+
+[Relatório da revisão de interface](relatorios/2026-12-01-remocao-faixa-superior.md) e [documentação consolidada](relatorios/2026-12-01-atualizacao-documentacao.md).
+
 ## 5.2 Documentação complementar
 
 O repositório inclui [README](../README.md), [guia técnico](GUIA-TECNICO.md), [mapa do código](MAPA-DO-CODIGO.md), [histórico de migração](MIGRACAO-LARAVEL.md), [modelos e exportações](PDF-E-ARQUIVOS.md), [verificação matemática](VERIFICACAO-MATEMATICA.md) e [segurança](SEGURANCA.md). Os relatórios em docs/relatorios registram resultados datados. Os dois PDFs de especificação são cópias da mesma revisão deste Markdown, evitando capas e conteúdos divergentes.
 
-As alterações recentes estão detalhadas nos relatórios de [revisão e downloads](relatorios/2026-11-25-revisao-downloads.md) e [provas sem título impresso](relatorios/2026-11-25-provas-sem-titulo.md). A confirmação posterior do responsável sobre a aprovação complementa a limitação de inspeção do navegador registrada no primeiro relatório.
+As alterações recentes estão detalhadas nos relatórios de [revisão e downloads](relatorios/2026-11-25-revisao-downloads.md) e [provas sem título impresso](relatorios/2026-11-25-provas-sem-titulo.md). A confirmação posterior da aprovação em uso complementa a limitação de inspeção do navegador registrada no primeiro relatório.
 
 ## Referências técnicas
 

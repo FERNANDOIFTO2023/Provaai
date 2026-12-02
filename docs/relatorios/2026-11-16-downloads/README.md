@@ -6,7 +6,7 @@ Este documento preserva o diagnóstico inicial e suas medições. Após a solici
 
 ## Resultado
 
-**Evidência do site enviada pelo usuário:** a captura da requisição `/api/export/exam` mostra **1,7 minuto esperando a resposta do servidor** e **159,82 ms recebendo o arquivo**. Isso confirma uma espera muito maior que os resultados locais abaixo, que não encerram o diagnóstico de produção.
+**Evidência do site:** a captura da requisição `/api/export/exam` mostra **1,7 minuto esperando a resposta do servidor** e **159,82 ms recebendo o arquivo**. Isso confirma uma espera muito maior que os resultados locais abaixo, que não encerram o diagnóstico de produção.
 
 O principal custo reproduzido localmente foi a inicialização repetida do conversor de PDF. O Laravel inicia um novo processo Node para cada operação. O processo carrega um trabalhador LibreOffice compilado para WebAssembly e encerra ao terminar. A variável `worker` de `scripts/render-document.mjs` só é reutilizada dentro daquele processo, não entre downloads.
 
@@ -27,7 +27,7 @@ Essas respostas mostram que requisições leves passaram pelo site em menos de u
 
 O acesso a abas do navegador está indisponível neste chat. Não foram encontrados CLI AWS no caminho padrão, configuração/credenciais AWS ou configuração SSH nos caminhos padrão consultados. Não houve tentativa de modificar acesso ao servidor. O usuário forneceu a captura autenticada descrita a seguir; ainda falta correlacionar essa espera com as etapas internas do backend.
 
-### Evidência de produção: aba Timing enviada pelo usuário
+### Evidência de produção: aba Timing do navegador
 
 Captura de `/api/export/exam` no site `provaai.vercel.app`, com a interface indicando arquivo pronto:
 

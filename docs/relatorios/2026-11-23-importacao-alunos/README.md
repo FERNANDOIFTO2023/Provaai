@@ -126,5 +126,5 @@ compilação. Git também avisa da conversão habitual de LF para CRLF em alguns
 arquivos. A suíte de banco usa SQLite isolado; não foi executado teste de
 concorrência entre processos em PostgreSQL/MySQL nem build Docker neste host.
 
-**Pronto para revisão e commit pelo usuário.** A publicação e a conferência
+**Pronto para revisão e commit.** A publicação e a conferência
 com uma conta no ambiente publicado permanecem fora desta execução.

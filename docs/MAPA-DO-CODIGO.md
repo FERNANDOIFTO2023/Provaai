@@ -50,6 +50,16 @@ Ao publicar essas funcionalidades, inclua as migrações e o modelo `public/mode
 
 O marcador chamado `access_token` existe por compatibilidade do cliente e identifica o relógio de atividade. A credencial de autenticação é o cookie HttpOnly do Laravel. Não use esse marcador para autorizar acesso a dados.
 
+### Interface e busca atuais (01/12/2026)
+
+- [workspace-header.tsx](../components/workspace-header.tsx): mantém somente o botão móvel e o controle de foco do menu; não renderiza a faixa superior.
+- [workspace-header.css](../resources/css/workspace-header.css): navegação lateral e botão Menu responsivo.
+- [exam-library.ts](../lib/exam-library.ts): `matchesStudentName` compara o início do nome normalizado.
+- [student-level.tsx](../components/student-level.tsx) e [student-level.css](../resources/css/student-level.css): níveis com texto, cores e seleção acessível.
+- [studio.css](../resources/css/studio.css): composição visual atual, cartões, indicadores e adaptação para telas pequenas.
+
+Nas listas de alunos cadastrados e acompanhados, a consulta vazia mostra os registros permitidos pelos filtros. A seleção para adicionar alunos a Provas individuais é a exceção: os nomes aparecem somente após digitar. Escolher uma turma sem preencher a busca não revela candidatos; apagar a consulta recolhe os resultados. A lista ocupa toda a largura abaixo dos controles, com altura limitada e adaptação para telas pequenas. A inclusão mantém o aluno na turma de origem.
+
 ## 3. API, validações e propriedade
 
 [api-client.ts](../lib/api-client.ts) adapta consultas encadeadas para a API Laravel. `from(...).select(...).eq(...)` monta uma requisição; não consulta diretamente o banco nem oferece acesso irrestrito às tabelas. O método `createSignedUrl` mantém o nome anterior, mas retorna uma rota que exige sessão, sem gerar um link público assinado.

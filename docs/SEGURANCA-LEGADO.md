@@ -32,7 +32,7 @@ Um DOCX é um pacote compactado. O limite de **20 MiB do arquivo enviado** não 
 
 Na exportação, [lib/docx-layout.ts](../lib/docx-layout.ts#L18) soma os tamanhos descompactados **declarados pelo ZIP** e rejeita uma soma acima de 80 MiB. Em seguida, lê o XML com `async('string')`. Na versão local inspecionada do JSZip, os blocos produzidos são acumulados e a divergência entre tamanho declarado e real só é verificada ao final da descompactação.
 
-Na leitura inicial, os adaptadores [Gemini](../supabase/functions/sala-ai/index.ts#L120) e [Mistral](../supabase/functions/sala-ai-mistral/index.ts#L76) chamam `WordExtractor.extract` antes de conferir o limite de 60 mil caracteres. Os controles internos dessa dependência não estavam disponíveis para inspeção local.
+Na leitura inicial da versão legada, os adaptadores Gemini (`supabase/functions/sala-ai/index.ts`, linha 120) e Mistral (`supabase/functions/sala-ai-mistral/index.ts`, linha 76) chamavam `WordExtractor.extract` antes de conferir o limite de 60 mil caracteres. Esses arquivos não fazem parte da estrutura atual. Os controles internos dessa dependência não estavam disponíveis para inspeção local.
 
 Assim, existe uma diferença entre limitar o arquivo enviado, conferir seus metadados e limitar o trabalho real do descompactador. Um documento fora dos limites pode consumir recursos antes da rejeição. Não foi demonstrado que isso afete outros professores ou derrube o serviço.
 

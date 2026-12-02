@@ -10,6 +10,20 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 02/12/2026 — Telas animadas para endereços bloqueados e inexistentes
+
+Adicionadas páginas 403 e 404 com o mascote, fundo branco, animações suaves e um único botão Voltar ao início. Endereços ocultos como `/.env` continuam bloqueados. O Nginx entrega uma versão estática gerada do mesmo componente, sem depender de JavaScript ou PHP; o Laravel mantém os códigos HTTP e os contratos JSON da API. Implementação e prévia locais, sem publicação. [Relatório](relatorios/2026-12-02-erros-http.md).
+
+Compactados o mascote, os títulos e os espaçamentos para manter o botão visível em janelas menores. A ilustração se adapta à altura disponível. As duas telas foram verificadas sem rolagem em sete dimensões, incluindo 320 × 480 e celular na horizontal, preservando animações e área de toque.
+
+### 02/12/2026 — Kit do Figma atualizado com o site publicado
+
+Atualizadas as telas do Figma a partir da versão publicada em demonstração: navegação lateral, cores, turmas, importação de alunos, busca individual, modelos, Sobre, compartilhamentos e Área do professor. Organizados 14 quadros desktop, 13 mobile e 17 formulários e estados, incluindo revisão e prova aprovada. Reutilizados componentes, variáveis e textos editáveis; conferidas amostras por renderização. Revisada a redação da documentação para descrever diretamente as mudanças e seus resultados. [Relatório](relatorios/2026-12-02-figma-versao-publicada.md).
+
+### 01/12/2026 — Documentação consolidada
+
+Atualizados README, índice, guia de uso, guia técnico, mapa do código, identidade visual, documentação dos testes e especificação acadêmica. Sincronizados os PDFs e os materiais de apresentação com as buscas, os filtros e a navegação atuais. Preservados a capa institucional e os registros históricos, distinguindo validação local de publicação. [Relatório](relatorios/2026-12-01-atualizacao-documentacao.md).
+
 ### 01/12/2026 — Remoção da faixa superior
 
 Retirada a faixa de cabeçalho que exibia Demonstração. O conteúdo passa a ocupar esse espaço no computador. No celular, permanece apenas o botão Menu para abrir a navegação lateral, com foco de teclado e fechamento por Escape preservados. [Relatório](relatorios/2026-12-01-remocao-faixa-superior.md).
@@ -20,7 +34,7 @@ Retirado o ícone de confirmação dos filtros Ativas/Inativas/Todas, mantendo a
 
 ### 25/11/2026 — Atualização da documentação acadêmica
 
-Atualizada a especificação acadêmica em Markdown e sincronizadas suas duas cópias PDF. O histórico passou a incluir a confirmação da aprovação, a tela compacta de downloads, o tratamento da espera no salvamento e a retirada do título impresso. Revisados os requisitos, o mapa de telas e as evidências de testes, distinguindo confirmação do responsável, validação local e publicação. Mantida a capa anterior, conferida por comparação de imagens. [Relatório documental](relatorios/2026-11-25-documentacao-academica.md).
+Atualizada a especificação acadêmica em Markdown e sincronizadas suas duas cópias PDF. O histórico passou a incluir a confirmação da aprovação, a tela compacta de downloads, o tratamento da espera no salvamento e a retirada do título impresso. Revisados os requisitos, o mapa de telas e as evidências de testes, distinguindo conferência em uso, validação local e publicação. Mantida a capa anterior, conferida por comparação de imagens. [Relatório documental](relatorios/2026-11-25-documentacao-academica.md).
 
 ### 25/11/2026 — Provas sem título impresso
 
@@ -36,11 +50,11 @@ Separada a confirmação de aprovação do salvamento do conteúdo. A interface 
 
 ### 14/11/2026 — Conferência e encerramento da avaliação externa
 
-Concluído o download do ambiente Kali e conferido o relatório da execução 2 do PentAGI. Confirmadas as consultas de cabeçalhos à página pública e registradas as limitações do relatório automático. A lista de ferramentas desabilitadas não impediu essas consultas, portanto não foi considerada uma barreira de isolamento validada. O fluxo foi encerrado, seu contêiner temporário removido e as evidências exportadas sanitizadas. Mantida a regra SSH por decisão do responsável; inspeção interna da VM e testes com duas contas seguem pendentes. Documentação revisada sem commit ou publicação. [Relatório](relatorios/2026-11-13-seguranca-pentagi.md).
+Concluído o download do ambiente Kali e conferido o relatório da execução 2 do PentAGI. Confirmadas as consultas de cabeçalhos à página pública e registradas as limitações do relatório automático. A lista de ferramentas desabilitadas não impediu essas consultas, portanto não foi considerada uma barreira de isolamento validada. O fluxo foi encerrado, seu contêiner temporário removido e as evidências exportadas sanitizadas. Mantida a regra SSH sem ampliar o acesso; inspeção interna da VM e testes com duas contas seguem pendentes. Documentação revisada sem commit ou publicação. [Relatório](relatorios/2026-11-13-seguranca-pentagi.md).
 
 ### 13/11/2026 — Instalação do PentAGI e verificações externas
 
-Instalados Docker Desktop, WSL atualizado e os serviços locais do PentAGI, fora do repositório. Configurada chave Gemini separada e substituída a senha administrativa padrão. Confirmados o estado da instância AWS e o motivo do bloqueio SSH: a estação usa um IP diferente do permitido. A regra foi mantida por decisão do responsável. As verificações externas observaram bloqueio de arquivos internos, autenticação obrigatória, proteção CSRF e restrição de portas. Identificada ausência de cabeçalhos de proteção na página inicial; a correção e a inspeção interna permanecem pendentes. Iniciada a revisão automatizada das evidências. [Resultados, limites e comandos](SEGURANCA-PENTAGI.md).
+Instalados Docker Desktop, WSL atualizado e os serviços locais do PentAGI, fora do repositório. Configurada chave Gemini separada e substituída a senha administrativa padrão. Confirmados o estado da instância AWS e o motivo do bloqueio SSH: a estação usa um IP diferente do permitido. A regra foi mantida sem ampliar o acesso. As verificações externas observaram bloqueio de arquivos internos, autenticação obrigatória, proteção CSRF e restrição de portas. Identificada ausência de cabeçalhos de proteção na página inicial; a correção e a inspeção interna permanecem pendentes. Iniciada a revisão automatizada das evidências. [Resultados, limites e comandos](SEGURANCA-PENTAGI.md).
 
 ### 12/11/2026 — Correção do gabarito das questões objetivas
 
@@ -50,7 +64,7 @@ A geração passou a pedir `answerIndex` de 0 a 3 nas objetivas, e o servidor co
 
 A comparação de alternativas preserva maiúsculas de variáveis e símbolos sobrescritos, evitando confundir `x` com `X` ou `x²` com `x2`. As mensagens agora identificam a questão e a condição inválida. A conferência de matéria, conteúdos e cálculos permanece após a associação do gabarito.
 
-Teste real no ambiente AWS: o Gemini retornou três questões fictícias, duas objetivas e uma discursiva. As duas respostas objetivas corresponderam exatamente às opções selecionadas, a validação passou e a revisão de matéria/conteúdos aprovou o resultado. A geração levou 2,44 segundos nessa amostra; isso não é garantia de tempo para outros pedidos. O teste não salvou provas nem alterou o código publicado. A correção permanece local, aguardando commit e push pelo responsável.
+Teste real no ambiente AWS: o Gemini retornou três questões fictícias, duas objetivas e uma discursiva. As duas respostas objetivas corresponderam exatamente às opções selecionadas, a validação passou e a revisão de matéria/conteúdos aprovou o resultado. A geração levou 2,44 segundos nessa amostra; isso não é garantia de tempo para outros pedidos. O teste não salvou provas nem alterou o código publicado. A correção permanece local, aguardando commit e push.
 
 Validação automatizada: a suíte completa do backend passou com 40 testes e 244 verificações. As regressões cobrem associação por índice, diferenças de delimitadores, letras, conflitos, alternativas repetidas e geração coletiva e individual. Nenhuma alteração de banco foi necessária.
 
@@ -86,17 +100,17 @@ Retirados o GIF e o PNG incorporados ao e-mail de login. O cabeçalho agora usa 
 
 O template foi aplicado diretamente no contêiner de produção da AWS, sem commit ou push. A cópia anterior está em `/var/backups/provaai/email-20261112-without-mascot/login-code.blade.php`. As views compiladas foram limpas, a renderização foi conferida pelo transporte em memória e o endpoint de saúde respondeu normalmente. O SHA-256 do template e do HTML renderizado confere com a versão local. Não foi enviado e-mail real.
 
-Validação: quatro testes de e-mail/login passaram, com 38 verificações; a prévia foi conferida em 320, 375, 600 e 900 px, sem rolagem horizontal ou dependência de imagens. Os arquivos e as prévias estão em `docs/email`. A aplicação direta permanece ao reiniciar o contêiner, mas a recriação a partir da imagem antiga pode revertê-la. O responsável deve incluir a alteração no próximo commit e push para incorporá-la às próximas publicações automáticas.
+Validação: quatro testes de e-mail/login passaram, com 38 verificações; a prévia foi conferida em 320, 375, 600 e 900 px, sem rolagem horizontal ou dependência de imagens. Os arquivos e as prévias estão em `docs/email`. A aplicação direta permanece ao reiniciar o contêiner, mas a recriação a partir da imagem antiga pode revertê-la. A alteração precisa entrar no próximo commit e push para fazer parte das publicações automáticas.
 
 ### 11/11/2026 — Histórico da especificação acadêmica
 
-Ampliado o histórico em `docs/ESPECIFICACAO-LTP3-PROVAAI.md` e no PDF correspondente, com 22 registros sobre interface, autenticação, turmas, modelos, geração, segurança e migração. O início foi indicado como aproximadamente 04/11/2026; o primeiro commit disponível é de 05/11. Os nomes do professor e dos quatro integrantes foram registrados no texto. A capa original do PDF foi restaurada a pedido da equipe, mantendo o brasão do IFTO, a diagramação e os campos anteriores. As oito páginas seguintes, incluindo o histórico atualizado, foram preservadas. O documento distingue a especificação-base de 10/11 das entregas posteriores e mantém as pendências registradas.
+Ampliado o histórico em `docs/ESPECIFICACAO-LTP3-PROVAAI.md` e no PDF correspondente, com 22 registros sobre interface, autenticação, turmas, modelos, geração, segurança e migração. O início foi indicado como aproximadamente 04/11/2026; o primeiro commit disponível é de 05/11. Os nomes do professor e dos quatro integrantes foram registrados no texto. A capa original do PDF foi restaurada, mantendo o brasão do IFTO, a diagramação e os campos anteriores. As oito páginas seguintes, incluindo o histórico atualizado, foram preservadas. O documento distingue a especificação-base de 10/11 das entregas posteriores e mantém as pendências registradas.
 
 ### 11/11/2026 — Kit de marca e telas no Figma
 
 Criado o arquivo [Provaai — Marca e telas](https://www.figma.com/design/56btn1bwQAtgCEk3gAi4ef?node-id=6-132) na equipe FERNANDO DE PAULA MATOS's team. O material reúne a paleta, o mascote em SVG, estilos de texto, componentes reutilizáveis e representações editáveis de 12 telas desktop, 10 telas mobile e 16 formulários e estados de uso. O inventário e as referências estão em [Identidade visual](IDENTIDADE-VISUAL.md).
 
-As cores e os ícones foram extraídos do projeto. Como Trebuchet MS e Segoe UI não estavam disponíveis na conexão do Figma, o arquivo usa Lato e Open Sans, com autorização do responsável. As fontes do site permanecem iguais. Foram revisados visualmente os quadros de marca, componentes, login, turmas, modelos e formulários selecionados, corrigindo espaçamento, escala do mascote e largura dos rótulos.
+As cores e os ícones foram extraídos do projeto. Como Trebuchet MS e Segoe UI não estavam disponíveis na conexão do Figma, o arquivo usa Lato e Open Sans, como alternativas disponíveis. As fontes do site permanecem iguais. Foram revisados visualmente os quadros de marca, componentes, login, turmas, modelos e formulários selecionados, corrigindo espaçamento, escala do mascote e largura dos rótulos.
 
 A limpeza da captura temporária de referência e a conferência final de todos os quadros aguardam acesso de edição ao arquivo. A conexão foi restabelecida com outra conta, que ainda não possui essa permissão. Esta atualização altera apenas a documentação local; não publica uma nova versão do site.
 

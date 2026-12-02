@@ -48,8 +48,8 @@ def table(headers, rows, widths, route=False):
 def footer(c, doc):
  c.setFont('Arial',8)
  c.setFillColor(colors.HexColor('#526070'))
- c.drawString(42,27,'PROVAAI  |  Resumo técnico para apresentação  |  30/11/2026')
- c.drawRightString(A4[0]-42,27,f'{doc.page} / 3')
+ c.drawString(42,27,'PROVAAI  |  Resumo técnico para apresentação  |  01/12/2026')
+ c.drawRightString(A4[0]-42,27,f'{doc.page} / 4')
 
 story = [p('Provaai','title'),p('Resumo técnico para apresentação em sala de aula','subtitle'),
  p('Desenvolvemos uma aplicação web para organizar turmas e alunos, gerar provas personalizadas e exportar avaliações e gabaritos. Integramos interface, regras de negócio, banco de dados e serviços de inteligência artificial.'),
@@ -95,10 +95,18 @@ story.extend([p('Nova operação da API', 'h'), p('<b>POST /api/students/import-
 story.extend([p('Organização e indicadores', 'h'), p('Organizamos provas coletivas em pastas por dia de criação no horário de Brasília, somente para dias com registros. Reformulamos a Área do professor com anéis animados, panorama e resumo do trabalho, mantendo calendário por intensidade e consumo de tokens. O perfil continua sem envio de foto.')])
 story.extend([p('Validação de 30 de novembro', 'h'), p('Concluímos 113 testes Laravel, com 1.058 verificações, e 70 testes frontend, além de TypeScript, build e navegação em desktop e celular. Sete cenários de integração verificam a geração para alunos importados e a rejeição de vínculos inválidos. As respostas externas foram simuladas; esses testes não garantem disponibilidade das APIs.')])
 
+
+story.extend([PageBreak(), p('Interface e busca de alunos', 'title'), p('Revisão local de 1 de dezembro de 2026', 'subtitle')])
+story.extend([p('Navegação', 'h'), p('A navegação principal fica no menu lateral. Retiramos a faixa superior com a indicação Demonstração e a etiqueta Área do professor. No celular, mantemos apenas o botão Menu para abrir a navegação, com fechamento por Escape e controle do foco. Meu espaço continua levando ao painel do professor; o modo de demonstração permanece identificado no perfil lateral.')])
+story.extend([p('Busca pelo nome', 'h'), p('A busca compara o início do nome completo, sem distinguir acentos, maiúsculas ou espaços excedentes. Digitar “a” encontra Ana e outros nomes iniciados por essa letra; sobrenome isolado, código e matéria não substituem a busca pelo início do nome. Os filtros de turma e status continuam aplicados.')])
+story.extend([p('Seleção para provas individuais', 'h'), p('Nas listas de alunos cadastrados e acompanhados, a consulta vazia mostra os registros permitidos pelos filtros. A seleção para adicionar alunos a Provas individuais é a exceção: os nomes aparecem somente após digitar. Escolher uma turma sem preencher a busca não revela candidatos; apagar a consulta recolhe os resultados. A lista ocupa toda a largura abaixo dos controles, com altura limitada e adaptação para telas pequenas. A inclusão mantém o aluno na turma de origem.')])
+story.extend([p('Níveis e filtros', 'h'), p('O nível pedagógico aparece com texto e cor: vermelho para Em desenvolvimento, amarelo para Intermediário e verde para Avançado. Cadastro e edição oferecem as três opções por rádio; a faixa do cartão acompanha a escolha. Nível pedagógico e status Ativo/Inativo são informações independentes.')])
+story.extend([p('Evidência da revisão', 'h'), p('Na validação local de 01/12/2026, passaram 70 testes frontend, 31 cenários de navegação, TypeScript e build. Os cenários usam demonstração ou respostas de API simuladas, incluindo larguras de 1440, 375 e 320 pixels. A prévia confirmou a retirada da faixa superior e a abertura e o fechamento do menu. Não foi feita nova inspeção de produção, banco, entrega de e-mail ou provedores de IA. O build mantém o aviso de bundle maior que 500 kB.')])
+
 doc = SimpleDocTemplate(str(out),pagesize=A4,rightMargin=42,leftMargin=42,topMargin=38,bottomMargin=42,title='Provaai Resumo técnico',author='Provaai')
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
 reader = PdfReader(str(out))
-assert len(reader.pages)==3, len(reader.pages)
+assert len(reader.pages)==4, len(reader.pages)
 text='\n'.join(page.extract_text() for page in reader.pages)
 for needle in ['TypeScript','/api/generate','/api/students/import','CSRF','PostgreSQL']:
  assert needle in text,needle
@@ -106,4 +114,4 @@ pdf=pdfium.PdfDocument(str(out))
 for i,page in enumerate(pdf):
  page.render(scale=1.4).to_pil().save(qa/f'pagina-{i+1}.png')
 print(str(out))
-print('3 páginas; conteúdo e extração de texto conferidos.')
+print('4 páginas; conteúdo e extração de texto conferidos.')

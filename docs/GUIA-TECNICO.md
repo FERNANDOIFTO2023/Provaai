@@ -1,6 +1,6 @@
 # Guia técnico — Laravel
 
-Atualizado em 25/11/2026. Centralizamos no Laravel o controle de HTTP, autenticação, autorização, regras de negócio, Eloquent, filas e IA. Utilizamos React na apresentação e Node como conversor auxiliar de arquivos, sem servidor HTTP ou acesso ao banco. Executamos a aplicação e o PostgreSQL de produção na AWS e utilizamos a Vercel para encaminhar o domínio público a essa origem.
+Atualizado em 01/12/2026. Centralizamos no Laravel o controle de HTTP, autenticação, autorização, regras de negócio, Eloquent, filas e IA. Utilizamos React na apresentação e Node como conversor auxiliar de arquivos, sem servidor HTTP ou acesso ao banco. Executamos a aplicação e o PostgreSQL de produção na AWS e utilizamos a Vercel para encaminhar o domínio público a essa origem.
 
 ## Organização
 
@@ -70,6 +70,20 @@ Na inspeção de produção de 23/11, o Gemini retornou HTTP 503 e a chave Groq 
 - `GET /api/teacher/dashboard`: sessão, filtro por proprietário e resposta `private, no-store`. Períodos de um, três ou doze meses, calendário no fuso de São Paulo e contagem de provas com questões pela criação. Tokens vêm dos provedores; ausência não equivale a zero.
 - As migrações de materiais e `ai_usage_events` precisam acompanhar o código. O processo de release executa migrações; um commit ou deploy da Vercel isolado não comprova atualização da origem.
 - A conferência matemática usa Python/SymPy local, com entradas delimitadas e aviso de revisão para casos não suportados. Instalação e limites em [Verificação matemática](VERIFICACAO-MATEMATICA.md).
+
+## Navegação e filtros da interface
+
+A navegação principal fica no menu lateral. Retiramos a faixa superior com a indicação Demonstração e a etiqueta Área do professor. No celular, mantemos apenas o botão Menu para abrir a navegação, com fechamento por Escape e controle do foco. Meu espaço continua levando ao painel do professor; o modo de demonstração permanece identificado no perfil lateral.
+
+A busca compara o início do nome completo, sem distinguir acentos, maiúsculas ou espaços excedentes. Digitar “a” encontra Ana e outros nomes iniciados por essa letra; sobrenome isolado, código e matéria não substituem a busca pelo início do nome. Os filtros de turma e status continuam aplicados.
+
+Nas listas de alunos cadastrados e acompanhados, a consulta vazia mostra os registros permitidos pelos filtros. A seleção para adicionar alunos a Provas individuais é a exceção: os nomes aparecem somente após digitar. Escolher uma turma sem preencher a busca não revela candidatos; apagar a consulta recolhe os resultados. A lista ocupa toda a largura abaixo dos controles, com altura limitada e adaptação para telas pequenas. A inclusão mantém o aluno na turma de origem.
+
+O nível pedagógico aparece com texto e cor: vermelho para Em desenvolvimento, amarelo para Intermediário e verde para Avançado. Cadastro e edição oferecem as três opções por rádio; a faixa do cartão acompanha a escolha. Nível pedagógico e status Ativo/Inativo são informações independentes.
+
+As capas das turmas usam proporção 2,5:1, base reta e cantos superiores arredondados; editor, cartão e página da turma compartilham o recorte. Os filtros Ativas/Inativas/Todas mantêm seleção roxa e suporte ao teclado, sem ícone de confirmação. O painel oferece seletores separados de mês e ano, setas e Mês atual, sem permitir meses futuros e com limite inferior em janeiro de 2000.
+
+Essas mudanças são de apresentação e filtragem dos dados já carregados. Não substituem autorização no servidor, não exigem novas migrações e não alteram os contratos de geração ou exportação. O tema final é aplicado por `resources/css/studio.css`; respeite a ordem de importação dos estilos.
 
 ## Publicação
 

@@ -52,4 +52,4 @@ O build mantém o aviso de bundle maior que 500 kB. Os testes existentes de PDF 
 
 Os testes visuais usam API simulada, com dados identificados neste relatório como ilustrativos. Em produção, o painel continua consultando `/api/teacher/dashboard`; não alteramos o contrato ou os cálculos do backend. Não foi necessária migração nem alteração PHP. Esta entrega não valida a disponibilidade dos provedores de IA na produção.
 
-As alterações permanecem locais para revisão e commit pelo responsável. Não realizamos staging, commit, push nem publicação. A nova interface aparecerá no site após a implantação da versão correspondente.
+As alterações permanecem locais para revisão e commit. Não realizamos staging, commit, push nem publicação. A nova interface aparecerá no site após a implantação da versão correspondente.

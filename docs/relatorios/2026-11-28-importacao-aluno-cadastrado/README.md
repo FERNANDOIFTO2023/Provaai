@@ -39,4 +39,4 @@ No navegador, conferimos seleção e busca, prévia do perfil, limpeza da seleç
 
 Usamos Node 24.22.3, PHP 8.3 com extensões locais, Python do ambiente de matemática existente e Chrome via Playwright. Os serviços externos são simulados nos testes; não gravamos alunos em produção. O build mantém o aviso preexistente de bundle acima de 500 kB. O Git informa conversão LF/CRLF conforme a configuração local.
 
-Alterações locais prontas para revisão e commit pelo usuário, sem staging, commit ou push. Para aparecer no site, a mudança precisa ser publicada pelo fluxo normal do projeto. O relatório anterior de verificação do painel, já presente na árvore de trabalho, foi preservado.
+Alterações locais prontas para revisão e commit, sem staging, commit ou push. Para aparecer no site, a mudança precisa ser publicada pelo fluxo normal do projeto. O relatório anterior de verificação do painel, já presente na árvore de trabalho, foi preservado.

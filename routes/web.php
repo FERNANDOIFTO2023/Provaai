@@ -17,6 +17,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app')->name('login');
+// Defesa equivalente ao bloqueio de arquivos ocultos do Nginx no servidor local.
+Route::any('/{path}', fn () => abort(403))->where('path', '(?:.*/)?\\.[^/]+.*');
+// Prévias disponíveis somente no servidor local, com o status HTTP correspondente.
+if (app()->environment('local')) {
+    Route::get('/preview/errors/{status}', function (string $status) {
+        abort((int) $status);
+    })->where('status', '403|404');
+}
 Route::get('/api/config', fn (AiService $ai) => response()->json(['aiConfigured' => $ai->configured(), 'backend' => 'laravel']));
 Route::get('/api/auth/session', [AuthController::class, 'session']);
 Route::post('/api/auth/code', [AuthController::class, 'code'])->middleware('throttle:30,1');

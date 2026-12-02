@@ -1,6 +1,6 @@
 # Verificação da publicação da Área do professor
 
-Em 27/11/2026, conferimos a publicação após o commit informado pelo usuário.
+Em 27/11/2026, conferimos a publicação após o commit publicado.
 
 ## Evidências
 

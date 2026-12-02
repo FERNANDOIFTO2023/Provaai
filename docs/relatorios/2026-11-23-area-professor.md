@@ -73,6 +73,6 @@ As capturas usam dados fictícios controlados pelos testes, não métricas de um
 
 ## Publicação e limites
 
-Pronto localmente para revisão e commit pelo usuário. A publicação precisa incluir frontend, backend e a nova migração. O processo existente em `deploy/release.sh` executa `php artisan migrate --force` depois do CI aprovado; commit sozinho não significa que o deploy terminou. Não foi alterado o banco de produção nem publicado este trabalho.
+Pronto localmente para revisão e commit. A publicação precisa incluir frontend, backend e a nova migração. O processo existente em `deploy/release.sh` executa `php artisan migrate --force` depois do CI aprovado; commit sozinho não significa que o deploy terminou. Não foi alterado o banco de produção nem publicado este trabalho.
 
 Docker/PostgreSQL da imagem de produção não foi executado neste Windows; a validação correspondente permanece no job de migração do CI já existente. Os testes locais usam SQLite. A integração com provedores reais e os números de uma conta em produção devem ser conferidos após a publicação e a primeira geração. A tela não altera regras de criação de questões, anexos, pesquisa opcional, revisão ou download.

@@ -26,11 +26,11 @@ Após o usuário relatar “formato inválido”, o terminal confirmou que o scr
 
 A entrada foi ajustada para desativar bracketed paste durante a leitura, remover apenas seus marcadores conhecidos caso presentes, aparar espaços nas bordas e aceitar um par de aspas ou crases envolvendo a chave. Continua rejeitando espaços internos, caracteres de controle e texto adicional. Entradas inválidas agora permitem tentar novamente no mesmo campo oculto, sem retornar ao shell. A autenticação Groq continua obrigatória antes de salvar.
 
-Foram executadas dez verificações locais com valores fictícios no Python existente: chave simples, espaços nas bordas, marcadores ANSI, aspas e crases aceitos; vazio, texto extra, espaço interno e caractere nulo rejeitados. Todas passaram. O terminal foi deixado aguardando a inserção pelo usuário; ainda não há resultado de autenticação para essa nova tentativa. A ferramenta de navegador exige que a entrada e confirmação de novas credenciais sejam feitas pelo usuário.
+Foram executadas dez verificações locais com valores fictícios no Python existente: chave simples, espaços nas bordas, marcadores ANSI, aspas e crases aceitos; vazio, texto extra, espaço interno e caractere nulo rejeitados. Todas passaram. O terminal aguardava a inserção manual da chave, sem resultado de autenticação para essa tentativa. As credenciais são inseridas e confirmadas localmente, sem registro nos relatórios.
 
 ## Ativação concluída
 
-Após a nova entrada pelo usuário, o terminal confirmou `GROQ_AUTH_HTTP=200`, disponibilidade de `openai/gpt-oss-120b`, confirmação SIM e `CHAVE_SALVA`.
+Após inserir novamente a chave, o terminal confirmou `GROQ_AUTH_HTTP=200`, disponibilidade de `openai/gpt-oss-120b`, confirmação SIM e `CHAVE_SALVA`.
 
 O Compose foi validado sem imprimir valores de ambiente. A primeira consulta, sem `--env-file`, avisou sobre variáveis do PostgreSQL ausentes; nenhuma alteração foi aplicada nessa consulta. A validação foi refeita com `--env-file /etc/provaai/production.env`, sem esses avisos. Confirmados a imagem atual, volume de documentos, porta local 8081 e presença da chave. Antes da recriação havia zero jobs reservados e nenhum cache de configuração Laravel.
 

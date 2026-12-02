@@ -12,7 +12,7 @@ A interface está vinculada a `127.0.0.1:8443`; os demais serviços e portas dos
 
 Na preparação foi enviada uma lista `functions.disabled` para restringir a revisão a evidências fornecidas. Essa restrição **não foi efetiva nesta execução**: os registros mostram uma consulta HEAD e uma GET à página pública, por `curl`. As duas consultas estavam dentro dos alvos autorizados e não alteraram dados. A configuração não deve ser tratada como controle de isolamento comprovado em futuras avaliações. O relatório e os logs foram conferidos antes do encerramento, e as cópias exportadas tiveram os valores de cookies anônimos removidos. O banco local do PentAGI conserva seu histórico original; esses cookies não correspondiam a um professor autenticado e já estavam expirados na conferência de 14/11.
 
-A conta AWS confirmou a instância `provaai-homologacao`, na região `us-east-1`, em execução, com 3/3 verificações aprovadas e o mesmo IPv4 público. O grupo de segurança aceita HTTP/HTTPS públicos e SSH de um único IPv4 `/32`. O endereço de saída atual da estação é diferente do autorizado. O responsável optou por manter a regra, portanto a inspeção interna via SSH não foi realizada. A configuração da AWS não foi alterada.
+A conta AWS confirmou a instância `provaai-homologacao`, na região `us-east-1`, em execução, com 3/3 verificações aprovadas e o mesmo IPv4 público. O grupo de segurança aceita HTTP/HTTPS públicos e SSH de um único IPv4 `/32`. O endereço de saída atual da estação é diferente do autorizado. A regra foi mantida; a inspeção interna via SSH não foi realizada. A configuração da AWS não foi alterada.
 
 ## Resultados observados
 
@@ -47,7 +47,7 @@ Faltam inspeção interna da VM, versões e atualizações do sistema, permissõ
 ## Escopo previsto
 
 - Aplicação: `https://provaai.vercel.app`, somente o domínio do projeto, sem varrer endereços compartilhados da Vercel.
-- Servidor administrado pelo responsável: instância AWS identificada na configuração operacional do projeto.
+- Servidor do projeto: instância AWS identificada na configuração operacional do projeto.
 - Começar por exposição de serviços, configurações de acesso, cabeçalhos e rotas públicas; testes autenticados devem usar contas e dados fictícios.
 - Excluir negação de serviço, força bruta, envio em massa de e-mails, extração de dados de professores/alunos e alterações em produção.
 - Registrar evidências mínimas, sem chaves, sessões ou conteúdo de provas reais. Diferenciar falhas confirmadas de suspeitas e verificações não realizadas.

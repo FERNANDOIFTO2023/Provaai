@@ -2,11 +2,11 @@ from tempfile import gettempdir
 from pathlib import Path
 source = Path(__file__).resolve().with_name('apresentacao-arquitetura.py').read_text(encoding='utf-8').split('doc=SimpleDocTemplate')[0]
 # Mantém o material anterior e explica os conceitos essenciais no próprio contexto.
-source = source.replace("f'{doc.page} / 7'", "f'{doc.page} / 13'")
+source = source.replace("f'{doc.page} / 7'", "f'{doc.page} / 14'")
 source = source.replace('O Provaai é uma aplicação web que ajuda', 'O Provaai é uma aplicação web, acessada pelo navegador, que ajuda')
 source = source.replace('A evolução transferiu o backend para', 'A evolução transferiu o backend, a parte que processa os pedidos no servidor, para')
 source = source.replace('O banco de produção continuou sendo PostgreSQL, agora na infraestrutura da AWS.', 'O PostgreSQL, programa que organiza e guarda os dados, passou a funcionar na AWS.')
-source = source.replace('Escopo: síntese do código e do histórico disponíveis em 30/11/2026.', 'Leitura: as páginas 9 a 13 explicam os termos e as tecnologias em linguagem simples. Base: código e histórico de 30/11/2026.')
+source = source.replace('Escopo: síntese do código e do histórico disponíveis em 01/12/2026.', 'Leitura: as páginas 10 a 14 explicam os termos e as tecnologias em linguagem simples. Base: código e histórico de 01/12/2026.')
 source = source.replace('O <b>Next.js</b> organizava a aplicação web publicada na Vercel.', 'O <b>Next.js</b>, uma estrutura pronta para desenvolver sites com React, organizava a aplicação publicada na Vercel.')
 source = source.replace('A VM do <b>Amazon EC2</b> fornece o ambiente Linux.', 'A VM, um computador virtual do <b>Amazon EC2</b>, utiliza o sistema operacional Linux.')
 source = source.replace('O frontend envia dados e recebe principalmente <b>JSON</b>.', 'O frontend, a parte visível do site, troca dados em <b>JSON</b>, um formato de texto organizado.')
@@ -59,6 +59,14 @@ story.extend([p('Perfil e geração independentes', 'h'), p('Copiamos nome, nív
 story.extend([p('Nova operação da API', 'h'), p('<b>POST /api/students/import-existing</b><br/>Recebe student_id e class_id, os identificadores do aluno e do destino. O servidor verifica a propriedade dos registros e cria a cópia em transação, uma operação que grava tudo ou desfaz tudo. Bloqueamos a própria turma, destinos arquivados e nomes duplicados.')])
 story.extend([p('Organização e indicadores', 'h'), p('Organizamos provas coletivas em pastas por dia de criação no horário de Brasília, somente para dias com registros. Reformulamos a Área do professor com anéis animados, panorama e resumo do trabalho, mantendo calendário por intensidade e consumo de tokens. O perfil continua sem envio de foto.')])
 story.extend([p('Validação de 30 de novembro', 'h'), p('Concluímos 113 testes Laravel, com 1.058 verificações, e 70 testes frontend, além de TypeScript, build e navegação em desktop e celular. Sete cenários de integração verificam a geração para alunos importados e a rejeição de vínculos inválidos. As respostas externas foram simuladas; esses testes não garantem disponibilidade das APIs.')])
+
+story.extend([PageBreak(), p('Interface e busca de alunos', 'title'), p('Revisão local de 1 de dezembro de 2026', 'subtitle')])
+story.extend([p('Navegação', 'h'), p('A navegação principal fica no menu lateral. Retiramos a faixa superior com a indicação Demonstração e a etiqueta Área do professor. No celular, mantemos apenas o botão Menu para abrir a navegação, com fechamento por Escape e controle do foco. Meu espaço continua levando ao painel do professor; o modo de demonstração permanece identificado no perfil lateral.')])
+story.extend([p('Busca pelo nome', 'h'), p('A busca compara o início do nome completo, sem distinguir acentos, maiúsculas ou espaços excedentes. Digitar “a” encontra Ana e outros nomes iniciados por essa letra; sobrenome isolado, código e matéria não substituem a busca pelo início do nome. Os filtros de turma e status continuam aplicados.')])
+story.extend([p('Seleção para provas individuais', 'h'), p('Nas listas de alunos cadastrados e acompanhados, a consulta vazia mostra os registros permitidos pelos filtros. A seleção para adicionar alunos a Provas individuais é a exceção: os nomes aparecem somente após digitar. Escolher uma turma sem preencher a busca não revela candidatos; apagar a consulta recolhe os resultados. A lista ocupa toda a largura abaixo dos controles, com altura limitada e adaptação para telas pequenas. A inclusão mantém o aluno na turma de origem.')])
+story.extend([p('Níveis e filtros', 'h'), p('O nível pedagógico aparece com texto e cor: vermelho para Em desenvolvimento, amarelo para Intermediário e verde para Avançado. Cadastro e edição oferecem as três opções por rádio; a faixa do cartão acompanha a escolha. Nível pedagógico e status Ativo/Inativo são informações independentes.')])
+story.extend([p('Evidência da revisão', 'h'), p('Na validação local de 01/12/2026, passaram 70 testes frontend, 31 cenários de navegação, TypeScript e build. Os cenários usam demonstração ou respostas de API simuladas, incluindo larguras de 1440, 375 e 320 pixels. A prévia confirmou a retirada da faixa superior e a abertura e o fechamento do menu. Não foi feita nova inspeção de produção, banco, entrega de e-mail ou provedores de IA. O build mantém o aviso de bundle maior que 500 kB.')])
+
 qa = Path(gettempdir()) / 'provaai-docs-qa' / 'arquitetura-acessivel'
 qa.mkdir(parents=True, exist_ok=True)
 styles['gloss'] = ParagraphStyle('gloss', fontName='Arial', fontSize=10.5, leading=13.5, textColor=ink, spaceAfter=3)
@@ -195,11 +203,11 @@ glossary('Desenvolvimento e publicação','Glossário 5 de 5 • Como as altera�
 doc=SimpleDocTemplate(str(out),pagesize=A4,rightMargin=42,leftMargin=42,topMargin=37,bottomMargin=43,title='Provaai Arquitetura e evolução com glossário',author='Equipe Provaai')
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
 reader=PdfReader(str(out))
-assert len(reader.pages)==13, f'Paginação inesperada: {len(reader.pages)}'
+assert len(reader.pages)==14, f'Paginação inesperada: {len(reader.pages)}'
 text='\n'.join(page.extract_text() for page in reader.pages)
 for term in ['Glossário 1 de 5','Glossário 5 de 5','CSRF','HMAC','WebAssembly','PHP-FPM','PROVAAI_ORIGIN','OpenSpout','Marcos Raimundo']:
  assert term in text,term
 pdf=pdfium.PdfDocument(str(out))
 for i,page in enumerate(pdf): page.render(scale=1.1).to_pil().save(qa/f'pagina-{i+1}.png')
 print(out)
-print('13 páginas; cinco seções de glossário com 110 entradas verificadas.')
+print('14 páginas; cinco seções de glossário com 110 entradas verificadas.')

@@ -38,4 +38,4 @@ Os testes usam banco local isolado, respostas HTTP simuladas para geração/revi
 
 Os testes confirmam chamadas de geração novas, sem copiar perguntas da turma original; não demonstram originalidade semântica absoluta de futuras respostas da IA.
 
-Não foi necessária mudança de funcionalidade nem migração. Os testes e este relatório ficam locais para revisão e commit pelo usuário. Não executamos staging, commit, push ou publicação.
+Não foi necessária mudança de funcionalidade nem migração. Os testes e este relatório ficam locais para revisão e commit. Não executamos staging, commit, push ou publicação.

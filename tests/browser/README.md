@@ -1,5 +1,16 @@
 # Testes de navegação
 
+## Páginas 403 e 404
+
+Com `npm run build` concluído e o Laravel local em execução, rode
+`node tests/browser/http-errors.mjs`. O teste aceita `TEST_ORIGIN`
+(padrão: `http://127.0.0.1:8000`), `PLAYWRIGHT_MODULE` e `CHROMIUM_CHANNEL`
+(padrão: `chrome`). Confere os códigos HTTP reais, o botão único de retorno
+inteiramente visível sem rolagem em sete dimensões (de 320 × 480 a
+1440 × 900, incluindo celular na horizontal), movimento reduzido, ausência de erros
+JavaScript e as páginas estáticas animadas sem JavaScript. Capturas ficam
+na pasta temporária do sistema, em `provaai-http-errors`.
+
 ## Importação de alunos
 
 Depois de `npm run build`, execute `node --experimental-strip-types tests/browser/student-import.mjs`
@@ -31,9 +42,10 @@ texto no celular. Capturas são gravadas em
 sem usar a sessão pessoal do navegador. O servidor temporário serve o build
 real do aplicativo em uma porta local disponível e é encerrado ao final.
 
-Os testes usam a demonstração com dados fictícios. Apenas `/api/auth/session`
-e `/api/config` recebem respostas simuladas; qualquer outra chamada à API
-faz o cenário falhar. Não é necessário iniciar Laravel nem configurar banco,
+Os testes usam a demonstração com dados fictícios. Nos cenários de demonstração, apenas `/api/auth/session`
+e `/api/config` recebem respostas simuladas; chamadas inesperadas à API
+fazem o cenário falhar. Os cenários de aprovação autenticada têm respostas
+específicas simuladas para os pedidos de gravação e aprovação. Não é necessário iniciar Laravel nem configurar banco,
 conta ou IA. Erros JavaScript não tratados também fazem o cenário falhar.
 
 ## Requisitos e execução
@@ -55,6 +67,12 @@ npm run test:navigation
 
 Para repetir um cenário específico, defina `NAVIGATION_TEST_FILTER` com um
 trecho de seu nome. Remova a variável para executar a suíte completa.
+
+## Cobertura registrada em 01/12/2026
+
+A última execução de `test:navigation` passou com 31 cenários. Inclui níveis pedagógicos, filtros, busca pelo início do nome, consulta vazia, seleção individual somente após digitar e layout sem rolagem horizontal nas larguras cobertas. Os testes de aprovação autenticada usam respostas de API simuladas; os demais fluxos principais usam demonstração em memória.
+
+Não execute outro build enquanto a suíte estiver aberta: a substituição dos assets pode invalidar a página em teste. Para conferir visualmente, use um servidor de prévia com o build concluído. A prévia em `docs/relatorios/2026-11-30-menu-painel/preview.mjs` oferece somente dados fictícios e não testa banco, login real ou IA.
 
 ## Comportamento esperado
 

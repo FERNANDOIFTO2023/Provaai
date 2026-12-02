@@ -1,6 +1,6 @@
 # Melhoria de leitura do painel de materiais
 
-Data: 23/11/2026. Alterações locais para revisão e commit pelo usuário. Sem staging, commit, push ou publicação.
+Data: 23/11/2026. Alterações locais para revisão e commit. Sem staging, commit, push ou publicação.
 
 ## Resultado
 

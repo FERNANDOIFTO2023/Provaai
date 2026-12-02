@@ -1,6 +1,6 @@
 # Documentação do Provaai
 
-Revisada em 30/11/2026. Projeto do Bacharelado em Sistemas de Informação do IFTO, Campus Paraíso do Tocantins, na disciplina Linguagens e Técnicas de Programação III.
+Revisada em 01/12/2026. Projeto do Bacharelado em Sistemas de Informação do IFTO, Campus Paraíso do Tocantins, na disciplina Linguagens e Técnicas de Programação III.
 
 **Professor:** Marcos Raimundo.
 
@@ -13,6 +13,8 @@ Revisada em 30/11/2026. Projeto do Bacharelado em Sistemas de Informação do IF
 | [Especificação editável](ESPECIFICACAO-LTP3-PROVAAI.md) | Identificação acadêmica, histórico, requisitos, funcionalidades, arquitetura e limites. |
 | [Especificação em PDF](ESPECIFICACAO-LTP3-PROVAAI.pdf) | Versão para leitura, impressão e entrega. |
 | [PDF com nome anterior](Especificacao-Provaai.pdf) | Cópia idêntica, mantida para compatibilidade com links existentes. |
+| [Guia de uso](GUIA-DE-USO.md) | Navegação, filtros, busca de alunos, níveis e fluxo de avaliações. |
+| [Identidade visual](IDENTIDADE-VISUAL.md) | Referência do Figma e diferenças da interface atual. |
 | [Guia técnico](GUIA-TECNICO.md) | Instalação, variáveis, processos e publicação. |
 | [Mapa do código](MAPA-DO-CODIGO.md) | Localização dos módulos e regras de manutenção. |
 | [PDF e arquivos](PDF-E-ARQUIVOS.md) | Modelos, materiais, preparação dos downloads e formatos. |
@@ -29,6 +31,14 @@ Registramos a importação de alunos já cadastrados entre turmas, com perfis in
 - [Resumo técnico em PDF](apresentacao/Provaai-Resumo-Tecnico.pdf): tecnologias, rotas e novas funcionalidades.
 - [Arquitetura e evolução em PDF](apresentacao/Provaai-Arquitetura-e-Evolucao.pdf): Vercel, Supabase, Laravel/AWS, fluxos e glossário.
 - [Validação da geração após importar](relatorios/2026-11-30-geracao-alunos-importados.md): cenários, comandos e limites dos testes.
+
+## Interface revisada em 01/12/2026
+
+A navegação principal fica no menu lateral. Retiramos a faixa superior com a indicação Demonstração e a etiqueta Área do professor. No celular, mantemos apenas o botão Menu para abrir a navegação, com fechamento por Escape e controle do foco. Meu espaço continua levando ao painel do professor; o modo de demonstração permanece identificado no perfil lateral.
+
+Nas listas de alunos cadastrados e acompanhados, a consulta vazia mostra os registros permitidos pelos filtros. A seleção para adicionar alunos a Provas individuais é a exceção: os nomes aparecem somente após digitar. Escolher uma turma sem preencher a busca não revela candidatos; apagar a consulta recolhe os resultados. A lista ocupa toda a largura abaixo dos controles, com altura limitada e adaptação para telas pequenas. A inclusão mantém o aluno na turma de origem.
+
+Também documentamos os níveis pedagógicos coloridos, as capas 2,5:1 e os seletores de mês e ano. [Revisão documental e validação](relatorios/2026-12-01-atualizacao-documentacao.md).
 
 ## Atualizar os PDFs
 

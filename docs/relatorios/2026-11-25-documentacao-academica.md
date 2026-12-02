@@ -8,7 +8,7 @@ Atualizados `ESPECIFICACAO-LTP3-PROVAAI.md`, `ESPECIFICACAO-LTP3-PROVAAI.pdf` e 
 
 O histórico registra as mudanças de 24 e 25/11: confirmação separada da aprovação, tela compacta de downloads, indicação das etapas de salvamento, limite de espera de 60 segundos por requisição e retirada do título interno na exportação da prova do aluno. Os requisitos RF013 e RNF008, o mapa de telas e a nova seção 3.7 descrevem essas regras e seus limites. Permanecem 22 requisitos funcionais e 12 não funcionais.
 
-A seção de validação incorpora os resultados já executados: 68 testes de frontend, 103 testes PHP com 755 verificações, 20 cenários de navegador na entrega da tela de downloads e dois testes reexecutados do conversor. Não houve nova execução dessas suítes nesta revisão exclusivamente documental. A confirmação do responsável sobre o funcionamento da aprovação foi registrada separadamente dos testes locais e da disponibilidade dos provedores.
+A seção de validação incorpora os resultados já executados: 68 testes de frontend, 103 testes PHP com 755 verificações, 20 cenários de navegador na entrega da tela de downloads e dois testes reexecutados do conversor. Não houve nova execução dessas suítes nesta revisão exclusivamente documental. A confirmação do funcionamento da aprovação em uso foi registrada separadamente dos testes locais e da disponibilidade dos provedores.
 
 ## Geração e conferência
 

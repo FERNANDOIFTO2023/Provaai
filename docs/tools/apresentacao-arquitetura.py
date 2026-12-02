@@ -17,7 +17,7 @@ def step(n,title,text):
  story.append(p(f'<b>{n}. {title}</b> {text}'))
 def footer(c,doc):
  c.setFont('Arial',8);c.setFillColor(colors.HexColor('#526070'))
- c.drawString(42,27,'PROVAAI  |  Arquitetura e evolução  |  30/11/2026')
+ c.drawString(42,27,'PROVAAI  |  Arquitetura e evolução  |  01/12/2026')
  c.drawRightString(A4[0]-42,27,f'{doc.page} / 7')
 
 page('Provaai por dentro','Visão técnica para apresentação em sala de aula')
@@ -31,7 +31,7 @@ story.append(table(['Etapa','Evolução registrada'],[
  ],[128,383]))
 section('O que o professor faz no sistema','Cadastra turmas e perfis pedagógicos; importa alunos por Excel; escolhe modelos de diagramação; anexa conteúdos; prepara provas coletivas ou individuais; revisa e aprova as questões; baixa PDF, Word ou gabarito; acompanha provas por período e consumo informado de tokens.')
 section('Equipe e contexto acadêmico','<b>IFTO — Campus Paraíso do Tocantins</b><br/>Bacharelado em Sistemas de Informação<br/>Disciplina: Linguagens e Técnicas de Programação III<br/>Professor: <b>Marcos Raimundo</b><br/>Integrantes: Fernando de Paula Matos, Vinicius Celestino, João Francisco e Gabriel Gutemberg.')
-story.append(p('Escopo: síntese do código e do histórico disponíveis em 30/11/2026. Os registros de evolução distinguem alterações locais de publicações; este documento não atesta que toda mudança local já esteja em produção.','small'))
+story.append(p('Escopo: síntese do código e do histórico disponíveis em 01/12/2026. Os registros de evolução distinguem alterações locais de publicações; este documento não atesta que toda mudança local já esteja em produção.','small'))
 
 page('Do Supabase ao Laravel','A migração mudou a organização do backend e a infraestrutura')
 section('Como funcionava inicialmente','O <b>Next.js</b> organizava a aplicação web publicada na Vercel. O <b>Supabase</b> reunia serviços de backend: PostgreSQL, autenticação, armazenamento de arquivos e Edge Functions. O cliente utilizava o SDK do Supabase, e políticas de acesso por linha, conhecidas como <b>RLS</b>, participavam do isolamento dos dados.')

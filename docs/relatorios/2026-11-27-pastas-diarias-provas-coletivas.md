@@ -40,4 +40,4 @@ O build mantém o aviso de bundle acima de 500 kB. Os testes de PDF emitiram avi
 
 Não alteramos PHP, geração de questões, banco de dados ou serviços externos. Não foi necessária migração. A validação do navegador cobre o frontend com dados controlados e não representa um teste de disponibilidade dos provedores de IA em produção.
 
-As alterações estão prontas localmente para revisão e commit pelo responsável. Não realizamos staging, commit, push ou implantação; a mudança aparecerá no site após a publicação da versão correspondente.
+As alterações estão prontas localmente para revisão e commit. Não realizamos staging, commit, push ou implantação; a mudança aparecerá no site após a publicação da versão correspondente.

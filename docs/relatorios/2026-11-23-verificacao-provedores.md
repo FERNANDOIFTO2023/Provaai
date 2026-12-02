@@ -21,7 +21,7 @@ A pesquisa externa em `ExternalResearch` usa Gemini com Google Search e não tem
 
 `git diff --check`: aprovado. Nenhuma mudança de implementação exigiu novo build. A página oficial do Gemini não forneceu estado legível pela ferramenta de consulta; não foi atribuída uma causa global à falha relatada. Para concluir o diagnóstico da conta, falta a mensagem do erro e/ou acesso aos logs/configuração de produção sem compartilhar segredos.
 
-## Diagnóstico após a mensagem fornecida pelo usuário
+## Diagnóstico após a mensagem de erro
 
 O usuário informou: “0 de 1 prova(s) gerada(s). O Gemini está temporariamente indisponível. Tente novamente neste rascunho em alguns instantes.” A tentativa foi feita sem materiais na turma, com a pesquisa externa ativada e desativada.
 
@@ -35,7 +35,7 @@ Não há acesso administrativo à AWS disponível nesta sessão, portanto essas 
 
 ## Atualização após restabelecer o acesso à AWS
 
-A limitação de acesso acima foi superada após autorização do usuário para adicionar a origem regional EC2 Instance Connect ao SSH. A conexão foi concluída. No contêiner **de produção**, o Laravel confirmou `gemini_key` presente e `groq_key` ausente, sem cache de configuração. O arquivo `/opt/provaai-producao/.env.production` também está sem valor de `GROQ_API_KEY`.
+A limitação de acesso acima foi superada após a liberação da origem regional EC2 Instance Connect no SSH. A conexão foi concluída. No contêiner **de produção**, o Laravel confirmou `gemini_key` presente e `groq_key` ausente, sem cache de configuração. O arquivo `/opt/provaai-producao/.env.production` também está sem valor de `GROQ_API_KEY`.
 
 Nos oito últimos eventos da aplicação, seis chamadas de geração Gemini retornaram HTTP 503; uma retornou HTTP 200 em 4.355 ms e uma revisão terminou sem status HTTP após 25.006 ms. Um novo teste sintético simples, sem dados escolares, retornou HTTP 200 em 0,41 s. Portanto, o Gemini apresentou falhas e voltou a responder a uma chamada simples; não foi comprovada estabilidade da geração completa. O Groq não chegou a ser testado porque falta sua credencial.
 

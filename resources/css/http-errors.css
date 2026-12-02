@@ -1,0 +1,70 @@
+/* Telas de acesso e navegação. O corpo reutiliza a silhueta original do Bloub. */
+.http-error-page {
+  min-height: 100svh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 3svh, 28px) 20px;
+  background: #fff;
+  color: #242640;
+  font-family: 'Segoe UI', sans-serif;
+  box-sizing: border-box;
+}
+.http-error-content { width: min(100%, 1000px); text-align: center; animation: error-arrive .45s ease-out both; }
+.http-error-label {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: #eee8ff;
+  color: #6034d7;
+  font-size: clamp(12px, 1.4vw, 14px);
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+.http-error-art { position: relative; container-type: inline-size; width: min(100%, 500px, 62svh); aspect-ratio: 620 / 360; margin: 0 auto 16px; }
+.http-error-number {
+  position: absolute; top: -6%; left: 0; width: 100%;
+  color: #e9e0fc; font: 700 44cqw/1 'Trebuchet MS', sans-serif;
+  letter-spacing: -.055em; user-select: none;
+}
+.http-error-character { position: absolute; width: 57%; aspect-ratio: 1; left: 8%; bottom: -7%; animation: error-float 4.8s ease-in-out infinite; }
+.http-error-body, .http-error-face { position: absolute; inset: 0; width: 100%; height: 100%; }
+.http-error-body { background: #2adfb8; mask: url('/bloub/bloub-symbol.svg') center / contain no-repeat; }
+.http-error-eyes { transform-box: fill-box; transform-origin: center; animation: error-blink 6s ease-in-out infinite; }
+.http-error-gaze { animation: error-look 6s ease-in-out infinite; }
+.http-error-object { position: absolute; width: 25%; left: 64%; bottom: 0; color: #6034d7; transform: rotate(7deg); animation: error-paper 5s ease-in-out infinite; }
+.http-error-object svg { display: block; width: 100%; height: auto; }
+.http-error-question { position: absolute; top: 14%; left: 47%; color: #6034d7; font: 700 10cqw/1 'Trebuchet MS', sans-serif; animation: error-question 4.8s ease-in-out infinite; }
+.http-error-page[data-status='403'] .http-error-character { animation-name: error-guard; }
+.http-error-page[data-status='403'] .http-error-object { animation-name: error-lock; }
+.http-error-page[data-status='403'] .http-error-gaze { animation: none; }
+.http-error-page h1 { margin: 0; color: #242640; font: 700 clamp(26px, 3.5vw, 36px)/1.16 'Trebuchet MS', sans-serif; letter-spacing: -.035em; }
+.http-error-page h1:focus { outline: none; }
+.http-error-description { max-width: 700px; margin: 12px auto 20px; color: #535d75; font-size: clamp(16px, 1.7vw, 18px); line-height: 1.5; }
+.http-error-home { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: 12px 28px; border-radius: 12px; background: #6034d7; color: white; font-weight: 600; font-size: 16px; text-decoration: none; transition: background .2s, transform .2s; }
+.http-error-home:hover { background: #4822b3; transform: translateY(-2px); }
+.http-error-home:focus-visible { outline: 3px solid #242640; outline-offset: 5px; }
+@keyframes error-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes error-float { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes error-guard { 0%,55%,100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-5px) rotate(-2deg); } 32% { transform: translateY(-5px) rotate(2deg); } 40% { transform: translateY(-4px) rotate(0); } }
+@keyframes error-blink { 0%,43%,47%,100% { transform: scaleY(1); } 45% { transform: scaleY(.12); } }
+@keyframes error-look { 0%,100% { transform: translateX(-3px); } 35%,60% { transform: translateX(5px); } }
+@keyframes error-paper { 0%,100% { transform: translateY(0) rotate(7deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
+@keyframes error-lock { 0%,55%,100% { transform: rotate(7deg); } 30% { transform: rotate(3deg); } 40% { transform: rotate(9deg); } }
+@keyframes error-question { 0%,100% { transform: translateY(0) rotate(6deg); } 50% { transform: translateY(-6px) rotate(-5deg); } }
+@media (max-width: 480px) {
+  .http-error-label { padding: 8px 14px; }
+}
+/* Reduz a ilustração em janelas baixas sem cortar conteúdo ou esconder a rolagem. */
+@media (max-height: 540px) {
+  .http-error-page { padding: 12px 20px; }
+  .http-error-art { width: min(100%, 500px, 42svh); margin-bottom: 12px; }
+  .http-error-label { margin-bottom: 8px; padding-block: 6px; }
+  .http-error-page h1 { font-size: 26px; }
+  .http-error-description { margin: 10px auto 14px; font-size: 16px; line-height: 1.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .http-error-page *, .http-error-page *::before, .http-error-page *::after { animation: none !important; transition: none !important; }
+}

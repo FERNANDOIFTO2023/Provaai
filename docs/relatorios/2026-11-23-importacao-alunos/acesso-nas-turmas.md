@@ -72,6 +72,6 @@ vertical no diálogo e horizontal somente na tabela de prévia quando necessári
 
 ## Estado da entrega
 
-Pronto localmente para revisão e commit pelo usuário. Ainda é necessária a
+Pronto localmente para revisão e commit. Ainda é necessária a
 publicação da versão atual na origem do site para os novos acessos aparecerem
 online. Não foi feita publicação nem teste autenticado em produção nesta execução.

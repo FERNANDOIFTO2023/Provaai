@@ -38,4 +38,4 @@ Renderizamos e inspecionamos as 33 páginas distintas: 17 acadêmicas, três do 
 
 ## Entrega
 
-Esta etapa altera documentação, PDFs e seus geradores. Não altera a aplicação, o banco ou a infraestrutura; não repetimos as suítes funcionais, já executadas e registradas na verificação anterior. Não realizamos staging, commit, push ou publicação. Os documentos estão prontos localmente para revisão e commit do responsável.
+Esta etapa altera documentação, PDFs e seus geradores. Não altera a aplicação, o banco ou a infraestrutura; não repetimos as suítes funcionais, já executadas e registradas na verificação anterior. Não realizamos staging, commit, push ou publicação. Os documentos estão prontos localmente para revisão e commit.

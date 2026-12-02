@@ -1,6 +1,6 @@
 # Materiais privados da turma e preparação das referências
 
-Data: 23/11/2026. Alterações locais preparadas para revisão e commit pelo usuário. Não foi feito staging, commit, push, deploy ou alteração no banco de produção.
+Data: 23/11/2026. Alterações locais preparadas para revisão e commit. Não foi feito staging, commit, push, deploy ou alteração no banco de produção.
 
 ## Funcionalidade
 

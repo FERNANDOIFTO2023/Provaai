@@ -26,4 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $exception, Request $request) {
+            $status = $response->getStatusCode();
+            if (in_array($status, [403, 404], true) && !$request->is('api/*') && !$request->expectsJson()) {
+                return response()->view('app', ['errorStatus' => $status], $status)
+                    ->header('Cache-Control', 'no-store');
+            }
+
+            return $response;
+        });
     })->create();

@@ -35,4 +35,4 @@ O build mantém avisos sobre arquivos JavaScript maiores que 500 kB e tempo dos 
 
 ## Entrega e limites
 
-Alterações locais na pasta Provaai, sem staging, commit, push ou deploy. A publicação fica com o responsável. A conferência manual do fluxo no site publicado permanece pendente, pois a ferramenta não conseguiu controlar a janela do Chrome. A mudança torna os formatos visíveis após a confirmação e trata esperas excessivas; não representa uma medição ou garantia de maior velocidade de conversão.
+Alterações locais na pasta Provaai, sem staging, commit, push ou deploy. A publicação permanece pendente. A conferência manual do fluxo no site publicado permanece pendente, pois a ferramenta não conseguiu controlar a janela do Chrome. A mudança torna os formatos visíveis após a confirmação e trata esperas excessivas; não representa uma medição ou garantia de maior velocidade de conversão.

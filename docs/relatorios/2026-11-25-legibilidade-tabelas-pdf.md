@@ -42,4 +42,4 @@ Conferimos os seguintes resultados:
 
 As alterações afetam documentos e o gerador da especificação. Não alteramos frontend, backend, banco ou infraestrutura; por isso, não executamos as suítes funcionais da aplicação nesta entrega. A suavização de letras ainda depende do leitor de PDF, da escala de visualização e da tela; a revisão melhora tamanho e contraste sem converter texto em imagem.
 
-Mantivemos as alterações locais, disponíveis para revisão e commit pelo responsável. Não executamos staging, commit ou publicação.
+Mantivemos as alterações locais, disponíveis para revisão e commit. Não executamos staging, commit ou publicação.

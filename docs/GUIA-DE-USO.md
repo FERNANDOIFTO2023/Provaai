@@ -1,0 +1,35 @@
+# Guia de uso do Provaai
+
+Atualizado em 01/12/2026. Descreve a versão local do código; a publicação depende do fluxo de entrega do projeto.
+
+## Navegar
+
+A navegação principal fica no menu lateral. Retiramos a faixa superior com a indicação Demonstração e a etiqueta Área do professor. No celular, mantemos apenas o botão Menu para abrir a navegação, com fechamento por Escape e controle do foco. Meu espaço continua levando ao painel do professor; o modo de demonstração permanece identificado no perfil lateral.
+
+## Encontrar alunos
+
+A busca compara o início do nome completo, sem distinguir acentos, maiúsculas ou espaços excedentes. Digitar “a” encontra Ana e outros nomes iniciados por essa letra; sobrenome isolado, código e matéria não substituem a busca pelo início do nome. Os filtros de turma e status continuam aplicados.
+
+Nas listas de alunos cadastrados e acompanhados, a consulta vazia mostra os registros permitidos pelos filtros. A seleção para adicionar alunos a Provas individuais é a exceção: os nomes aparecem somente após digitar. Escolher uma turma sem preencher a busca não revela candidatos; apagar a consulta recolhe os resultados. A lista ocupa toda a largura abaixo dos controles, com altura limitada e adaptação para telas pequenas. A inclusão mantém o aluno na turma de origem.
+
+## Entender níveis e status
+
+O nível pedagógico aparece com texto e cor: vermelho para Em desenvolvimento, amarelo para Intermediário e verde para Avançado. Cadastro e edição oferecem as três opções por rádio; a faixa do cartão acompanha a escolha. Nível pedagógico e status Ativo/Inativo são informações independentes.
+
+Retirar um aluno da turma torna seu cadastro inativo. Em Alunos inativos, o professor pode reativá-lo e escolher a turma de destino. Adicionar a Provas individuais não retira o aluno da turma. Importar aluno cadastrado cria uma cópia independente, com novo ID e código, preservando o original.
+
+## Organizar turmas e períodos
+
+As capas das turmas usam proporção 2,5:1, base reta e cantos superiores arredondados; editor, cartão e página da turma compartilham o recorte. Os filtros Ativas/Inativas/Todas mantêm seleção roxa e suporte ao teclado, sem ícone de confirmação. O painel oferece seletores separados de mês e ano, setas e Mês atual, sem permitir meses futuros e com limite inferior em janeiro de 2000.
+
+## Preparar e baixar avaliações
+
+1. Cadastre a turma e seus alunos, ou importe os cadastros.
+2. Escolha o modelo da prova e, se necessário, anexe materiais à turma.
+3. Prepare a avaliação coletiva ou inclua um aluno em Provas individuais. Informe matéria, conteúdos e divisão entre questões objetivas e discursivas.
+4. Acompanhe a geração em segundo plano. Revise conteúdo, respostas e fórmulas antes de aprovar.
+5. Após a confirmação de aprovação, use a tela de downloads para PDF, DOCX ou gabarito. A preparação antecipada não precisa terminar para os botões aparecerem. Uma edição exige nova aprovação.
+
+O título interno organiza as provas no site e não é acrescentado à prova do aluno. O cabeçalho do modelo aparece somente na primeira página. Durante o download, é possível continuar navegando; outras gerações e downloads ficam bloqueados até a conclusão.
+
+Veja também [modelos e arquivos](PDF-E-ARQUIVOS.md), [verificação matemática](VERIFICACAO-MATEMATICA.md) e [índice da documentação](README.md).

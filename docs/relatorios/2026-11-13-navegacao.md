@@ -109,4 +109,4 @@ Os testes existentes de PDF emitem avisos sobre fontes e indexação, sem falhas
 Arquivos alterados: `components/use-workspace-history.ts`,
 `components/teacher-workspace.tsx`, `package.json`; novos arquivos em
 `tests/browser/` e este relatório. Nenhum commit, staging, push ou publicação
-foi feito. As alterações permanecem locais para revisão pelo usuário.
+foi feito. As alterações permanecem locais para revisão.

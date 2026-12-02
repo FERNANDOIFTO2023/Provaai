@@ -16,7 +16,7 @@ Foi solicitada a repetição apenas dos jobs com falha, pela API `rerun-failed-j
 
 ## Verificações
 
-- `git ls-remote origin refs/heads/main`: confirmou o commit publicado pelo usuário.
+- `git ls-remote origin refs/heads/main`: confirmou o commit publicado.
 - API do GitHub Actions: conferência de conclusão, jobs e logs autenticados, sem expor credenciais.
 - Conector Vercel: conferência do commit e do estado do deployment de produção.
 - HTTP do site e de seu JavaScript: conferência da versão efetivamente servida.

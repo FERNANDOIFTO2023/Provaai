@@ -50,7 +50,7 @@ V7 preservada para comparação. Sem locução e sem commit.
 - **Storyboard:** `output/v7/storyboard-v7.jpg`.
 - **Relatórios:** `verificacao-video.json`, `verificacao-sincronia.json` e `verificacao-camera.json`, em `output/v7/`.
 
-Modelo alternativo inspirado na referência local enviada pelo usuário. Os nove momentos ocupam uma composição espacial única: a câmera percorre os painéis, recua durante as passagens, faz curvas e inclinações, e se aproxima da palavra selecionada. Não há cortes entre slides. Cartões, sinais luminosos e personagem reagem às ações em seus próprios planos. O encerramento mantém o Bloub sem olhos de coração.
+Modelo alternativo inspirado na referência visual local. Os nove momentos ocupam uma composição espacial única: a câmera percorre os painéis, recua durante as passagens, faz curvas e inclinações, e se aproxima da palavra selecionada. Não há cortes entre slides. Cartões, sinais luminosos e personagem reagem às ações em seus próprios planos. O encerramento mantém o Bloub sem olhos de coração.
 
 Cada quadro é calculado a 120 Hz. Passagens rápidas recebem duas amostras subquadro de exposição curta; não há duplicação de um vídeo de 60 fps nem interpolação de vídeo por IA. A verificação decodifica os 3.600 quadros e confere a base temporal, continuidade e repetição de quadros adjacentes. Telas e players de menor frequência podem apresentar menos quadros que os contidos no arquivo.
 
@@ -166,7 +166,7 @@ A V1 e a V2 continuam disponíveis. Sem locução, com textos em português. Nen
 
 ## Motion V2, preservada
 
-Refação a partir da referência de motion design fornecida pelo usuário: elementos centrais, seleção de palavras, zooms de câmera, linhas que conectam recursos, transformação de superfícies e cortes com desfoque de movimento. Cenas curtas alternam acelerações com pausas para leitura.
+Refação a partir da referência de motion design: elementos centrais, seleção de palavras, zooms de câmera, linhas que conectam recursos, transformação de superfícies e cortes com desfoque de movimento. Cenas curtas alternam acelerações com pausas para leitura.
 
 - **MP4 V2:** `output/v2/Provaai-motion-v2-1080p.mp4` — 28 segundos, 1920 × 1080, 60 fps, H.264 + AAC estéreo.
 - **Player:** `index.html`, agora abre a V2 e oferece um link para a anterior.

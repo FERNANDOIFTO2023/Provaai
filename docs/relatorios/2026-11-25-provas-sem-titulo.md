@@ -24,4 +24,4 @@ A versão do cache passou de `export:v5` para `export:v6`, para que o próximo d
 
 A primeira execução do backend encontrou ausência das extensões do PHP e da chave de teste. A execução seguinte identificou a dependência OpenSpout ausente em `vendor`. As extensões foram carregadas pela configuração local de testes, a chave foi gerada apenas para o processo e `composer install --no-interaction --prefer-dist --no-scripts` instalou a dependência já registrada no lockfile, sem atualizar versões. Um arquivo `.env.testing` vazio e temporário evita os avisos de arquivo ausente e é removido após a execução.
 
-Sem staging, commit, push ou deploy. A publicação fica com o responsável.
+Sem staging, commit, push ou deploy. A publicação permanece pendente.

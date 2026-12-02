@@ -17,7 +17,7 @@ Isso difere da consulta anterior registrada em `acesso-nas-turmas.md`, quando
 a versão publicada ainda não continha o recurso. O estado local inicial estava
 limpo no commit `6bd21ae` (`Nova importação`).
 
-A captura enviada pelo usuário não mostra o botão. A evidência atual confirma
+A captura de referência não mostra o botão. A evidência atual confirma
 a presença do recurso nos arquivos públicos, mas não prova qual versão estava
 carregada naquela sessão. Atualizar completamente a página é a primeira ação
 para carregar a versão atual. Não foi acessada a conta real do usuário.
@@ -121,5 +121,5 @@ uma garantia absoluta contra toda vulnerabilidade, nem uma auditoria da
 infraestrutura, das credenciais ou da configuração real de produção.
 
 As correções desta execução e a nova explicação estão locais para revisão e
-commit pelo usuário. Não houve alteração em contas reais, envio de convites
+commit. Não houve alteração em contas reais, envio de convites
 reais ou publicação das correções de segurança.
