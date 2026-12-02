@@ -1,6 +1,6 @@
 /* SETOR — Tema compartilhado. Carregado depois dos estilos funcionais, sem alterar rotas ou dados. */
 :root { --color-canvas: #e7edfc; --color-action: #6034d7; --color-actionHover: #4822b3; --color-ink: #242640; --color-muted: #535d75; --color-line: #dce3f2; --wash: #eee8ff; }
-.sidebar, .topbar.workspace-header, .app-footer { background: #f8faff; border-color: var(--border); }
+.sidebar, .app-footer { background: #f8faff; border-color: var(--border); }
 .sidebar { padding-inline: 18px; }
 .sidebar .workspace { padding: 15px 12px; border: 0; border-radius: 18px; background: #f0eaff; }
 .sidebar .workspace-avatar { background: var(--color-action); border: 0; color: #fff; }

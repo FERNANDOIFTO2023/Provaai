@@ -1,8 +1,7 @@
-/* Cabeçalho / sessão e abertura acessível do menu no celular, sem hierarquia entre as seções. */
+/* Abertura acessível do menu no celular, sem faixa de cabeçalho. */
 "use client";
 import { useEffect, useRef } from 'react';
-export default function WorkspaceHeader({ demo, menuOpen, onMenu }: {
-  demo: boolean;
+export default function WorkspaceHeader({ menuOpen, onMenu }: {
   menuOpen: boolean; onMenu: () => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
@@ -29,9 +28,6 @@ export default function WorkspaceHeader({ demo, menuOpen, onMenu }: {
     desktop.addEventListener('change', resize);
     return () => { document.body.style.overflow = previousOverflow; document.removeEventListener('keydown', keyboard); desktop.removeEventListener('change', resize); trigger.current?.focus(); };
   }, [menuOpen]);
-  return <header className="topbar workspace-header">
-    <button ref={trigger} type="button" className="icon-button mobile-menu" onClick={onMenu}
-      aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="teacher-sidebar">Menu</button>
-    {demo && <span className="workspace-session">Demonstração</span>}
-  </header>;
+  return <button ref={trigger} type="button" className="icon-button workspace-menu-toggle" onClick={onMenu}
+    aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="teacher-sidebar">Menu</button>;
 }

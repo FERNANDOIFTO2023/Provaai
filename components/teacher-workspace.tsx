@@ -997,7 +997,7 @@ export default function TeacherWorkspace({
         </button>
       </aside>
       <div className="app-body" inert={mobile}>
-        <WorkspaceHeader demo={demo} menuOpen={mobile}
+        <WorkspaceHeader menuOpen={mobile}
           onMenu={() => setMobile(value => !value)} />
         <main className="main-content" data-view={view} key={view === 'classes' ? view + String(current) : view}>
           {(downloads.busy || downloads.notice || downloads.error) && <div className="generation-notice download-notice" role="status">

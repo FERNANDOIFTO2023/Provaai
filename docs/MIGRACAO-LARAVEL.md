@@ -10,6 +10,10 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 01/12/2026 — Remoção da faixa superior
+
+Retirada a faixa de cabeçalho que exibia Demonstração. O conteúdo passa a ocupar esse espaço no computador. No celular, permanece apenas o botão Menu para abrir a navegação lateral, com foco de teclado e fechamento por Escape preservados. [Relatório](relatorios/2026-12-01-remocao-faixa-superior.md).
+
 ### 01/12/2026 — Filtros e busca de alunos
 
 Retirado o ícone de confirmação dos filtros Ativas/Inativas/Todas, mantendo a seleção roxa e os controles de teclado. Removida a etiqueta Área do professor do cabeçalho; a identificação da demonstração permanece. As buscas de alunos passam a comparar o início do nome, sem distinguir acentos ou maiúsculas, respeitando a turma, o status e os participantes de cada área. Após revisão do layout, a seleção para adicionar alunos a Provas individuais exibe nomes somente ao digitar. Os resultados ocupam a largura abaixo dos controles, com adaptação para celular. As listas de alunos cadastrados e acompanhados continuam completas quando não há busca. [Relatório](relatorios/2026-12-01-filtros-busca-alunos.md).
