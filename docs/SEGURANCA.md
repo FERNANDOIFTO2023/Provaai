@@ -40,4 +40,4 @@ No Supabase, não exponha as tabelas Laravel pela Data API. Use schema privado f
 
 Testes funcionais não substituem auditoria atualizada de dependências ou carga. Os relatórios de publicação registram Docker e PostgreSQL em operação na AWS; isso não garante disponibilidade contínua dos provedores, entrega de e-mail ou isolamento absoluto. Use `APP_DEBUG=false` em produção. O mailer `log` serve somente ao desenvolvimento, pois grava códigos no disco.
 
-As ferramentas de auditoria e seus arquivos operacionais ficam fora do repositório. As regras de colaboração e entrega estão em [CONTRIBUTING.md](../CONTRIBUTING.md) e [AGENTS.md](../AGENTS.md).
+As ferramentas de auditoria e seus arquivos operacionais ficam fora do repositório. As regras de colaboração e entrega estão em [CONTRIBUTING.md](../CONTRIBUTING.md).

@@ -32,7 +32,7 @@ O remix requer o vídeo V7 e seu `camera-120fps.json`, gerados por `render-v7.mj
 
 A trilha ganhou baixo sincopado com harmônicos, percussão a 120 BPM, notas curtas com eco discreto e variações por compasso. A redução de volume da música ocorre apenas nos cliques e confirmações principais e é menor que na V7.
 
-O arraste sintético foi substituído por três gravações da soundcn: `card-slide-1`, `card-slide-4` e `card-slide-8`, de Kenney, CC0 segundo os módulos instalados. São filtradas e ajustadas à duração da ação; seu pico de energia é alinhado ao relógio visual da V7. Removido o impacto grave automático das passagens. Os módulos foram instalados em `C:/Users/R3/.codex/tools/soundcn`, fora do projeto; só os recursos de áudio usados no filme estão em `assets/soundcn/`.
+O arraste sintético foi substituído por três gravações da soundcn: `card-slide-1`, `card-slide-4` e `card-slide-8`, de Kenney, CC0 segundo os módulos instalados. São filtradas e ajustadas à duração da ação; seu pico de energia é alinhado ao relógio visual da V7. Removido o impacto grave automático das passagens. Os módulos foram instalados em um diretório local de ferramentas, fora do projeto; só os recursos de áudio usados no filme estão em `assets/soundcn/`.
 
 O vídeo é copiado diretamente da V7 sem recodificação: preserva exatamente a animação, os 30 segundos e os 120 fps. Normalização de áudio em duas passagens com alvo de -16 LUFS e margem de true peak de -1,8 dBTP. Medições do MP4 em `output/v8/loudness-final.json`; sincronia em `verificacao-sincronia.json`.
 
@@ -56,11 +56,11 @@ Cada quadro é calculado a 120 Hz. Passagens rápidas recebem duas amostras subq
 
 ### Áudio e instalações solicitadas
 
-O `click-soft` foi instalado com o CLI shadcn em **`C:/Users/R3/.codex/tools/soundcn`**, fora do repositório. O áudio foi extraído do módulo instalado e incorporado aos cliques e seleções do filme. Autor e licença informados pelo registro: **Kenney, CC0**. Arquivo e origem em `assets/soundcn/`. Fonte: [soundcn](https://github.com/kapishdima/soundcn).
+O `click-soft` foi instalado com o CLI shadcn em um diretório local de ferramentas, fora do repositório. O áudio foi extraído do módulo instalado e incorporado aos cliques e seleções do filme. Autor e licença informados pelo registro: **Kenney, CC0**. Arquivo e origem em `assets/soundcn/`. Fonte: [soundcn](https://github.com/kapishdima/soundcn).
 
 Trilha original refeita com 50 eventos sonoros: cliques suaves, passagens estéreo em camadas, impactos graves, papel, sinais de conexão e confirmações. A música abre espaço para os efeitos por redução localizada de volume; reflexões curtas dão profundidade. O MP4 usa AAC estéreo 48 kHz/256 kbps e normalização com alvo de -16 LUFS e true peak de -1,5 dBTP. Sem locução.
 
-A composição aplica princípios de antecipação, trajetórias em arco, movimentos secundários e hierarquia de atenção. Referência de movimento: [LottieFiles](https://github.com/LottieFiles/motion-design-skill). Os créditos e as licenças dos recursos incorporados são mantidos nas respectivas fontes.
+A composição aplica princípios de antecipação, trajetórias em arco, movimentos secundários e hierarquia de atenção. Os créditos e as licenças dos recursos incorporados são mantidos nas respectivas fontes.
 
 ```powershell
 node docs/motion/render-v7.mjs --stills

@@ -19,7 +19,7 @@ No painel, preservei os três anéis animados, as barras animadas, o calendário
 
 ## Testes executados
 
-Usei Node 24 do runtime local e o CLI npm disponível em `C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js`. Para os testes de navegador, configurei `PLAYWRIGHT_MODULE` com o Playwright instalado no runtime e `CHROME_PATH` com o Chrome local. A API dos testes é simulada.
+Usei Node 24 do runtime local e o CLI npm instalado localmente. Para os testes de navegador, configurei `PLAYWRIGHT_MODULE` com o Playwright instalado no runtime e `CHROME_PATH` com o Chrome local. A API dos testes é simulada.
 
 - `npm run typecheck`: passou sobre o código final.
 - `npm test`: 70 testes passaram, nenhuma falha. Reexecutado após o ajuste final de texto/cor.
@@ -39,7 +39,7 @@ Abra **http://127.0.0.1:8871**, escolha **Explorar demonstração** e depois **M
 Para reiniciar a prévia, a partir da raiz do projeto:
 
 ```powershell
-& 'C:/Users/R3/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe' docs/relatorios/2026-11-30-menu-painel/preview.mjs
+node docs/relatorios/2026-11-30-menu-painel/preview.mjs
 ```
 
 É necessário gerar novamente o build após futuras alterações. O controle do navegador integrado ficou indisponível por timeout nesta sessão; por isso não confirmei a abertura da aba para o usuário. A disponibilidade HTTP e os testes automatizados locais foram confirmados separadamente.

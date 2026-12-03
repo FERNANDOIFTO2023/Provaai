@@ -8,7 +8,7 @@ Esta revisão não implementa mudanças no aplicativo. Os exemplos são proposta
 
 ## Método e limites
 
-Usei as skills ECC Frontend Design Direction, Accessibility e Make Interfaces Feel Better. Inspecionei login, Minhas turmas, detalhes de uma turma, Alunos, Área do professor e Modelos de prova. Abri o perfil de um aluno sem salvar e conferi o fechamento com Escape. O modo demonstração evita acesso aos dados reais dos professores.
+Avaliei a hierarquia visual, a acessibilidade e o comportamento das interações. Inspecionei login, Minhas turmas, detalhes de uma turma, Alunos, Área do professor e Modelos de prova. Abri o perfil de um aluno sem salvar e conferi o fechamento com Escape. O modo demonstração evita acesso aos dados reais dos professores.
 
 Inspecionei a apresentação desktop com viewport solicitado de 1440 × 900 e a lista de alunos com 375 × 812. Na lista mobile, a leitura do DOM confirmou `innerWidth=375` e `documentElement.scrollWidth=375`, sem transbordamento horizontal naquele estado. Capturas de página inteira podem descontar a barra vertical de rolagem.
 

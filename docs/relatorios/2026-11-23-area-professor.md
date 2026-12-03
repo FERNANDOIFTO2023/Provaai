@@ -60,7 +60,7 @@ Os testes PHP cobrem isolamento entre professores, tentativa de passar outro usu
 
 Os testes de navegador executam o build real com API simulada: entrada pelo menu, teclado e foco, seleção de datas, intensidade das cores, períodos mensal/trimestral/anual, tabela acessível, ausência de rolagem horizontal, erro e nova tentativa, consumo desconhecido, ausência de envio de foto e Voltar/Avançar. Desktop foi exercitado com movimento e as outras larguras com movimento reduzido. As capturas foram inspecionadas visualmente.
 
-Ambiente: Windows, Node 24, PHP 8.3 e Edge headless. O npm foi executado pelo CLI local em `C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js`; PHP em `C:/Users/R3/.cache/provaai-tools/php83/php.exe`. Os testes de backend receberam `PYTHON_BINARY` e `NODE_BINARY` locais. Para navegador, `PLAYWRIGHT_MODULE` apontou ao Playwright instalado no runtime e `CHROME_PATH` ao Edge. Nenhuma chamada paga à IA foi feita: respostas dos provedores foram simuladas nos testes.
+Ambiente: Windows, Node 24, PHP 8.3 e Edge headless. O npm foi executado pelo CLI instalado localmente; PHP em `C:/Users/R3/.cache/provaai-tools/php83/php.exe`. Os testes de backend receberam `PYTHON_BINARY` e `NODE_BINARY` locais. Para navegador, `PLAYWRIGHT_MODULE` apontou ao Playwright instalado no runtime e `CHROME_PATH` ao Edge. Nenhuma chamada paga à IA foi feita: respostas dos provedores foram simuladas nos testes.
 
 ## Evidências visuais
 

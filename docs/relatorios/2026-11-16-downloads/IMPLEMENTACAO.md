@@ -82,9 +82,9 @@ $env:PYTHON_BINARY='C:/Users/R3/.cache/provaai-tools/math-docs-venv/Scripts/pyth
 $env:NODE_BINARY=(Get-Command node).Source
 $env:PATH='C:\Users\R3\.cache\provaai-tools\php83;'+$env:PATH
 & C:/Users/R3/.cache/provaai-tools/php83/php.exe artisan test
-node C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js run typecheck
-node C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js test
-node C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js run build
+npm run typecheck
+npm test
+npm run build
 ```
 
 O verificador matemático não foi alterado. Seus testes de integração PHP e de fórmulas JS passaram nas suítes acima.

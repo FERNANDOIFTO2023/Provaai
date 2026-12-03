@@ -61,9 +61,9 @@ Essa checagem confirma que os comentários não alteraram o conteúdo executáve
 Os comandos npm foram executados pelo CLI local, com os mesmos scripts de `package.json`:
 
 ```powershell
-node C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js run typecheck
-node C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js test
-node C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js run build
+npm run typecheck
+npm test
+npm run build
 ```
 
 Backend: PHP **8.3.36** em `C:/Users/R3/.cache/provaai-tools/php83/php.exe`. Esse diretório foi acrescentado ao PATH apenas do processo de teste. `NODE_BINARY` apontou para o Node disponível e `PYTHON_BINARY` para o ambiente isolado abaixo, sem editar o `.env` da aplicação.

@@ -27,15 +27,28 @@ auto-merge** no PR; os mesmos requisitos continuam obrigatorios.
 
 ## Validacoes obrigatorias
 
-O agente prepara as alteracoes, executa e confere os testes relevantes e
-entrega um relatorio em `docs/relatorios/`. **Por padrao, somente o usuario
-faz o commit.** O agente so pode fazer staging, criar commits, enviar pushes
-ou integrar PRs quando o usuario autorizar explicitamente a operacao e o
-escopo atuais. A autorizacao nao vale para tarefas futuras e nao dispensa
-testes nem relatorio antes do commit. Essa regra esta registrada em
-`AGENTS.md` e vale mesmo com o bypass do GitHub. Falhas e testes que nao
-puderam ser executados devem ser descritos no relatorio; o trabalho nao
-deve ser apresentado como validado nesses casos.
+Toda entrega deve incluir as alteracoes, a execucao dos testes relevantes e
+um relatorio em `docs/relatorios/`, sem credenciais. Na preparacao local por
+automacao, **o commit e responsabilidade do usuario**: staging, commits,
+pushes, merges de PRs e operacoes de API que atualizem branches remotas
+exigem autorizacao explicita para a operacao e o escopo atuais. Sem essa
+autorizacao, as alteracoes permanecem locais para revisao. Uma autorizacao
+nao se estende a tarefas futuras e nao dispensa testes nem relatorio antes
+do commit; apenas os arquivos autorizados podem ser incluidos.
+
+Execute e confira os testes sobre as alteracoes finais, sem depender apenas
+do CI. Se houver falha ou impedimento, resolva o problema e informe a
+limitacao; nao apresente o trabalho como validado. Depois de alterar o
+codigo, repita os testes afetados. O relatorio deve registrar alteracoes,
+comandos, resultados, avisos e o que esta pronto ou pendente para revisao.
+Essas exigencias tambem valem quando o proprietario usa o bypass do GitHub.
+
+| Camada alterada | Validacao local obrigatoria |
+| --- | --- |
+| Frontend | `npm run typecheck`, `npm test` e `npm run build` |
+| PHP/Laravel | `php artisan test` |
+| Verificador matematico | `python -m unittest discover -s tests/math_verifier` |
+| Configuracoes e documentacao | Validar formatos, comandos e comportamento afetados; executar `git diff --check` |
 
 - `validate`: verificacao de tipos, testes do frontend, build, testes Laravel
   e testes do verificador matematico.

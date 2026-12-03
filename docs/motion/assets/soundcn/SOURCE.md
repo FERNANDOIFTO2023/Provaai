@@ -1,6 +1,6 @@
 # click-soft
 
-Installed via shadcn @soundcn/click-soft into C:/Users/R3/.codex/tools/soundcn.
+Installed via shadcn @soundcn/click-soft in a local tools directory outside the repository.
 Only the audio asset is copied into the film project.
 
 Author: Kenney. License: CC0 (registry asset metadata).

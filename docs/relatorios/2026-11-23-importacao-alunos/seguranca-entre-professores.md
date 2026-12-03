@@ -108,7 +108,7 @@ um e-mail sintaticamente válido. A suíte completa foi repetida após os ajuste
 ## Ambiente e limites
 
 PHP: `C:/Users/R3/.cache/provaai-tools/php83/php.exe`.
-Npm: `node C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js`.
+Npm: `npm`.
 Na suíte PHP, `PYTHON_BINARY` apontou para
 `C:/Users/R3/.cache/provaai-tools/math-docs-venv/Scripts/python.exe`,
 `NODE_BINARY` para o Node disponível e o diretório do PHP foi acrescentado ao

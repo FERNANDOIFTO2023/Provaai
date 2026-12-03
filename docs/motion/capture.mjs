@@ -5,7 +5,8 @@
  * Este código prepara materiais em docs/motion; não é carregado pela aplicação web. Confira
  * caminhos de assets e executáveis antes de regenerar arquivos.
  */
-import { chromium } from 'file:///C:/Users/R3/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/index.mjs';
+// Permite usar o pacote instalado ou informar sua localização no ambiente local.
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
 try {
  const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1.5});

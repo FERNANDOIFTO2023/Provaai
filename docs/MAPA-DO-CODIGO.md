@@ -1,6 +1,6 @@
 # Mapa do código para manutenção
 
-Este roteiro complementa os comentários em português dos arquivos. Para instalar e configurar a aplicação, consulte o [guia técnico](GUIA-TECNICO.md). Para preparar uma alteração e entregá-la para commit, siga [AGENTS.md](../AGENTS.md) e [CONTRIBUTING.md](../CONTRIBUTING.md).
+Este roteiro complementa os comentários em português dos arquivos. Para instalar e configurar a aplicação, consulte o [guia técnico](GUIA-TECNICO.md). Para preparar uma alteração e entregá-la para commit, siga [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 Os comentários explicam a responsabilidade do módulo, o caminho dos dados e as regras que precisam continuar válidas. Os arquivos maiores também possuem setores internos. Nomes de funções, rotas, campos, tipos, identificadores dos testes e diretivas de ferramentas foram preservados para manter compatibilidade.
 
@@ -142,7 +142,7 @@ Locks de dependências, `vendor`, `node_modules`, builds, caches, mídias, fixtu
 
 ## 9. Verificação antes do commit
 
-Os comentários das suítes indicam o comportamento protegido. Execute os comandos exigidos por `AGENTS.md` conforme as camadas afetadas:
+Os comentários das suítes indicam o comportamento protegido. Execute os comandos exigidos por `CONTRIBUTING.md` conforme as camadas afetadas:
 
 ```sh
 npm run typecheck

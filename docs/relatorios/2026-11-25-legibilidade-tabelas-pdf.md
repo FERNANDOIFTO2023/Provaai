@@ -13,7 +13,7 @@ O documento acadêmico passou de 16 para 17 páginas para acomodar a tipografia 
 
 ## Comandos e resultados
 
-Utilizamos o Python disponível em `C:/Users/R3/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe`, com ReportLab, pypdf, pypdfium2 e Pillow.
+Utilizamos o Python disponível no ambiente local, com ReportLab, pypdf, pypdfium2 e Pillow.
 
 ```powershell
 python docs/tools/render-specification.py --font-regular C:/Windows/Fonts/times.ttf --font-bold C:/Windows/Fonts/timesbd.ttf --table-font-regular C:/Windows/Fonts/arial.ttf --table-font-bold C:/Windows/Fonts/arialbd.ttf

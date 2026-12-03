@@ -31,7 +31,7 @@ Nenhuma dependência de produção foi adicionada.
 | Telas e interações: `node --experimental-strip-types tests/browser/collections-visual.mjs` | Aprovado em 1440 × 1000 e 375 × 1000 |
 | Build Vite | Compilado pelo mesmo build de produção antes das suítes de navegador |
 | `git diff --check` | Aprovado |
-| Evidência de design: checker da skill `frontend-design-direction` sobre `evidence.json` | Conferência do registro e das capturas |
+| Evidência de design: conferência de `evidence.json` | Conferência do registro e das capturas |
 
 O comando novo `npm run test:collections` executa a suíte dessas telas. Os
 requisitos e as variáveis `PLAYWRIGHT_MODULE` e `CHROME_PATH` estão em

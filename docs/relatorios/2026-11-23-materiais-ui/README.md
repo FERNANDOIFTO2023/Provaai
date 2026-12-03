@@ -38,7 +38,7 @@ Os ajustes priorizaram espaçamento, hierarquia, bordas, foco e áreas de clique
 
 Os testes de interface usam o build real e um Edge isolado com respostas HTTP simuladas. Não acessam a conta do professor nem modificam dados de produção. Esta alteração é de frontend; não houve modificação de PHP, migração ou verificador matemático. Não se declara uma auditoria completa de acessibilidade: foram verificadas as interações e condições descritas acima.
 
-Ambiente: npm pelo executável local `C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js`, Node 24.22.3, Playwright do runtime local e Microsoft Edge via `CHROME_PATH`. Nenhuma variável da aplicação ou credencial foi alterada.
+Ambiente: npm instalado localmente, Node 24.22.3, Playwright do runtime local e Microsoft Edge via `CHROME_PATH`. Nenhuma variável da aplicação ou credencial foi alterada.
 
 ## Capturas para revisão
 

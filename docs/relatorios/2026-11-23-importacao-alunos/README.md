@@ -83,7 +83,7 @@ Referências consultadas: [OpenSpout](https://github.com/openspout/openspout),
 Executáveis locais usados: PHP 8.3 em
 `C:/Users/R3/.cache/provaai-tools/php83/php.exe`, Composer em
 `C:/Users/R3/.cache/provaai-tools/composer.phar`, Node 24.22.1 e npm via
-`C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js`.
+`npm`.
 Para a suíte PHP completa, `PYTHON_BINARY` apontou para o ambiente
 `C:/Users/R3/.cache/provaai-tools/math-docs-venv/Scripts/python.exe` e
 `NODE_BINARY` para o Node disponível. Nenhum dado ou credencial de produção

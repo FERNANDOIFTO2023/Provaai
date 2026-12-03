@@ -12,7 +12,7 @@ Data: 13/11/2026. Repositório: `FERNANDOIFTO2023/Provaai`.
 - A opção de auto-merge foi habilitada no repositório.
 - A entrega para a `main` contém `.github/CODEOWNERS`, os JSONs dos rulesets,
   o workflow de auto-merge e as instruções de contribuição.
-- `AGENTS.md` e `CONTRIBUTING.md` registram as regras de preparação,
+- As instruções de contribuição registram as regras de preparação,
   validação e entrega: commits e publicação por automação exigem autorização
   explícita do responsável para a operação e o escopo atuais. Essa autorização
   não se estende a tarefas futuras e não dispensa testes nem relatório.
@@ -27,7 +27,7 @@ Data: 13/11/2026. Repositório: `FERNANDOIFTO2023/Provaai`.
 | `actionlint.exe -shellcheck= -pyflakes= .github/workflows/auto-merge.yml .github/workflows/validate.yml` | Aprovado com actionlint 1.7.12; sem erros de sintaxe ou expressões dos workflows. |
 | Leitura dos JSONs com `ConvertFrom-Json` e conferência de branch, ativação e bypass | Aprovado; somente `main`, regras ativas e apenas o proprietário com bypass `always`. |
 | Consulta dos dois rulesets pela API após atualização | Aprovado; estado remoto confirmado. |
-| API `codeowners/errors?ref=codex/github-main-protection` | Nenhum erro no CODEOWNERS da branch. |
+| API `codeowners/errors` na branch de trabalho | Nenhum erro no CODEOWNERS da branch. |
 | `git diff --check` | Aprovado. |
 | CI do PR no commit `a39642c` | Aprovado, incluindo frontend, Laravel, verificador matemático, Docker e migração. |
 
@@ -59,7 +59,7 @@ o actionlint e o diff foram conferidos novamente antes do commit autorizado.
 
 Houve autorização explícita para criar o commit destas regras e
 publicá-las diretamente na `main`. O escopo inclui os arquivos de proteção,
-as instruções de contribuição, `AGENTS.md` e este relatório.
+as instruções de contribuição e este relatório.
 
 Os commits de configuração `a41922a` e `a39642c`, apresentados no
 [PR #1](https://github.com/FERNANDOIFTO2023/Provaai/pull/1), fazem parte desta

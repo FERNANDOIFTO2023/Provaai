@@ -67,10 +67,10 @@ Resultado final: **17 cenários aprovados, zero falhas**. Os mesmos componentes
 e eventos de clique, teclado e histórico utilizados pelo aplicativo foram
 exercitados; não foram substituídos por uma implementação de navegação fictícia.
 
-Comando executado no PowerShell deste ambiente:
+Comando equivalente para PowerShell com Playwright disponível no ambiente:
 
 ```powershell
-$env:PLAYWRIGHT_MODULE = 'file:///C:/Users/R3/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs'
+$env:PLAYWRIGHT_MODULE = 'playwright'
 $env:CHROME_PATH = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 node tests/browser/workspace-navigation.mjs
 ```

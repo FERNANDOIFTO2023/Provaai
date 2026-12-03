@@ -57,7 +57,7 @@ Os testes novos cobrem: PDF/DOCX reais pela rota HTTP; DOC/PPTX/PPT reais pelo C
 
 No navegador foram conferidos: acesso dentro de turma existente, upload, bloqueio de preparação durante envio, prévia, download, preferência e recarga, aviso externo, erro de upload, remoção, turma arquivada e ausência de rolagem horizontal. Não houve exceções JavaScript. As requisições de IA e as APIs dos testes de interface foram simuladas; as extrações dos formatos foram reais. A suíte anterior de geração, downloads, matemática, navegação e importação continuou aprovada.
 
-Ambiente: Node 24.22.1, PHP 8.3 e Edge em perfil isolado. Foram usados os executáveis locais já disponíveis, sem editar `.env`: npm em `C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js`, PHP em `C:/Users/R3/.cache/provaai-tools/php83/php.exe`, `NODE_BINARY` apontando para o Node do PATH e `PYTHON_BINARY` para `C:/Users/R3/.cache/provaai-tools/math-docs-venv/Scripts/python.exe`. Playwright foi carregado do runtime local do Codex, com `CHROME_PATH` apontando para o Edge. Nenhuma credencial consta neste relatório.
+Ambiente: Node 24.22.1, PHP 8.3 e Edge em perfil isolado. Foram usados os executáveis locais já disponíveis, sem editar `.env`: npm instalado localmente, PHP em `C:/Users/R3/.cache/provaai-tools/php83/php.exe`, `NODE_BINARY` apontando para o Node do PATH e `PYTHON_BINARY` para `C:/Users/R3/.cache/provaai-tools/math-docs-venv/Scripts/python.exe`. Playwright foi carregado do ambiente local de ferramentas, com `CHROME_PATH` apontando para o Edge. Nenhuma credencial consta neste relatório.
 
 Capturas: [computador](materiais-1440.png) e [celular](materiais-375.png).
 

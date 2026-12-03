@@ -54,7 +54,7 @@ Não houve alteração no backend, no modelo Excel nem na regra de códigos.
 | `git diff --check` | Sem erros de whitespace |
 
 Execução local: npm via
-`node C:/Users/R3/.cache/codex-tools/npm/package/bin/npm-cli.js`.
+`npm`.
 Playwright via `PLAYWRIGHT_MODULE` apontando para o runtime instalado e
 `CHROME_PATH` apontando para o Microsoft Edge. Navegador isolado, dados
 fictícios e respostas de API simuladas; nenhuma conta real foi alterada.

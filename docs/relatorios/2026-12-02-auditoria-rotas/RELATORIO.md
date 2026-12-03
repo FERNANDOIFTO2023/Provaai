@@ -17,7 +17,7 @@ Não alterei a implementação do site durante esta auditoria. Preparei evidênc
 | Requisições HTTP ao Laravel local | Status, métodos, conteúdo HTML/JSON, proteção de caminhos ocultos, sessão e CSRF sem credenciais | Mesmas respostas em firewall/CDN/Nginx de produção |
 | Inspeção estática dos handlers | Ordem das chamadas, mudanças de estado e caminhos não cobertos dinamicamente | Reprodução prática de todos os riscos encontrados |
 
-Usei dados fictícios. Não enviei e-mails nem pedidos reais aos provedores de IA. Nenhum cadastro de professor foi alterado. A análise seguiu o método da skill `ecc:click-path-audit`: acompanhar a ação até o estado final, em vez de conferir apenas se o botão possui um handler.
+Usei dados fictícios. Não enviei e-mails nem pedidos reais aos provedores de IA. Nenhum cadastro de professor foi alterado. A análise acompanhou cada ação até seu estado final, verificando o comportamento completo após o clique.
 
 ## 2. Resultados dos comandos e testes
 
