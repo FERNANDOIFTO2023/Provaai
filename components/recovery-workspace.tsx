@@ -46,8 +46,9 @@ export default function RecoveryWorkspace({classes, students, members, exams, bu
       {hasSearch && <div className="recovery-search-results">
       <p className="helper-note" role="status">{candidates.length ? `${candidates.length} ${candidates.length === 1 ? 'aluno encontrado' : 'alunos encontrados'}.` : 'Nenhum aluno disponível nesta busca. Confira os já adicionados abaixo.'}</p>
       <div className="recovery-results">{candidates.map(student => <div key={student.id}>
-        <span><strong>{student.name}</strong><small>{student.code} · {classes.find(room => room.id === student.class_id)?.name}</small></span>
-        <button className="button secondary small-button" disabled={busy} onClick={() => onAdd(student)} aria-label={`Adicionar ${student.name} a Provas individuais`}><Plus size={15}/>Adicionar</button>
+        <span><strong>{student.name}</strong><small>{student.code} · {classes.find(room => room.id === student.class_id)?.name}</small>
+          {classes.find(room => room.id === student.class_id)?.archived_at && <small>Reative a turma para adicionar este aluno.</small>}</span>
+        <button className="button secondary small-button" disabled={busy || Boolean(classes.find(room => room.id === student.class_id)?.archived_at)} onClick={() => onAdd(student)} aria-label={`Adicionar ${student.name} a Provas individuais`}><Plus size={15}/>Adicionar</button>
       </div>)}</div>
       </div>}
     </section>

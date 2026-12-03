@@ -1,0 +1,106 @@
+[
+  {
+    "method": "GET",
+    "path": "/",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "method": "GET",
+    "path": "/up",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/session",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/config",
+    "expected": 200,
+    "status": 200,
+    "pass": true,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/teacher/dashboard",
+    "expected": 401,
+    "status": 401,
+    "pass": true,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/files/class-banners?path=outro/banner.jpg",
+    "expected": 401,
+    "status": 401,
+    "pass": true,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/classes/10000000-0000-4000-8000-000000000001/materials",
+    "expected": 401,
+    "status": 401,
+    "pass": true,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/inexistente",
+    "expected": 404,
+    "status": 404,
+    "pass": true,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/api/generate",
+    "expected": 405,
+    "status": 405,
+    "pass": true,
+    "contentType": "application/json"
+  },
+  {
+    "method": "GET",
+    "path": "/.env",
+    "expected": 403,
+    "status": 403,
+    "pass": true,
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "method": "GET",
+    "path": "/.git/config",
+    "expected": 403,
+    "status": 403,
+    "pass": true,
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "method": "GET",
+    "path": "/alunos",
+    "expected": 404,
+    "status": 404,
+    "pass": true,
+    "contentType": "text/html; charset=UTF-8"
+  },
+  {
+    "method": "POST",
+    "path": "/api/data/sala_classes",
+    "expected": 419,
+    "status": 419,
+    "pass": true,
+    "contentType": "application/json"
+  }
+]

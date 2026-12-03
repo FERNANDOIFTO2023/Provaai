@@ -1,0 +1,5 @@
+PASS 1440px: calendário, cores, teclado, períodos, tabela, erro/repetição, vazio, navegação e responsividade
+PASS 768px: calendário, cores, teclado, períodos, tabela, erro/repetição, vazio, navegação e responsividade
+PASS 375px: calendário, cores, teclado, períodos, tabela, erro/repetição, vazio, navegação e responsividade
+PASS 320px: calendário, cores, teclado, períodos, tabela, erro/repetição, vazio, navegação e responsividade
+PASS data controlada: bloqueio de meses futuros e ajuste automático do ano

@@ -1,0 +1,4 @@
+PASS 1440px: 11 telas, banner funcional, filtros, cores, recuo dos ícones, navegação e responsividade
+PASS 768px: 11 telas, banner funcional, filtros, cores, recuo dos ícones, navegação e responsividade
+PASS 375px: 11 telas, banner funcional, filtros, cores, recuo dos ícones, navegação e responsividade
+PASS 320px: 11 telas, banner funcional, filtros, cores, recuo dos ícones, navegação e responsividade

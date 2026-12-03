@@ -77,7 +77,13 @@ export const apiClient = {
       const result=await getSession(true);if(!result.error)listeners.forEach(fn=>fn('SIGNED_IN',result.data.session));return result;
     },
     async signOut(_options?:unknown) {
-      const result=await request('/api/auth/logout',{});session=null;checkedAt=0;listeners.forEach(fn=>fn('SIGNED_OUT',null));return result;
+      const result=await request('/api/auth/logout',{});
+      // Só confirma a saída quando o servidor encerra a sessão. Em caso de falha,
+      // preserva a tela autenticada para exibir o erro e permitir nova tentativa.
+      if (!result.error) {
+        session=null;checkedAt=0;listeners.forEach(fn=>fn('SIGNED_OUT',null));
+      }
+      return result;
     },
     onAuthStateChange(fn:Listener) {
       listeners.add(fn);void getSession(true).then(r=>{if(listeners.has(fn))fn('INITIAL_SESSION',r.data.session);});

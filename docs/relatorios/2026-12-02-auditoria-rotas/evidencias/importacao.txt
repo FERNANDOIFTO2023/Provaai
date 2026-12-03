@@ -1,0 +1,2 @@
+PASS 1440px: importação em Alunos, cartão e página da turma; destino fixo, atualização e histórico
+PASS 375px: importação em Alunos, cartão e página da turma; destino fixo, atualização e histórico

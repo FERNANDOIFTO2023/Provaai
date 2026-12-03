@@ -1,0 +1,11 @@
+{
+  "results": [
+    "A-01: logout 503 mantém a conta e exibe erro; nova tentativa bem-sucedida encerra a sessão.",
+    "A-01: expiração por inatividade mantém a tela bloqueada mesmo se o logout retornar 503.",
+    "TA-01: turma inativa bloqueia edição/inativação/inclusão individual nas três telas, explica o motivo e mantém compartilhamento. Nenhuma mutação enviada.",
+    "TA-01/TA-02: busca vazia informa resultado; limpar busca e alternar retirados recupera lista; turma ativa permite salvar perfil e adicionar a provas individuais.",
+    "A-EX-01: falha 503 exibe pendência; próximo poll recupera a lista, anuncia conclusão e não dispara nova geração.",
+    "A-EX-01: primeira sincronização com falha também é recuperada quando o lote termina antes da próxima consulta."
+  ],
+  "pageErrors": []
+}

@@ -16,6 +16,7 @@ export function useExamBatch(userId: string | undefined, onProgress: () => Promi
   const [starting,setStarting] = useState(false);
   const [syncError,setSyncError] = useState('');
   const last = useRef<Batch|null>(null), startingRef=useRef(false);
+  const pendingSync = useRef(false);
   const onProgressRef = useRef(onProgress);
   onProgressRef.current = onProgress;
   const checking = useRef(false), lastKick = useRef(0);
@@ -29,18 +30,23 @@ export function useExamBatch(userId: string | undefined, onProgress: () => Promi
       if (error) throw error;
       const next = data as Batch|null;
       const prev = last.current;
-      last.current=next;
       setBatch(next);
-      setSyncError('');
-      if (!next) return;
+      if (!next) { last.current=null;pendingSync.current=false;setSyncError('');return; }
       const running=next.completed<next.exam_ids.length;
-      if (prev?.batch_id!==next.batch_id || prev.completed!==next.completed) {
+      if (pendingSync.current || prev?.batch_id!==next.batch_id || prev.completed!==next.completed) {
         if (running) setNotice('');
-        if (!running && (prev || startingRef.current || next.failed)) setNotice(next.failed
+        // O marcador só avança depois de carregar as provas. Se a consulta falhar,
+        // o próximo acompanhamento repete a sincronização, mesmo com o lote concluído.
+        if (prev || running || startingRef.current || pendingSync.current) {
+          pendingSync.current=true;
+          await onProgressRef.current();
+        }
+        if (!running && (prev || startingRef.current || next.failed || pendingSync.current)) setNotice(next.failed
           ? `${next.completed-next.failed} de ${next.exam_ids.length} prova(s) gerada(s). ${next.last_error || 'Confira os rascunhos em Provas.'}`
           : 'Geração concluída. As provas estão prontas para revisão.');
-        if (prev || running || startingRef.current) await onProgressRef.current();
       }
+      pendingSync.current=false;
+      last.current=next;
       if (running && (!next.lease_until || Date.parse(next.lease_until)<=Date.now()) && Date.now()-lastKick.current>1500) {
         lastKick.current=Date.now();
         const {data:{session}}=await apiClient.auth.getSession();
@@ -48,6 +54,7 @@ export function useExamBatch(userId: string | undefined, onProgress: () => Promi
         const response=await apiFetch('/api/exam-batch',{method:'POST'});
         if (!response.ok) throw new Error();
       }
+      setSyncError('');
     } catch {setSyncError('Não foi possível atualizar a geração. Tentando novamente…');}
     finally {checking.current=false;}
   },[userId]);

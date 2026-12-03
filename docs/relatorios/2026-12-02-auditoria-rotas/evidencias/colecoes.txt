@@ -1,0 +1,2 @@
+PASS: collections at 1440x1000, filters, defaults, errors, keyboard, reduced motion, student addition, review and generation
+PASS: collections at 375x1000, filters, defaults, errors, keyboard, reduced motion, student addition, review and generation

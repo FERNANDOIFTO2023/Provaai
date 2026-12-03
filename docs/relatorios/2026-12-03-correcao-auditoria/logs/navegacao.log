@@ -1,0 +1,33 @@
+Navigation test server: http://127.0.0.1:64672
+PASS: busca de alunos mostra todos e filtra desde a primeira letra
+PASS: seleção individual compacta e responsiva (1440px)
+PASS: seleção individual compacta e responsiva (375px)
+PASS: seleção individual compacta e responsiva (320px)
+PASS: pastas diárias: filtros, seleção, teclado e retorno (1440px)
+PASS: pastas diárias: filtros, seleção, teclado e retorno (375px)
+PASS: editar cartão, salvar, voltar e avançar (1440px)
+PASS: editar cartão, salvar, voltar e avançar (375px)
+PASS: capa com foto: base reta e proporção preservada (1440px)
+PASS: capa com foto: base reta e proporção preservada (375px)
+PASS: cancelar, fechar e Escape não criam etapas nem mudam a página de origem
+PASS: criar turma e voltar à lista sem reabrir cadastro
+PASS: salvar aluno dentro da turma sem criar histórico do formulário
+PASS: editar aluno no diretório preserva a tela Alunos e o histórico
+PASS: níveis coloridos: editar, criar, teclado e cancelar (1440px)
+PASS: níveis coloridos: editar, criar, teclado e cancelar (375px)
+PASS: níveis coloridos: editar, criar, teclado e cancelar (320px)
+PASS: cancelar geração pela biblioteca não deixa filtro de turma nem formulário no histórico
+PASS: gerar rascunhos navega para provas e Voltar retorna à turma
+PASS: revisar, salvar e fechar prova preserva biblioteca e seleção de turma
+PASS: prova individual cancelada mantém a lista e não reabre pelo Avançar
+PASS: compartilhamento e inclusão de modelos não reaparecem ao voltar/avançar
+PASS: Voltar durante formulário e recarregar não restauram rascunhos abertos
+PASS: histórico antigo é sanitizado sem apagar campos de outros componentes
+PASS: navegação entre todas as seções funciona em tela pequena
+PASS: cancelar confirmação de exclusão e edição retorna à lista original
+PASS: reativar aluno não reabre a confirmação ao voltar e avançar
+PASS: aprovar e baixar PDF não deixa revisão nem progresso no histórico
+PASS: downloads ficam visíveis após revisão longa e reabertura (1440px)
+PASS: downloads ficam visíveis após revisão longa e reabertura (375px)
+PASS: aprovação autenticada libera PDF e DOCX sem aguardar a fila ou recarregar a conta
+Navigation: 31 passed, 0 failed

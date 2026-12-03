@@ -13,7 +13,8 @@ import { build } from 'vite';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = fileURLToPath(new URL('../../', import.meta.url));
-await build({ root, logLevel: 'error' });
+// Na auditoria conjunta, reutiliza o build já validado para não trocar assets de outro navegador.
+if (process.env.BROWSER_SKIP_BUILD !== '1') await build({ root, logLevel: 'error' });
 const publicDir = resolve(root, 'public');
 const manifest = JSON.parse(await readFile(resolve(publicDir, 'build/manifest.json'), 'utf8'));
 const entry = manifest['resources/js/app.tsx'];

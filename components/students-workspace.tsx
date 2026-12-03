@@ -49,11 +49,12 @@ export default function StudentsWorkspace({ students, classes, exams, busy, demo
         <p>Turma vinculada: <button className="text-button" onClick={() => onClass(student.class_id)}>{room?.name ?? 'Turma'}{room?.archived_at ? ' (inativa)' : ''}</button></p>
         {!!previous.length && <p className="helper-note">Histórico de provas: {previous.map(item => item.name).join(', ')}.</p>}
         <dl className="student-profile"><dt>Dificuldades</dt><dd>{student.difficulties || 'Não informadas'}</dd><dt>Critérios pedagógicos</dt><dd>{student.criteria || 'Não informados'}</dd></dl>
+        {room?.archived_at && <p className="helper-note">Reative a turma para editar o perfil ou inativar o aluno. O histórico e o compartilhamento continuam disponíveis.</p>}
         <div className="actions">
-          <button className="button secondary small-button" disabled={busy} onClick={() => onEdit(student)}><Pencil size={16} />Editar perfil</button>
+          <button className="button secondary small-button" disabled={busy || Boolean(room?.archived_at)} onClick={() => onEdit(student)}><Pencil size={16} />Editar perfil</button>
           <button className="button secondary small-button" disabled={busy} onClick={() => onShare(student)}>Compartilhar cópia</button>
           {student.archived_at ? <button className="button secondary small-button" disabled={busy} onClick={() => onReactivate(student)}>Reativar aluno</button>
-            : <button className="button secondary small-button" disabled={busy} onClick={() => onArchive(student)}>Inativar aluno</button>}
+            : <button className="button secondary small-button" disabled={busy || Boolean(room?.archived_at)} onClick={() => onArchive(student)}>Inativar aluno</button>}
         </div>
       </article>;
     })}</div>

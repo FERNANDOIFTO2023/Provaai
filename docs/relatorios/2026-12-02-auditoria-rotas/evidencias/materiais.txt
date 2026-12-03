@@ -1,0 +1,4 @@
+PASS 1440px: seletor por teclado, foco, ajuda expansível, anexar, prévia, baixar, pesquisa persistente, falha, remover, turma arquivada e responsividade
+PASS 768px: seletor por teclado, foco, ajuda expansível, anexar, prévia, baixar, pesquisa persistente, falha, remover, turma arquivada e responsividade
+PASS 375px: seletor por teclado, foco, ajuda expansível, anexar, prévia, baixar, pesquisa persistente, falha, remover, turma arquivada e responsividade
+PASS 320px: seletor por teclado, foco, ajuda expansível, anexar, prévia, baixar, pesquisa persistente, falha, remover, turma arquivada e responsividade

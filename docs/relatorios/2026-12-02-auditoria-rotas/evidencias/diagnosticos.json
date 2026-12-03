@@ -1,0 +1,24 @@
+[
+  {
+    "id": "A-01",
+    "confirmed": true,
+    "observation": "Logout 503 retorna ao login sem aviso, embora sessão consultada continue ativa."
+  },
+  {
+    "id": "TA-01",
+    "confirmed": true,
+    "observation": "Turma inativa permite abrir edição e salvar; API simulada 409 mostra recusa. Prova individual também está habilitada."
+  },
+  {
+    "id": "TA-02",
+    "confirmed": true,
+    "observation": "Busca sem correspondência na turma deixa tabela vazia sem aviso de nenhum resultado."
+  },
+  {
+    "id": "A-EX-01",
+    "confirmed": true,
+    "observation": "Após falha 503 ao recarregar provas concluídas, tela anuncia conclusão sem aviso de sincronização e próximo poll não repete sala_exams.",
+    "examReadsAfterFailure": 3,
+    "examReadsAfterNextPoll": 3
+  }
+]

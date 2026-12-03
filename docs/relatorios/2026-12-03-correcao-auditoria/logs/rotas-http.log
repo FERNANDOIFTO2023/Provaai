@@ -1,0 +1,14 @@
+PASS GET / => 200
+PASS GET /up => 200
+PASS GET /api/auth/session => 200
+PASS GET /api/config => 200
+PASS GET /api/teacher/dashboard => 401
+PASS GET /api/files/templates => 401
+PASS GET /api/classes/11111111-1111-4111-8111-111111111111/materials => 401
+PASS GET /api/export/progress/11111111-1111-4111-8111-111111111111 => 401
+PASS GET /api/inexistente => 404
+PASS GET /api/generate => 405
+PASS GET /.env => 403
+PASS GET /.git/config => 403
+PASS GET /alunos => 404
+PASS POST /api/data/sala_classes sem CSRF => 419

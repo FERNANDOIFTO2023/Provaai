@@ -166,6 +166,8 @@ export default function TeacherWorkspace({
   const [invitations, setInvitations] = useState<CopyInvitation[]>([]);
   const active = data.classes.find((c) => c.id === current),
     students = data.students.filter((s) => s.class_id === current && !s.archived_at),
+    visibleStudents = data.students.filter(s => s.class_id === current && Boolean(s.archived_at) === showArchived)
+      .filter(s => matchesStudentName(s.name, search)),
     totalProfiles = data.students.filter(
       (s) => !s.archived_at && (s.difficulties || s.criteria),
     ).length;
@@ -471,7 +473,7 @@ export default function TeacherWorkspace({
     const form = Object.fromEntries(new FormData(e.currentTarget));
     await action(async () => {
       if (!current) throw new Error('Abra uma turma para cadastrar o aluno.');
-      if (!editing && active?.archived_at) throw new Error('Reative a turma antes de adicionar alunos.');
+      if (active?.archived_at) throw new Error('Reative a turma antes de cadastrar ou editar alunos.');
       if (!editing && (studentCodePending || !generatedStudentCode)) {
         throw new Error('Aguarde a confirmação do código automático.');
       }
@@ -812,6 +814,7 @@ export default function TeacherWorkspace({
   // Inclui o aluno no acompanhamento individual sem removê-lo da turma de origem.
   async function addRecovery(student: Student, goToPage = false) {
     await action(async () => {
+      if (data.classes.find(room => room.id === student.class_id)?.archived_at) throw new Error('Reative a turma antes de adicionar o aluno a Provas individuais.');
       if (student.archived_at) throw new Error('Restaure o aluno na turma antes de adicioná-lo.');
       if (!demo) {
         const {error} = await apiClient.from('sala_recovery_students').upsert(
@@ -825,6 +828,9 @@ export default function TeacherWorkspace({
   }
   // Arquiva ou restaura sem apagar provas e histórico do aluno.
   async function archiveStudent(student: Student, restore = false) {
+    if (data.classes.find(room => room.id === student.class_id)?.archived_at) {
+      setError('Reative a turma antes de retirar ou restaurar alunos.'); return;
+    }
     if (!restore && !window.confirm(`Retirar ${student.name} da turma? As provas e o histórico serão preservados. Você poderá restaurar o aluno depois.`)) return;
     await action(async () => {
       const archived_at = restore ? null : now();
@@ -1020,7 +1026,7 @@ export default function TeacherWorkspace({
               <button className="icon-button" aria-label="Fechar aviso de geração" onClick={generation.dismiss}><X size={16}/></button>
             </>}
           </div>}
-          {generation.syncError && generation.busy && <p role="status">{generation.syncError}</p>}
+          {generation.syncError && <p role="status">{generation.syncError}</p>}
           {uploads.tasks.length > 0 && (uploading || uploadFailed) && (
             <button type="button" className="upload-notice" onClick={() => open('uploads')}>
               {uploading ? <Loader2 size={17} className="spin" /> : <AlertCircle size={17} />}
@@ -1349,7 +1355,8 @@ export default function TeacherWorkspace({
                   />
                 </div>
               </div>
-              {!students.length && !showArchived ? (
+              {active.archived_at && <p className="helper-note">Reative a turma para editar alunos ou adicioná-los a Provas individuais. O histórico e o compartilhamento continuam disponíveis.</p>}
+              {!students.length && !showArchived && !search.trim() ? (
                 <Empty
                   title="Vamos conhecer sua turma?"
                   text="Cadastre o primeiro aluno e registre o que ele precisa praticar."
@@ -1366,6 +1373,9 @@ export default function TeacherWorkspace({
                     </button>
                   }
                 />
+              ) : !visibleStudents.length ? (
+                <div role="status"><Empty title={search.trim() ? 'Nenhum aluno encontrado' : 'Nenhum aluno retirado'}
+                  text={search.trim() ? 'Tente outro nome ou limpe a busca para ver os alunos deste filtro.' : 'Os alunos retirados desta turma aparecerão aqui. Use “Ver alunos ativos” para voltar à lista.'} /></div>
               ) : (
                 <div className="table-wrap">
                   <table>
@@ -1379,9 +1389,7 @@ export default function TeacherWorkspace({
                       </tr>
                     </thead>
                     <tbody>
-                      {data.students.filter(s => s.class_id === current && Boolean(s.archived_at) === showArchived)
-                        .filter((s) => matchesStudentName(s.name, search))
-                        .map((s) => (
+                      {visibleStudents.map((s) => (
                           <tr key={s.id}>
                             <td>
                               <div className="student-name">
@@ -1412,7 +1420,7 @@ export default function TeacherWorkspace({
                             <td>
                               <button
                                 className="icon-button"
-                                disabled={Boolean(s.archived_at)}
+                                disabled={busy || Boolean(s.archived_at) || Boolean(active.archived_at)}
                                 aria-label={`Editar ${s.name}`}
                                 onClick={() => {
                                   setEditing(s);
@@ -1421,7 +1429,7 @@ export default function TeacherWorkspace({
                               >
                                 <Pencil size={17} />
                               </button>
-                              {!s.archived_at && <button className="button secondary small-button" disabled={busy || recoveryMembers.includes(s.id)}
+                              {!s.archived_at && <button className="button secondary small-button" disabled={busy || Boolean(active.archived_at) || recoveryMembers.includes(s.id)}
                                 onClick={() => void addRecovery(s,true)} aria-label={`Adicionar ${s.name} a Provas individuais`}>
                                 {recoveryMembers.includes(s.id) ? 'Em Provas individuais' : 'Prova individual'}
                               </button>}
