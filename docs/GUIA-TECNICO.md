@@ -54,6 +54,19 @@ Inativar turma define prazo de um ano-calendário. O agendador elimina turmas ve
 
 ## IA e desempenho
 
+O escopo pedagógico parte de `subject`, `topics` e `source_snapshot`. A série
+da turma contextualiza a complexidade, sem substituir o conteúdo. O perfil
+orienta somente adaptações dentro desse escopo. `AssessmentScope` rejeita
+conteúdo vazio ou igual à matéria quando não há texto de materiais, antes da
+fila, nas novas tentativas e no serviço de geração. A comparação ignora caixa,
+acentos, espaços e pontuação.
+
+Quando há dificuldades ou critérios, a revisão recebe `adaptation_profile`
+apenas com os campos pedagógicos e deve devolver `profileScopePreserved: true`
+e `offProfileScopeQuestions: []`. Parecer ausente, inválido ou negativo impede
+o salvamento. A conferência usa a chamada de revisão existente; não há etapa
+extra de IA. Os testes de integração ficam em `AssessmentScopeTest.php`.
+
 Laravel envia matéria, tópicos, distribuição e perfil pedagógico, sem nome/e-mail do aluno. Gemini e Groq recebem as mesmas instruções/contexto; não há transferência de raciocínio interno. Falhas de rede, timeout e certos erros HTTP do Gemini acionam uma tentativa da etapa na Groq. Se a conferência falhar, a reserva recebe as questões prontas, sem regenerá-las. Recusas e respostas truncadas são informadas ao professor.
 
 Formato, distribuição, duplicatas e pertinência são validados antes de salvar o rascunho. A aprovação humana permanece obrigatória. Lotes avançam no worker mesmo sem navegador aberto; uma reserva temporária evita etapas concorrentes e o agendador retoma interrupções. Cabeçalhos PDF usam cache privado de cinco minutos. Exportações prontas ficam em armazenamento privado por versão, com preparação antecipada na fila `documents`; veja [PDF e arquivos](PDF-E-ARQUIVOS.md).

@@ -12,6 +12,7 @@ namespace App\Services;
 
 use App\Models\Exam;
 use App\Models\ExamTemplate;
+use App\Models\ClassRoom;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -39,6 +40,7 @@ class AiService
             if (count($exam->content['questions'] ?? [])) {
                 return $exam;
             }
+            app(AssessmentScope::class)->validate($exam->subject, $exam->topics, $exam->source_snapshot);
             if (! $this->configured()) {
                 throw new RuntimeException('Configure a chave de IA no servidor.');
             }
@@ -64,8 +66,11 @@ class AiService
                     $exclude[] = $q['statement'];
                 }
             }
+            // A série contextualiza o currículo; o nível do perfil representa somente o apoio pedagógico.
+            $grade = ClassRoom::ownedBy($userId)->findOrFail($exam->class_id)->grade;
             // Envia somente os campos pedagógicos do perfil; nome e código do aluno ficam fora deste contexto.
             $context = ['purpose' => $exam->purpose === 'recovery' ? 'Prova individual' : 'Prova coletiva', 'title' => $exam->title, 'subject' => $exam->subject, 'topics' => $exam->topics,
+                'education_level' => $grade,
                 'count' => $exam->question_count, 'distribution' => ['objective' => $objective, 'essay' => $exam->question_count - $objective],
                 'profile' => array_intersect_key($exam->profile_snapshot, array_flip(['difficulties', 'criteria', 'level'])),
                 'reference' => mb_substr($reference, 0, 60000), 'exclude' => array_slice($exclude, -100)];
@@ -120,12 +125,19 @@ class AiService
             }
             $reportStage?->__invoke('reviewing');
             // A segunda chamada confere matéria e tópicos. Ela não aprova a prova para download.
-            $reviewContext = ['subject' => $exam->subject, 'topics' => $exam->topics, 'instructions' => $content['instructions'], 'questions' => $content['questions']];
+            $reviewContext = ['subject' => $exam->subject, 'topics' => $exam->topics, 'education_level' => $grade,
+                'instructions' => $content['instructions'], 'questions' => $content['questions']];
+            // O perfil é evidência para detectar desvio, nunca uma segunda fonte de conteúdo.
+            $auditProfile = trim($context['profile']['difficulties'] ?? '') !== '' || trim($context['profile']['criteria'] ?? '') !== '';
+            if ($auditProfile) $reviewContext['adaptation_profile'] = $context['profile'];
             if ($sources) $reviewContext['sources'] = $sources;
             if ($research) $reviewContext['external_research'] = $research['text'];
             $review = $this->ask($provider, 'review', $reviewContext, $userId);
             if (($review['aligned'] ?? null) !== true || ! isset($review['offTopicQuestions'],$review['missingTopics']) || $review['offTopicQuestions'] !== [] || $review['missingTopics'] !== []) {
                 throw new RuntimeException('A conferência não confirmou a matéria e os conteúdos. O rascunho foi preservado.');
+            }
+            if ($auditProfile && (($review['profileScopePreserved'] ?? null) !== true || ($review['offProfileScopeQuestions'] ?? null) !== [])) {
+                throw new RuntimeException('A conferência não confirmou que a prova segue os conteúdos sem desvio pelo perfil do aluno. O rascunho foi preservado. Confira os tópicos e tente novamente.');
             }
             $content['objectiveCount'] = $objective;
             if ($sources && empty($sources['allow_external']) && (($review['sourcesGrounded'] ?? null) !== true || ($review['offSourceQuestions'] ?? null) !== [])) {

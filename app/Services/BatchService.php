@@ -48,12 +48,13 @@ class BatchService
         if ($template) {
             ExamTemplate::ownedBy($uid)->where('processing_status', 'ready')->findOrFail($template);
         }
+        $sources = app(ClassSources::class)->snapshot($uid, $room->id);
+        app(AssessmentScope::class)->validate($v['subject'], $v['topics'], $sources);
         if ($purpose === 'recovery') {
             abort_unless(count($v['students']) === 1 && DB::table('sala_recovery_students')->where('user_id', $uid)->where('student_id', $v['students'][0])->exists(), 422, 'Escolha um aluno do acompanhamento individual.');
         } else {
             $room->fill(['template_override_id' => in_array($v['choice'], ['inherit', 'builtin']) ? null : $template, 'use_provaai_template' => $v['choice'] === 'builtin'])->save();
         }
-        $sources = app(ClassSources::class)->snapshot($uid, $room->id);
         $ids = [];
         foreach ($v['students'] as $id) {
             $student = Student::ownedBy($uid)->where('class_id', $room->id)->whereNull('archived_at')->findOrFail($id);
@@ -72,6 +73,7 @@ class BatchService
         Validator::make($input, ['retry' => 'required|uuid'])->validate();
         $exam = Exam::ownedBy($uid)->lockForUpdate()->findOrFail($input['retry']);
         abort_unless($exam->status === 'draft' && empty($exam->content['questions']), 409, 'Só é possível gerar questões para um rascunho vazio.');
+        app(AssessmentScope::class)->validate($exam->subject, $exam->topics, $exam->source_snapshot);
         abort_unless(ClassRoom::ownedBy($uid)->whereNull('archived_at')->whereKey($exam->class_id)->exists()
             && Student::ownedBy($uid)->where('class_id', $exam->class_id)->whereNull('archived_at')->whereKey($exam->student_id)->exists(),
             409, 'O aluno precisa estar ativo na turma desta prova.');

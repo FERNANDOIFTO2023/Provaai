@@ -1,6 +1,6 @@
 # Guia de uso do Provaai
 
-Atualizado em 01/12/2026. Descreve a versão local do código; a publicação depende do fluxo de entrega do projeto.
+Atualizado em 03/12/2026. Descreve a versão local do código; a publicação depende do fluxo de entrega do projeto.
 
 ## Navegar
 
@@ -31,5 +31,23 @@ As capas das turmas usam proporção 2,5:1, base reta e cantos superiores arredo
 5. Após a confirmação de aprovação, use a tela de downloads para PDF, DOCX ou gabarito. A preparação antecipada não precisa terminar para os botões aparecerem. Uma edição exige nova aprovação.
 
 O título interno organiza as provas no site e não é acrescentado à prova do aluno. O cabeçalho do modelo aparece somente na primeira página. Durante o download, é possível continuar navegando; outras gerações e downloads ficam bloqueados até a conclusão.
+
+### Matéria, conteúdos e perfil do aluno
+
+Matéria e conteúdos definem os assuntos da avaliação. Os materiais de conteúdo
+da turma delimitam as fontes conforme a opção de complemento externo. O modelo
+de prova orienta o formato, não substitui esses materiais.
+
+A dificuldade e os critérios do aluno são complementares: ajustam linguagem,
+apoio e complexidade dentro dos assuntos pedidos. Por exemplo, uma dificuldade
+em Cálculo 1 não transforma uma avaliação de frações e porcentagens em uma
+prova de derivadas. Quando derivadas são o conteúdo solicitado, a dificuldade
+pode orientar mais apoio nas questões desse conteúdo.
+
+Sem materiais, preencher matéria e conteúdo apenas com “Matemática” pede
+mais detalhes antes da geração, sem consumir a API. Informe, por exemplo,
+“Frações e porcentagens”. Com materiais de conteúdo anexados, eles podem
+delimitar o assunto dentro da matéria. Uma prova cuja revisão identifique
+desvio pelo perfil não tem as questões salvas; o rascunho permanece disponível.
 
 Veja também [modelos e arquivos](PDF-E-ARQUIVOS.md), [verificação matemática](VERIFICACAO-MATEMATICA.md) e [índice da documentação](README.md).

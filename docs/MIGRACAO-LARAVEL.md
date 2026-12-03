@@ -10,6 +10,17 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 03/12/2026 — Prioridade dos conteúdos na geração
+
+Reforçada a separação entre assuntos da avaliação e adaptações pedagógicas.
+Matéria, conteúdos e materiais permitidos definem o escopo; dificuldades e
+critérios não podem substituí-lo. A revisão recebe o perfil sem nome ou código
+para conferir desvios e exige confirmação antes de salvar. Pedidos cujo
+conteúdo apenas repete a matéria, sem materiais de conteúdo, são recusados
+antes da fila e da API. A regra abrange provas coletivas, individuais e novas
+tentativas de rascunhos vazios, sem adicionar chamadas de IA ao fluxo.
+[Relatório](relatorios/2026-12-03-prioridade-conteudos.md).
+
 ### 02/12/2026 — Telas animadas para endereços bloqueados e inexistentes
 
 Adicionadas páginas 403 e 404 com o mascote, fundo branco, animações suaves e um único botão Voltar ao início. Endereços ocultos como `/.env` continuam bloqueados. O Nginx entrega uma versão estática gerada do mesmo componente, sem depender de JavaScript ou PHP; o Laravel mantém os códigos HTTP e os contratos JSON da API. Implementação e prévia locais, sem publicação. [Relatório](relatorios/2026-12-02-erros-http.md).
