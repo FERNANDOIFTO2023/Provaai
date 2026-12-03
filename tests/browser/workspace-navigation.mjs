@@ -10,6 +10,8 @@ import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { build } from 'vite';
+import { PDFDocument } from 'pdf-lib';
+import JSZip from 'jszip';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -136,8 +138,8 @@ try {
       assert.equal(await results.count(), 0);
     }, width);
   }
-  for (const width of [1440, 375]) {
-    await run(`pastas diárias: filtros, seleção, teclado e retorno (${width}px)`, async page => {
+  for (const [width, format] of [[1440, 'pdf'], [375, 'pdf'], [1440, 'docx'], [375, 'docx']]) {
+    await run(`pastas diárias: ZIP ${format}, filtros, seleção, teclado e retorno (${width}px)`, async page => {
       // Dados sintéticos: a primeira prova UTC ainda pertence ao dia 27 em Brasília.
       const timestamp = '2026-11-27T12:00:00Z';
       const token = `test.${Buffer.from(JSON.stringify({ sub: 'folder-test', session_id: 'folders' })).toString('base64url')}.test`;
@@ -152,6 +154,9 @@ try {
         {...base, id: 'e4', title: 'Individual oculta', purpose: 'recovery', created_at: timestamp},
       ];
       const exports = [];
+      const summaries = [];
+      const pdf = await PDFDocument.create(); pdf.addPage();
+      const pdfBytes = Buffer.from(await pdf.save());
       await page.route('**/api/**', route => {
         const path = new URL(route.request().url()).pathname;
         if (path === '/api/config') return route.fulfill({ json: { aiConfigured: true } });
@@ -162,9 +167,10 @@ try {
           return route.fulfill({ json: { data: payload.single === 'maybe' ? null : data[path.split('/').at(-1)] ?? [] } });
         }
         if (path === '/api/export/exam') {
-          exports.push(route.request().postDataJSON());
-          return route.fulfill({ body: 'PK-fixture', contentType: 'application/octet-stream' });
+          const input = route.request().postDataJSON(); exports.push(input);
+          return route.fulfill({ body: input.format === 'pdf' ? pdfBytes : Buffer.from('PK-fixture'), contentType: 'application/octet-stream' });
         }
+        if (path === '/api/export/answer-summary') { summaries.push(route.request().postDataJSON()); return route.fulfill({ body: pdfBytes, contentType: 'application/pdf' }); }
         if (path.startsWith('/api/export/progress/')) return route.fulfill({ json: { stage: 'pending' } });
         return route.fallback();
       });
@@ -188,13 +194,21 @@ try {
       await folders.first().locator('summary').click();
       assert.match(await folders.first().locator('summary').innerText(), /1 selecionada/);
       await page.getByLabel('Selecionar aprovadas de todas as pastas filtradas').check();
-      await page.getByLabel('Formato de download').selectOption('docx');
+      await page.getByLabel('Formato de download').selectOption(format);
       const downloaded = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Baixar ZIP', exact: true }).click();
-      await downloaded;
-      assert.equal(exports.length, 2);
-      assert.deepEqual(exports.map(request => request.id).sort(), ['e1', 'e3']);
-      assert.ok(exports.every(request => request.format === 'docx'));
+      const download = await downloaded;
+      assert.equal(download.suggestedFilename(), 'Provas da Turma das pastas 26-11-2026 a 27-11-2026.zip');
+      const zip = await JSZip.loadAsync(await readFile(await download.path()));
+      const files = Object.keys(zip.files).filter(name => !zip.files[name].dir);
+      assert.equal(files.length, 6);
+      assert.ok(files.some(name => name.endsWith('/Agrupadas/Para impressão.pdf')));
+      assert.ok(files.some(name => name.endsWith('/Agrupadas/Gabarito.pdf')));
+      assert.equal(exports.length, format === 'pdf' ? 4 : 6);
+      assert.deepEqual([...new Set(exports.map(request => request.id))].sort(), ['e1', 'e3']);
+      assert.equal(exports.filter(request => request.format === format && request.answerKey).length, 2);
+      assert.equal(exports.filter(request => request.format === 'pdf' && !request.answerKey).length, 2);
+      assert.deepEqual(summaries, [{ ids: ['e3', 'e1'] }]);
       await page.getByRole('dialog').getByRole('button', { name: 'Concluir', exact: true }).click();
       await page.getByLabel('Buscar provas', { exact: true }).fill('anterior');
       assert.equal(await folders.count(), 1);

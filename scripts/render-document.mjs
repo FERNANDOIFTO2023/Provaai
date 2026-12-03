@@ -19,6 +19,12 @@ async function convertOffice(bytes, outputFormat, inputFormat) {
 
 // Despacha a operação informada pelo PHP e carrega apenas as bibliotecas necessárias.
 async function render(input) {
+  if (input.operation === 'answer-summary') {
+    const { answerSummaryFile } = await import('../lib/answer-summary.ts');
+    const docx = await answerSummaryFile(input.exams, input.className, 'docx');
+    await writeFile(input.outputPath, await convertOffice(new Uint8Array(await docx.arrayBuffer()), 'pdf'));
+    return { ok: true };
+  }
   if (input.operation === 'class-material') {
     const { extractClassMaterial } = await import('./class-material.mjs');
     return { text: await extractClassMaterial(await readFile(input.templatePath), input.extension, convertOffice) };

@@ -1,0 +1,10 @@
+
+   PASS  Tests\Feature\AnswerSummaryTest
+  ✓ summary preserves requested order and ignores client answers                                                 0.36s  
+  ✓ summary rejects anonymous foreign draft duplicate and mixed classes                                          0.06s  
+  ✓ real summary converts math and caches identical request                                                      3.14s  
+  ✓ failed conversion returns error instead of partial pdf                                                       0.03s  
+
+  Tests:    4 passed (22 assertions)
+  Duration: 3.98s
+

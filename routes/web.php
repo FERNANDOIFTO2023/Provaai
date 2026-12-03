@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/api/files/{bucket}', [DocumentsController::class, 'remove']);
     Route::post('/api/template/process', [DocumentsController::class, 'process'])->middleware('throttle:60,1');
     Route::post('/api/export/exam', [DocumentsController::class, 'export']);
+    Route::post('/api/export/answer-summary', [DocumentsController::class, 'answerSummary']);
     Route::get('/api/export/progress/{id}', [DocumentsController::class, 'progress'])->whereUuid('id');
     Route::post('/api/generate', function (Request $r, AiService $ai) {
         $id = $r->validate(['examId' => 'required|uuid'])['examId'];

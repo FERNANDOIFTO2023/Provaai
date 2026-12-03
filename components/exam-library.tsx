@@ -93,6 +93,7 @@ export default function ExamLibrary({classes, exams, pending, busy, generating, 
         onChange={event => setSelection(event.target.checked ? approved.map(exam => exam.id) : [])}/>Selecionar aprovadas de todas as pastas filtradas</label>
         <span>{selected.length} selecionadas</span><select aria-label="Formato de download" value={format} onChange={event => setFormat(event.target.value as 'pdf'|'docx')}><option value="pdf">PDF</option><option value="docx">DOCX</option></select>
         <button className="button secondary small-button" disabled={busy || !selected.length} onClick={() => onDownload(selected,format)}><Download size={16}/>Baixar {selected.length > 1 ? 'ZIP' : ''}</button></div>}
+      {selected.length > 1 && <p className="helper-note">O ZIP reúne pastas por aluno, com prova e gabarito. Em “Agrupadas”, os PDFs para impressão e de respostas seguem a ordem alfabética dos alunos. {format === 'docx' && 'Os arquivos individuais serão Word; os agrupados serão PDF.'}</p>}
       <p className="exam-folders-help">Abra uma pasta para ver as provas geradas naquele dia. Datas no horário de Brasília.</p>
       <ExamRows key={room.id} dailyFolders exams={filtered} pending={pending} onReview={onReview} selection={selection}
         onSelect={(id,checked) => setSelection(current => checked ? [...current,id] : current.filter(value => value !== id))}/>

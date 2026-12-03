@@ -73,7 +73,7 @@ import {
   type Template,
 } from '@/lib/model';
 import { downloadExams } from '@/lib/export';
-import { fetchExamFile } from '@/lib/download-file';
+import { fetchExamFile, fetchAnswerSummary } from '@/lib/download-file';
 import { approveSavedExam } from '@/lib/exam-approval';
 import { ProgressMeter } from './progress-meter';
 import { Dialog, Field, Empty } from './workspace-ui';
@@ -241,7 +241,10 @@ export default function TeacherWorkspace({
     setError('');
     setModal('downloads');
     void downloads.start(snapshot.length, report =>
-      downloadExams(snapshot, format, answerKey, demo ? undefined : fetchExamFile, report));
+      downloadExams(snapshot, format, answerKey, demo ? undefined : fetchExamFile, report, {
+        className: data.classes.find(room => room.id === snapshot[0]?.class_id)?.name || 'Turma',
+        summary: demo ? undefined : fetchAnswerSummary,
+      }));
   }
   // Carrega os dados da conta e só substitui o conjunto após conferir as respostas.
   // Modelos são opcionais para evitar recarregá-los em toda atualização de provas.

@@ -85,6 +85,24 @@ class DocumentsController extends Controller
             ->header('X-Document-Length', strlen($bytes))->header('Cache-Control', 'private, no-store');
     }
 
+    /** Consolida apenas respostas aprovadas da conta e preserva a ordem usada na impressão. */
+    public function answerSummary(Request $r, DocumentService $documents)
+    {
+        $v = $r->validate(['ids' => 'required|array|min:1|max:100', 'ids.*' => 'required|uuid|distinct']);
+        $found = Exam::ownedBy($r->user()->id)->whereIn('id', $v['ids'])->get()->keyBy('id');
+        abort_unless($found->count() === count($v['ids']), 404);
+        $exams = array_map(fn ($id) => $found->get($id), $v['ids']);
+        abort_if(collect($exams)->contains(fn ($exam) => $exam->status !== 'approved'), 409, 'Aprove todas as provas antes de exportar.');
+        abort_unless(collect($exams)->pluck('class_id')->unique()->count() === 1, 422, 'Selecione provas de uma única turma.');
+        try {
+            $bytes = $documents->answerSummary($exams, $r->user());
+        } catch (\RuntimeException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
+        return response($bytes)->header('Content-Type', 'application/pdf')
+            ->header('X-Document-Length', strlen($bytes))->header('Cache-Control', 'private, no-store');
+    }
+
     /** Consulta progresso dentro da chave da conta, sem expor operações de outro professor. */
     public function progress(Request $r, string $id)
     {

@@ -7,6 +7,21 @@ import { apiFetch } from './api-client.ts';
 import type { Exam } from './model';
 import type { FileProgress } from './export';
 
+export async function fetchAnswerSummary(exams: Exam[]): Promise<Blob> {
+  const response = await apiFetch('/api/export/answer-summary', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ids: exams.map(exam => exam.id) }), signal: AbortSignal.timeout(160_000),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error || body.message || 'Não foi possível preparar o gabarito consolidado. Tente novamente.');
+  }
+  const bytes = await response.arrayBuffer();
+  const size = Number(response.headers.get('X-Document-Length'));
+  if (size && bytes.byteLength !== size) throw new Error('O gabarito chegou incompleto. Tente baixar novamente.');
+  return new Blob([bytes], { type: 'application/pdf' });
+}
+
 export async function fetchExamFile(exam: Exam, format: 'pdf' | 'docx', answerKey: boolean, report: FileProgress) {
   const id = crypto.randomUUID();
   const probe = new AbortController();

@@ -174,10 +174,12 @@ export async function downloadExams(
   render: (exam: Exam, format: 'pdf' | 'docx', key: boolean, report: FileProgress) => Promise<Blob> =
     (exam, format, key) => examFile(exam, format, key),
   report: (progress: DownloadProgress) => void = () => {},
+  bundle?: { className: string; summary?: (exams: Exam[], className: string) => Promise<Blob> },
 ) {
   if (!exams.length)
     throw new Error('Selecione pelo menos uma prova aprovada.');
   const total = exams.length;
+  if (exams.some(exam => exam.status !== 'approved')) throw new Error('Selecione somente provas aprovadas.');
   const steps = format === 'pdf' ? 4 : 3;
   const allSteps = steps * total + (total > 1 ? 1 : 0);
   const update = (finished: number, completed: number, label: string) => {
@@ -199,23 +201,49 @@ export async function downloadExams(
     finish();
     return;
   }
+  if (total > 100) throw new Error('Selecione até 100 provas por download.');
+  const { examPackage, mergeExamPdfs } = await import('./exam-package.ts');
   const { default: JSZip } = await import('jszip');
-  const zip = new JSZip();
-  // O manifesto relaciona identificador, código do aluno e arquivo para localizar cada prova no ZIP.
-  const manifest = ['id,aluno_codigo,formato,arquivo'];
-  for (const [index, e] of exams.entries()) {
-    const file = `${safeName(e.profile_snapshot.code)}_${e.id}.${format}`;
-    zip.file(file, await (await renderAt(index)).arrayBuffer());
-    manifest.push(
-      `${e.id},${safeName(e.profile_snapshot.code)},${format},${file}`,
-    );
-    update((index + 1) * steps, index + 1, 'Arquivo preparado');
+  const className = bundle?.className || 'Turma';
+  const { root, entries } = examPackage(exams, className);
+  const zip = new JSZip(), pdfs: Uint8Array[] = [];
+  // PDF: duas exportações por prova; DOCX: prova, gabarito e PDF para impressão.
+  // A versão PDF já recebida é reutilizada na junção, sem nova conversão.
+  const workPerExam = format === 'pdf' ? 8 : 10;
+  const workTotal = total * workPerExam + 6;
+  let finished = 0, percent = 0;
+  const progress = (work: number, completed: number, label: string) => {
+    percent = Math.max(percent, Math.min(99, Math.floor(work / workTotal * 100)));
+    report({ total, completed, percent, label });
+  };
+  const receive = async (exam: Exam, kind: 'pdf' | 'docx', key: boolean, index: number) => {
+    const size = kind === 'pdf' ? 4 : 3;
+    const label = `${index + 1} de ${total} · ${exam.profile_snapshot.name} · ${key ? 'Gabarito' : 'Prova'}`;
+    progress(finished, index, label);
+    const blob = await render(exam, kind, key, (step, stage) => progress(finished + Math.min(size, Math.max(0, step)), index, `${label} · ${stage}`));
+    finished += size;
+    return new Uint8Array(await blob.arrayBuffer());
+  };
+  for (const [index, entry] of entries.entries()) {
+    const path = `${root}/${entry.folder}/${entry.label}`;
+    const proof = await receive(entry.exam, format, false, index);
+    zip.file(`${path} - Prova.${format}`, proof);
+    zip.file(`${path} - Gabarito.${format}`, await receive(entry.exam, format, true, index));
+    pdfs.push(format === 'pdf' ? proof : await receive(entry.exam, 'pdf', false, index));
+    progress(finished, index + 1, 'Prova e gabarito preparados');
   }
-  zip.file('manifesto.csv', manifest.join('\n'));
-  downloadBlob(
-    await zip.generateAsync({ type: 'blob' }, ({ percent }) =>
-      update(total * steps + percent / 100, total, 'Montando o ZIP')),
-    `provas_${new Date().toISOString().slice(0, 10)}.zip`,
-  );
+  progress(finished, total, 'Montando o gabarito consolidado');
+  const ordered = entries.map(entry => entry.exam);
+  const summary = bundle?.summary
+    ? await bundle.summary(ordered, className)
+    : await (await import('./answer-summary.ts')).answerSummaryFile(ordered, className, 'pdf');
+  zip.file(`${root}/Agrupadas/Gabarito.pdf`, await (await mergeExamPdfs([new Uint8Array(await summary.arrayBuffer())])).arrayBuffer());
+  finished += 4;
+  progress(finished, total, 'Reunindo as provas para impressão');
+  zip.file(`${root}/Agrupadas/Para impressão.pdf`, await (await mergeExamPdfs(pdfs)).arrayBuffer());
+  finished++;
+  const blob = await zip.generateAsync({ type: 'blob' }, ({ percent }) => progress(finished + percent / 100, total, 'Montando o ZIP'));
+  // Nenhum download é iniciado enquanto faltar um arquivo, uma página ou o gabarito.
+  downloadBlob(blob, `${root}.zip`);
   finish();
 }

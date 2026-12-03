@@ -137,6 +137,18 @@ class DocumentService
         });
     }
 
+    /** Gera uma única conversão compacta para o lote; o cache considera ordem e respostas. */
+    public function answerSummary(array $exams, User $user): string
+    {
+        $className = ClassRoom::ownedBy($user->id)->findOrFail($exams[0]->class_id)->name;
+        $records = array_map(fn ($exam) => $exam->only(['id', 'title', 'subject', 'status', 'profile_snapshot', 'content']), $exams);
+        $key = 'answer-summary:v1:'.hash('sha256', json_encode([$user->id, $className, $records]));
+        $timing = new ExportTiming;
+        return $this->cachedDocument($key, 'pdf', $timing, fn () => $this->renderFile([
+            'operation' => 'answer-summary', 'exams' => $records, 'className' => $className,
+        ]));
+    }
+
     /** Obtém os bytes do arquivo produzido e garante remoção do temporário na saída. */
     private function renderFile(array $request): string
     {
