@@ -1,0 +1,189 @@
+
+   PASS  Tests\Feature\AiTest
+  ✓ repeated options are replaced once and all ten questions are reviewed                                        0.41s  
+  ✓ invalid repair does not loop or save repeated options                                                        0.03s  
+  ✓ math notation survives generation review and storage                                                         0.86s  
+  ✓ math objective answer is resolved before review for collective and individual exams                          1.67s  
+  ✓ gemini generation and review keep private fields and pdf out of context                                      0.03s  
+  ✓ groq takes over failed stage without regenerating questions                                                  0.03s  
+  ✓ quick gemini outage retries only the failed stage                                                            1.17s  
+  ✓ quota failure leaves a retryable draft without another provider call                                         0.02s  
+  ✓ bad review leaves draft empty and retry is possible                                                          0.02s  
+  ✓ batch publishes the confirmed generation stage until the exam is saved                                       0.04s  
+  ✓ unwritable log does not interrupt generation or leave batch running                                          0.03s  
+  ✓ error reporting failure cannot leave a batch stuck                                                           0.03s  
+  ✓ batch lease prevents duplicate work and old worker cannot finish                                             0.03s  
+
+   PASS  Tests\Feature\AnswerSummaryTest
+  ✓ summary preserves requested order and ignores client answers                                                 0.07s  
+  ✓ summary rejects anonymous foreign draft duplicate and mixed classes                                          0.05s  
+  ✓ real summary converts math and caches identical request                                                      2.90s  
+  ✓ failed conversion returns error instead of partial pdf                                                       0.03s  
+
+   PASS  Tests\Feature\AssessmentScopeTest
+  ✓ subject repeated as content is rejected before queue or provider with data set #0                            0.04s  
+  ✓ subject repeated as content is rejected before queue or provider with data set #1                            0.03s  
+  ✓ generation and review use the same scope and audit profile bias with data set #0                             0.86s  
+  ✓ generation and review use the same scope and audit profile bias with data set #1                             0.85s  
+  ✓ generation and review use the same scope and audit profile bias with data set #2                             0.84s  
+  ✓ generation and review use the same scope and audit profile bias with data set #3                             0.84s  
+  ✓ generation and review use the same scope and audit profile bias with data set #4                             0.85s  
+  ✓ generation and review use the same scope and audit profile bias with data set #5                             0.85s  
+  ✓ profile scope must be confirmed before questions are saved with data set "desvio identificado"               0.02s  
+  ✓ profile scope must be confirmed before questions are saved with data set "parecer ausente"                   0.03s  
+  ✓ profile scope must be confirmed before questions are saved with data set "parecer contraditório"             0.03s  
+  ✓ profile scope must be confirmed before questions are saved with data set "booleano inválido"                 0.03s  
+  ✓ calculus requested by the teacher remains allowed                                                            0.84s  
+
+Preparação local de 30 rascunhos: 34.2 ms; 1 consulta às referências, 0 conversões, IA não executada.
+
+   PASS  Tests\Feature\ClassMaterialsTest
+  ✓ real pdf and word are read once and owned materials are private                                              0.73s  
+  ✓ invalid upload is cleaned and archive cannot change sources                                                  0.04s  
+  ✓ strict generation keeps snapshot does not search or reextract and reviews sources                            0.03s  
+  ✓ missing or negative source review preserves empty draft                                                      0.05s  
+  ✓ external research uses tool and caches sources not questions                                                 0.04s  
+  ✓ external research recovers from 503 and records each attempt once                                            1.08s  
+  ✓ batch and manual drafts take server snapshot and ignore forged sources                                       0.04s  
+  ✓ limits cannot publish partial material and cleanup removes original                                          0.04s  
+  ✓ external failure does not generate without research or disclose sources                                      0.03s  
+  ✓ batch prepares references once and never runs converter for each student                                     0.07s  
+  ✓ fallback keeps material restriction and rejects repeated questions                                           0.03s  
+  ✓ repeated review outage recovers without regenerating or losing material restriction                          3.20s  
+  ✓ total text limit does not truncate or replace existing materials                                             0.04s  
+
+   PASS  Tests\Feature\DocumentsTest
+  ✓ pdf preview cache and word processing use laravel routes                                                     1.33s  
+  ✓ approved exam exports pdf and docx through laravel                                                           3.77s  
+
+   PASS  Tests\Feature\ExistingStudentImportTest
+  ✓ copies profile with new code preserves original and rejects replay                                           0.03s  
+  ✓ rejects own class archived destination and normalized duplicate                                              0.03s  
+  ✓ requires authentication valid ids and ownership of both sides                                                0.03s  
+
+   PASS  Tests\Feature\ExportTimingTest
+  ✓ separates conversion from lock wait and reports cache without private data                                   0.12s  
+  ✓ measures waiting for another export and reuses its result                                                    0.09s  
+  ✓ conversion failure retains timing releases locks and allows retry                                            0.08s  
+  ✓ unacquired lock is not released and timeout remains observable                                               0.03s  
+  ✓ other routes anonymous requests and foreign exams remain protected                                           0.03s  
+  ✓ broken log destination does not break download                                                               0.03s  
+
+   PASS  Tests\Feature\GeminiRetryTest
+  ✓ slow transient failures recover with backoff and remaining budget                                            0.02s  
+  ✓ persistent outage stops after three calls                                                                    0.02s  
+  ✓ auth quota and invalid requests are not retried                                                              0.02s  
+  ✓ retry after is respected and cannot extend deadline                                                          0.02s  
+  ✓ exhausted request budget does not start another call                                                         0.02s  
+  ✓ connection failure can recover but direct fallback does not wait                                             0.02s  
+
+   PASS  Tests\Feature\GeneratedExamContentTest
+  ✓ known format variations resolve to the original option                                                       0.04s  
+  ✓ index selects exact option without a second copy of the formula                                              0.02s  
+  ✓ literal letter value is not mistaken for an option label                                                     0.02s  
+  ✓ invalid or ambiguous answers are never guessed                                                               0.03s  
+  ✓ mathematical case and superscripts remain distinct                                                           0.02s  
+  ✓ schema limits count and distinguishes objective and essay contracts                                          0.02s  
+
+   PASS  Tests\Feature\HttpErrorPagesTest
+  ✓ unknown page keeps 404 and renders the error shell                                                           0.03s  
+  ✓ forbidden html uses generic copy even with debug enabled                                                     0.02s  
+  ✓ hidden paths are blocked without revealing files                                                             0.03s  
+  ✓ api and json requests keep the original contract                                                             0.02s  
+  ✓ preview route is not registered outside local environment                                                    0.02s  
+
+   PASS  Tests\Feature\ImportedStudentGenerationTest
+  ✓ imported profile generates in destination without changing origin with data set "coletiva sem anexos gemini… 0.06s  
+  ✓ imported profile generates in destination without changing origin with data set "individual sem anexos groq… 0.06s  
+  ✓ imported profile generates in destination without changing origin with data set "coletiva restrita groq"     0.06s  
+  ✓ imported profile generates in destination without changing origin with data set "individual restrita gemini… 0.06s  
+  ✓ imported profile generates in destination without changing origin with data set "coletiva pesquisa externa…  0.05s  
+  ✓ imported profile generates in destination without changing origin with data set "individual pesquisa extern… 0.06s  
+  ✓ generation rejects original id in destination and rolls back mixed selection                                 0.04s  
+
+   PASS  Tests\Feature\LargeExamGenerationTest
+  ✓ thirty students receive thirty distinct questions each with strict groq contract with data set "quantidade…  1.22s  
+  ✓ thirty students receive thirty distinct questions each with strict groq contract with data set "excedente e… 1.25s  
+  ✓ wrong count or distribution is regenerated once without truncating questions with data set "excedente"       0.08s  
+  ✓ wrong count or distribution is regenerated once without truncating questions with data set "faltante"        0.07s  
+  ✓ wrong count or distribution is regenerated once without truncating questions with data set "tipos incorreto… 0.06s  
+  ✓ recovery still rejects off topic questions                                                                   0.05s  
+  ✓ invalid exam does not prevent next students from being processed                                             0.09s  
+  ✓ repeated invalid count has a portuguese error and preserves empty draft                                      0.03s  
+
+   PASS  Tests\Feature\LoginCodeMailTest
+  ✓ requested email contains working code in html and text without images                                        0.06s  
+  ✓ expired code is rejected and new request sends a new email                                                   0.03s  
+  ✓ rotating after five bad attempts sends the same branded email                                                0.04s  
+  ✓ delivery failure does not store an unusable code                                                             0.03s  
+
+   PASS  Tests\Feature\MathVerificationTest
+  ✓ real python process checks result and replaces untrusted report                                              1.68s  
+  ✓ missing runtime does not claim success or discard questions                                                  0.24s  
+  ✓ other subjects have no math report and ignore forged metadata                                                0.02s  
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ import dry run and legacy invitation mapping                                                                 0.04s  
+  ✓ import refuses existing accounts                                                                             0.03s  
+  ✓ import rejects cross owner relationship before writing                                                       0.03s  
+  ✓ export only reads and omits tokens                                                                           0.03s  
+
+   PASS  Tests\Feature\PreparedDownloadsTest
+  ✓ approval enqueues both variants without rendering or duplicating same approval                               0.04s  
+  ✓ queue publishes only after commit and discards rolled back jobs                                              0.02s  
+  ✓ database worker consumes approval jobs and http reuses all prepared files                                    0.10s  
+  ✓ preparation makes all four downloads reusable beyond old five minute cache                                   0.09s  
+  ✓ timestamp only save reuses file but document changes invalidate it                                           0.18s  
+  ✓ template bytes and header crop invalidate prepared files                                                     0.10s  
+  ✓ cache never substitutes a different exam even with matching metadata                                         0.10s  
+  ✓ edit revokes approval and stale job cannot prepare or serve old file                                         0.06s  
+  ✓ expiry cleanup and corrupt artifacts do not affect uploaded models                                           0.04s  
+  ✓ operator can prepare existing approvals with a bounded command                                               0.03s  
+
+   PASS  Tests\Feature\StudentImportTest
+  ✓ preview does not save and confirmation assigns codes after archived students                                 0.11s  
+  ✓ excel into existing class creates only owned copies and never opens source class                             0.08s  
+  ✓ validation is atomic and reports original rows                                                               0.08s  
+  ✓ duplicate names are checked with case and spacing normalized                                                 0.07s  
+  ✓ confirmation rechecks changes after preview                                                                  0.11s  
+  ✓ authentication ownership and archived class                                                                  0.05s  
+  ✓ rejects changed headers extra columns formula and empty template                                             0.20s  
+  ✓ rejects invalid files and limits                                                                             0.28s  
+  ✓ accepts 500 students and codes cross three digits                                                            0.52s  
+  ✓ rejects expanded zip and dtd                                                                                 0.23s  
+  ✓ downloadable template is compatible and does not import instructions                                         0.12s  
+
+   PASS  Tests\Feature\TeacherDashboardTest
+  ✓ counts real exams by brasilia day and never exposes other teachers                                           0.05s  
+  ✓ empty data periods leap year and invalid filters                                                             0.05s  
+  ✓ all exams count beyond the workspace list limit                                                              0.16s  
+  ✓ usage is actual provider total including thoughts not double counted cache                                   0.03s  
+  ✓ timeout remains unknown and telemetry failure cannot break generation                                        0.03s  
+  ✓ generation fallback and review each record once and existing exam does not spend again                       0.03s  
+  ✓ invalid model output still records usage and cached research does not repeat usage                           0.03s  
+  ✓ usage migration can be reversed without touching existing exams                                              0.03s  
+
+   PASS  Tests\Feature\TeacherIsolationTest
+  ✓ ids and forged owner filters do not allow reading or editing other accounts                                  0.06s  
+  ✓ class actions and cross account transfers are denied                                                         0.04s  
+  ✓ only recipient can accept and copies never grant access to originals                                         0.05s  
+  ✓ revocation blocks acceptance and destination must belong to recipient                                        0.05s  
+  ✓ exam template files and download progress remain private                                                     0.04s  
+
+   PASS  Tests\Feature\WorkspaceTest
+  ✓ anonymous and forged activity marker cannot read data                                                        0.02s  
+  ✓ exam save recomputes math report instead of accepting browser claim                                          1.90s  
+  ✓ crud enforces ownership and server student codes                                                             0.04s  
+  ✓ class lifecycle has calendar year deadline and requires reason                                               0.04s  
+  ✓ expired classes are cleaned and cannot be reactivated                                                        0.02s  
+  ✓ sharing makes independent copy and accept is idempotent                                                      0.04s  
+  ✓ exam edit requires new approval and foreign template is rejected                                             0.04s  
+  ✓ student copy returns destination class and manual duplicate is rejected                                      0.04s  
+  ✓ batches dispatch jobs and reject concurrent start                                                            0.04s  
+  ✓ retry queues only the owned empty draft with the requested mix                                               0.04s  
+  ✓ file access is private and path traversal is rejected                                                        0.03s  
+  ✓ email code reuses deadline and login uses server session                                                     0.03s  
+
+  Tests:    143 passed (2199 assertions)
+  Duration: 36.38s
+

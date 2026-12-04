@@ -91,11 +91,24 @@ class AiService
             $reportStage?->__invoke('generating');
             $raw = $this->ask($provider, 'generation', $context, $userId);
             $contract = app(GeneratedExamContent::class);
+            $distributionRepaired = false;
+            // Recupera uma resposta com total/tipos incorretos antes da validação final.
+            // Regera a prova inteira para não perder assuntos ao simplesmente cortar o excedente.
+            // O prazo curto e uma única recuperação evitam multiplicar chamadas em lotes grandes.
+            if (!$contract->matchesDistribution($raw, $exam->question_count, $objective)
+                && (hrtime(true) - $started) / 1e9 < 20) {
+                $distributionRepaired = true;
+                $repair = $context;
+                $repair['generation_feedback'] = 'A resposta anterior não respeitou a quantidade ou os tipos. Gere novamente UMA única prova completa, com exatamente '
+                    .$exam->question_count.' questões no total: '.$objective.' objetivas e '.($exam->question_count - $objective)
+                    .' discursivas. As duas quantidades somam o total; não gere uma prova por tipo. Preserve todos os conteúdos e regras do pedido.';
+                $raw = $this->ask($provider, 'generation', $repair, $userId, 20);
+            }
             $repeated = $contract->repeatedOptionPositions($raw);
             // Uma única recuperação curta substitui somente as questões defeituosas desta geração.
             // Não inventa alternativas ou respostas, nem aproveita questões de outra prova.
             // Se o pedido inicial já demorou, preserva o limite da fila e deixa a validação explicar a falha.
-            if ($repeated && (hrtime(true) - $started) / 1e9 < 20) {
+            if (!$distributionRepaired && $repeated && (hrtime(true) - $started) / 1e9 < 20) {
                 $repair = $context;
                 $repair['count'] = count($repeated);
                 $repair['distribution'] = ['objective' => count($repeated), 'essay' => 0];
@@ -224,6 +237,14 @@ class AiService
             $body = ['model' => config($groq ? 'provaai.groq_model' : 'provaai.mistral_model'), 'messages' => [['role' => 'system', 'content' => $instruction], ['role' => 'user', 'content' => json_encode($context, JSON_UNESCAPED_UNICODE)]],
                 'response_format' => ['type' => 'json_object'], 'temperature' => $review ? 0 : .7];
             if ($groq) {
+                // JSON válido sozinho não limita a quantidade: o modelo configurado oferece
+                // saída estruturada estrita. A validação local continua obrigatória após a resposta.
+                if (!$review && in_array($body['model'], ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], true)) {
+                    $body['response_format'] = ['type' => 'json_schema', 'json_schema' => [
+                        'name' => 'prova', 'strict' => true,
+                        'schema' => app(GeneratedExamContent::class)->schema($context['count'], $context['distribution']['objective']),
+                    ]];
+                }
                 $body += ['reasoning_effort' => 'low', 'include_reasoning' => false, 'max_completion_tokens' => $review ? 2048 : 6000];
             } else {
                 $body['max_tokens'] = $review ? 2048 : 12000;

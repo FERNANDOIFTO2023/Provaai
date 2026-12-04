@@ -11,6 +11,20 @@ namespace App\Services;
 
 class GeneratedExamContent
 {
+    /** Confere total e distribuição sem cortar questões nem converter seu tipo silenciosamente. */
+    public function matchesDistribution(array $content, int $count, int $objective): bool
+    {
+        $questions = $content['questions'] ?? null;
+        if (!is_array($questions) || !array_is_list($questions) || count($questions) !== $count) return false;
+        $actual = 0;
+        foreach ($questions as $question) {
+            if (!is_array($question) || !in_array($question['type'] ?? null, ['objective', 'essay'], true)) return false;
+            if ($question['type'] === 'objective') $actual++;
+        }
+
+        return $actual === $objective;
+    }
+
     /** Identifica só alternativas repetidas em questões com estrutura suficiente para substituição. */
     public function repeatedOptionPositions(array $content): array
     {

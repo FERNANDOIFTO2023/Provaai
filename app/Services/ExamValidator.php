@@ -17,6 +17,14 @@ class ExamValidator
     /** Confere campos, questões únicas, quatro alternativas distintas e correspondência exata do gabarito. */
     public function validate(array $content, ?int $count = null, ?int $objective = null): array
     {
+        // A mensagem de quantidade deve explicar o retorno do provedor em português,
+        // inclusive no limite de 30, antes da mensagem genérica max.array do framework.
+        $received = $content['questions'] ?? null;
+        if (is_array($received) && array_is_list($received)
+            && (($count !== null && count($received) !== $count) || count($received) > 30)) {
+            $expected = $count !== null ? 'eram esperadas '.$count : 'o limite é 30';
+            $this->fail('A prova contém '.count($received).' questões; '.$expected.'. Confira a quantidade solicitada e tente novamente.');
+        }
         Validator::make($content, [
             'instructions' => 'present|nullable|string|max:2000', 'questions' => 'required|array|list|min:1|max:30',
             'questions.*.statement' => 'required|string|min:5|max:3000', 'questions.*.type' => 'required|in:objective,essay',
