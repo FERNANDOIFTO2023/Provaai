@@ -185,7 +185,7 @@ class AiService
                     $model = config('provaai.gemini_model');
                     $generationConfig = ['responseMimeType' => 'application/json', 'maxOutputTokens' => $review ? 2048 : 12000, 'temperature' => $review ? 0 : .7];
                     if (! $review) {
-                        $generationConfig['responseJsonSchema'] = app(GeneratedExamContent::class)->schema($context['count'], $context['distribution']['objective']);
+                        $generationConfig['responseJsonSchema'] = app(GeneratedExamContent::class)->geminiSchema($context['count'], $context['distribution']['objective']);
                     }
                     $send = fn (int $timeout) => app(AiUsage::class)->request($userId, 'gemini', $model, $stage, fn () => Http::connectTimeout(min(8, $timeout))->timeout($timeout)->withHeaders(['x-goog-api-key' => config('provaai.gemini_key')])
                         ->post('https://generativelanguage.googleapis.com/v1beta/models/'.rawurlencode($model).':generateContent', [

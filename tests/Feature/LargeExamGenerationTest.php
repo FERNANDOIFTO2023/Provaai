@@ -114,6 +114,50 @@ class LargeExamGenerationTest extends TestCase
         return ['excedente' => [31, 15], 'faltante' => [29, 15], 'tipos incorretos' => [30, 14]];
     }
 
+    #[\PHPUnit\Framework\Attributes\DataProvider('batchResponses')]
+    public function test_gemini_processes_thirty_students_without_the_rejected_schema_and_checks_counts(bool $overflow): void
+    {
+        [$user, $batchId] = $this->batch(30);
+        config(['provaai.gemini_key' => 'fixture-only', 'provaai.groq_key' => null]);
+        $generated = 0;
+        Http::fake(function ($request) use (&$generated, $overflow) {
+            $this->assertStringContainsString('generativelanguage.googleapis.com', $request->url());
+            $context = json_decode($request['contents'][0]['parts'][0]['text'], true);
+            if (isset($context['questions'])) {
+                $this->assertCount(30, $context['questions']);
+                $content = $this->review();
+            } else {
+                $schema = $request['generationConfig']['responseJsonSchema']['properties']['questions'];
+                // Reproduz a rejeição observada na API real, antes de qualquer geração.
+                if (isset($schema['minItems']) || isset($schema['maxItems'])) {
+                    return Http::response(['error' => ['status' => 'INVALID_ARGUMENT',
+                        'message' => 'The specified schema produces a constraint that has too many states for serving.']], 400);
+                }
+                $this->assertSame(30, $context['count']);
+                $this->assertSame(['objective' => 15, 'essay' => 15], $context['distribution']);
+                $content = $overflow && !isset($context['generation_feedback'])
+                    ? $this->content(31, 'Não salvar o excedente')
+                    : $this->content(30, 'Geração Gemini '.(++$generated));
+            }
+            return Http::response(['candidates' => [['finishReason' => 'STOP',
+                'content' => ['parts' => [['text' => json_encode($content)]]]]]]);
+        });
+        for ($i = 0; $i < 30; $i++) {
+            (new GenerateBatchStep($user->id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+        }
+        $batch = ExamBatch::findOrFail($user->id);
+        $this->assertSame(30, $batch->completed);
+        $this->assertSame(0, $batch->failed, $batch->last_error ?? '');
+        $statements = [];
+        foreach (Exam::where('user_id', $user->id)->get() as $exam) {
+            $this->assertCount(30, $exam->content['questions']);
+            $this->assertSame(15, count(array_filter($exam->content['questions'], fn ($q) => $q['type'] === 'objective')));
+            array_push($statements, ...array_column($exam->content['questions'], 'statement'));
+        }
+        $this->assertCount(900, array_unique($statements));
+        Http::assertSentCount($overflow ? 90 : 60);
+    }
+
     #[\PHPUnit\Framework\Attributes\DataProvider('incorrectDistributions')]
     public function test_wrong_count_or_distribution_is_regenerated_once_without_truncating_questions(int $count, int $objective): void
     {

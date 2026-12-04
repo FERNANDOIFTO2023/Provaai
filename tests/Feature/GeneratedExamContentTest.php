@@ -93,4 +93,16 @@ class GeneratedExamContentTest extends TestCase
         $this->assertSame(0, $essay['properties']['options']['maxItems']);
         $this->assertContains('answer', $essay['required']);
     }
+
+    public function test_gemini_schema_avoids_array_expansion_without_weakening_question_contracts(): void
+    {
+        foreach ([0, 15, 30] as $objective) {
+            $contract = app(GeneratedExamContent::class);
+            $questions = $contract->geminiSchema(30, $objective)['properties']['questions'];
+            $this->assertArrayNotHasKey('minItems', $questions);
+            $this->assertArrayNotHasKey('maxItems', $questions);
+            $this->assertStringContainsString('Exatamente 30 questões', $questions['description']);
+            $this->assertSame($contract->schema(30, $objective)['properties']['questions']['items'], $questions['items']);
+        }
+    }
 }

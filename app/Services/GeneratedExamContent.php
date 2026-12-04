@@ -11,6 +11,21 @@ namespace App\Services;
 
 class GeneratedExamContent
 {
+    /**
+     * O Gemini expande os limites do array em estados de geração. Com 30 itens e
+     * tipos distintos, essa expansão pode ser rejeitada antes de gerar texto.
+     * Mantemos o formato de cada questão e informamos o total na descrição e no
+     * pedido. ExamValidator continua exigindo o total e a distribuição exatos.
+     */
+    public function geminiSchema(int $count, int $objective): array
+    {
+        $schema = $this->schema($count, $objective);
+        unset($schema['properties']['questions']['minItems'], $schema['properties']['questions']['maxItems']);
+        $schema['properties']['questions']['description'] = "Exatamente {$count} questões: {$objective} objetivas e ".($count - $objective).' discursivas.';
+
+        return $schema;
+    }
+
     /** Confere total e distribuição sem cortar questões nem converter seu tipo silenciosamente. */
     public function matchesDistribution(array $content, int $count, int $objective): bool
     {
