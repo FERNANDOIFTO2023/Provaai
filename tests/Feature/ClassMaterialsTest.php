@@ -117,7 +117,7 @@ class ClassMaterialsTest extends TestCase
         foreach ([[], ['sourcesGrounded' => false, 'offSourceQuestions' => [1]]] as $extra) {
             $exam = $this->exam();
             try { app(AiService::class)->generate($exam->user_id, $exam->id); $this->fail('Não deve aceitar conteúdo sem apoio.'); }
-            catch (\RuntimeException $e) { $this->assertStringContainsString('apoio nos anexos', $e->getMessage()); }
+            catch (\RuntimeException $e) { $this->assertStringContainsString($extra ? 'apoio nos anexos' : 'campos da revisão', $e->getMessage()); }
             $this->assertSame([], $exam->fresh()->content['questions']);
         }
     }

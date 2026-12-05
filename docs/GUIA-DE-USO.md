@@ -1,6 +1,6 @@
 # Guia de uso do Provaai
 
-Atualizado em 03/12/2026. Descreve a versão local do código; a publicação depende do fluxo de entrega do projeto.
+Atualizado em 05/12/2026. Descreve a versão local do código; a publicação depende do fluxo de entrega do projeto.
 
 ## Navegar
 
@@ -49,5 +49,19 @@ mais detalhes antes da geração, sem consumir a API. Informe, por exemplo,
 “Frações e porcentagens”. Com materiais de conteúdo anexados, eles podem
 delimitar o assunto dentro da matéria. Uma prova cuja revisão identifique
 desvio pelo perfil não tem as questões salvas; o rascunho permanece disponível.
+
+### Quando a geração precisa de recuperação
+
+Com a reserva Groq configurada no servidor, falhas técnicas do Gemini passam
+a etapa para o provedor reserva. Uma revisão incompleta é refeita sobre as
+mesmas questões. Se a revisão identificar conteúdo fora do pedido, o Groq pode
+refazer a prova uma vez, mantendo matéria, tópicos, fontes e distribuição;
+as novas questões também passam pela revisão.
+
+Essa recuperação acontece na fila, sem precisar iniciar outra geração. Se os
+dois provedores falharem, faltar tempo ou a nova prova não passar na conferência,
+o rascunho permanece vazio e o lote segue para os próximos alunos. O aviso
+distingue revisão incompleta de conteúdo reprovado. A aprovação do professor
+continua obrigatória antes do download.
 
 Veja também [modelos e arquivos](PDF-E-ARQUIVOS.md), [verificação matemática](VERIFICACAO-MATEMATICA.md) e [índice da documentação](README.md).

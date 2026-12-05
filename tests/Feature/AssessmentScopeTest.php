@@ -149,7 +149,7 @@ class AssessmentScopeTest extends TestCase
             app(AiService::class)->generate($exam->user_id, $exam->id);
             $this->fail('A prova não pode ser salva sem a conferência do perfil.');
         } catch (\RuntimeException $error) {
-            $this->assertStringContainsString('desvio pelo perfil', $error->getMessage());
+            $this->assertStringContainsString('rascunho foi preservado', $error->getMessage());
         }
         $this->assertSame([], $exam->fresh()->content['questions']);
         $this->assertSame('draft', $exam->fresh()->status);

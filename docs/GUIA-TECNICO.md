@@ -64,10 +64,15 @@ acentos, espaços e pontuação.
 Quando há dificuldades ou critérios, a revisão recebe `adaptation_profile`
 apenas com os campos pedagógicos e deve devolver `profileScopePreserved: true`
 e `offProfileScopeQuestions: []`. Parecer ausente, inválido ou negativo impede
-o salvamento. A conferência usa a chamada de revisão existente; não há etapa
-extra de IA. Os testes de integração ficam em `AssessmentScopeTest.php`.
+o salvamento. O fluxo normal usa a chamada de revisão existente. Falhas podem
+acionar a recuperação limitada descrita abaixo. Os testes de integração ficam
+em `AssessmentScopeTest.php` e `GroqRecoveryTest.php`.
 
-Laravel envia matéria, tópicos, distribuição e perfil pedagógico, sem nome/e-mail do aluno. Gemini e Groq recebem as mesmas instruções/contexto; não há transferência de raciocínio interno. Falhas de rede, timeout e certos erros HTTP do Gemini acionam uma tentativa da etapa na Groq. Se a conferência falhar, a reserva recebe as questões prontas, sem regenerá-las. Recusas e respostas truncadas são informadas ao professor.
+Laravel envia matéria, tópicos, distribuição e perfil pedagógico, sem nome/e-mail do aluno. Gemini e Groq recebem as mesmas instruções/contexto; não há transferência de raciocínio interno. Falhas de rede, timeout, HTTP 400/401/403/404/408/429/5xx, JSON inválido, resposta vazia e truncamento do Gemini acionam uma tentativa da etapa no Groq, quando configurado. Recusas explícitas de segurança não são encaminhadas.
+
+`ExamReview` exige um contrato estruturado nos dois provedores e valida os tipos e as posições das questões. Campos ausentes não equivalem a reprovação pedagógica. Uma revisão incompleta permite repetir somente o parecer no Groq. Conteúdo reprovado ou estrutura inválida permitem uma regeneração completa no Groq, seguida de todas as validações e de nova revisão. Matéria, tópicos, fontes, perfil, instruções e distribuição são preservados. A recuperação não aprova automaticamente a prova.
+
+O prazo compartilhado das chamadas é de 110 segundos por prova; nenhuma recuperação começa sem tempo restante. O fluxo normal mantém duas chamadas, enquanto a recuperação pode acrescentar chamadas, além do reparo estrutural já existente. Os eventos `ai_fallback`, `ai_review_recovery` e `ai_review_rejected` registram etapa e motivo sem o conteúdo dos alunos. Pesquisa externa continua usando seu serviço próprio, antes da geração; a reserva não substitui essa pesquisa. Veja [diagnóstico e testes da recuperação](relatorios/2026-12-05-recuperacao-groq.md).
 
 Formato, distribuição, duplicatas e pertinência são validados antes de salvar o rascunho. A aprovação humana permanece obrigatória. Lotes avançam no worker mesmo sem navegador aberto; uma reserva temporária evita etapas concorrentes e o agendador retoma interrupções. Cabeçalhos PDF usam cache privado de cinco minutos. Exportações prontas ficam em armazenamento privado por versão, com preparação antecipada na fila `documents`; veja [PDF e arquivos](PDF-E-ARQUIVOS.md).
 

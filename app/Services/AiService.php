@@ -17,6 +17,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 class AiService
@@ -75,6 +76,13 @@ class AiService
                 'profile' => array_intersect_key($exam->profile_snapshot, array_flip(['difficulties', 'criteria', 'level'])),
                 'reference' => mb_substr($reference, 0, 60000), 'exclude' => array_slice($exclude, -100)];
             $provider = config('provaai.provider') === 'mistral' ? 'mistral' : (config('provaai.gemini_key') ? 'gemini' : 'groq');
+            $canRecover = $provider === 'gemini' && (bool) config('provaai.groq_key');
+            // Compartilha o prazo entre geração, correções e revisão; reserva tempo para salvar e conferir matemática.
+            $ask = function (string $stage, array $input, ?int $limit = null) use (&$provider, $userId, $started): array {
+                $remaining = $this->remainingBudget($started);
+                if ($remaining < 1) throw new RuntimeException('O prazo de geração terminou. O rascunho foi preservado; tente novamente.');
+                return $this->ask($provider, $stage, $input, $userId, min($limit ?? $remaining, $remaining));
+            };
             $sources = $exam->source_snapshot;
             $research = null;
             if ($sources) {
@@ -88,74 +96,93 @@ class AiService
                     $context['reference'] = '';
                 }
             }
-            $reportStage?->__invoke('generating');
-            $raw = $this->ask($provider, 'generation', $context, $userId);
-            $contract = app(GeneratedExamContent::class);
-            $distributionRepaired = false;
-            // Recupera uma resposta com total/tipos incorretos antes da validação final.
-            // Regera a prova inteira para não perder assuntos ao simplesmente cortar o excedente.
-            // O prazo curto e uma única recuperação evitam multiplicar chamadas em lotes grandes.
-            if (!$contract->matchesDistribution($raw, $exam->question_count, $objective)
-                && (hrtime(true) - $started) / 1e9 < 20) {
-                $distributionRepaired = true;
-                $repair = $context;
-                $repair['generation_feedback'] = 'A resposta anterior não respeitou a quantidade ou os tipos. Gere novamente UMA única prova completa, com exatamente '
-                    .$exam->question_count.' questões no total: '.$objective.' objetivas e '.($exam->question_count - $objective)
-                    .' discursivas. As duas quantidades somam o total; não gere uma prova por tipo. Preserve todos os conteúdos e regras do pedido.';
-                $raw = $this->ask($provider, 'generation', $repair, $userId, 20);
-            }
-            $repeated = $contract->repeatedOptionPositions($raw);
-            // Uma única recuperação curta substitui somente as questões defeituosas desta geração.
-            // Não inventa alternativas ou respostas, nem aproveita questões de outra prova.
-            // Se o pedido inicial já demorou, preserva o limite da fila e deixa a validação explicar a falha.
-            if (!$distributionRepaired && $repeated && (hrtime(true) - $started) / 1e9 < 20) {
-                $repair = $context;
-                $repair['count'] = count($repeated);
-                $repair['distribution'] = ['objective' => count($repeated), 'essay' => 0];
-                $repair['exclude'] = array_values(array_unique([...$context['exclude'],
-                    ...array_filter(array_column($raw['questions'], 'statement'), 'is_string')]));
-                $repair['generation_feedback'] = 'Substitua questões que vieram com alternativas repetidas. Crie questões novas com quatro alternativas distintas, apenas uma correta e answerIndex válido. Não repita os enunciados de exclude.';
-                $replacement = $contract->prepare($this->ask($provider, 'generation', $repair, $userId, 12));
-                app(ExamValidator::class)->validate($replacement, count($repeated), count($repeated));
-                foreach ($repeated as $index => $position) {
-                    // A substituição não deve redistribuir a pontuação das demais questões.
-                    $replacement['questions'][$index]['points'] = $raw['questions'][$position]['points'] ?? null;
-                    $raw['questions'][$position] = $replacement['questions'][$index];
+            $regenerated = false;
+            $reviewRetried = false;
+            while (true) {
+                try {
+                    $reportStage?->__invoke('generating');
+                    $raw = $ask('generation', $context);
+                    $contract = app(GeneratedExamContent::class);
+                    $distributionRepaired = false;
+                    // Recupera uma resposta com total/tipos incorretos antes da validação final.
+                    // Regera a prova inteira para não perder assuntos ao simplesmente cortar o excedente.
+                    // O prazo curto e uma única recuperação evitam multiplicar chamadas em lotes grandes.
+                    if (!$regenerated && !$contract->matchesDistribution($raw, $exam->question_count, $objective)
+                        && (hrtime(true) - $started) / 1e9 < 20) {
+                        $distributionRepaired = true;
+                        $repair = $context;
+                        $repair['generation_feedback'] = 'A resposta anterior não respeitou a quantidade ou os tipos. Gere novamente UMA única prova completa, com exatamente '
+                            .$exam->question_count.' questões no total: '.$objective.' objetivas e '.($exam->question_count - $objective)
+                            .' discursivas. As duas quantidades somam o total; não gere uma prova por tipo. Preserve todos os conteúdos e regras do pedido.';
+                        $raw = $ask('generation', $repair, 20);
+                    }
+                    $repeated = $contract->repeatedOptionPositions($raw);
+                    // Uma única recuperação curta substitui somente as questões defeituosas desta geração.
+                    // Não inventa alternativas ou respostas, nem aproveita questões de outra prova.
+                    // Se o pedido inicial já demorou, preserva o limite da fila e deixa a validação explicar a falha.
+                    if (!$regenerated && !$distributionRepaired && $repeated && (hrtime(true) - $started) / 1e9 < 20) {
+                        $repair = $context;
+                        $repair['count'] = count($repeated);
+                        $repair['distribution'] = ['objective' => count($repeated), 'essay' => 0];
+                        $repair['exclude'] = array_values(array_unique([...$context['exclude'],
+                            ...array_filter(array_column($raw['questions'], 'statement'), 'is_string')]));
+                        $repair['generation_feedback'] = 'Substitua questões que vieram com alternativas repetidas. Crie questões novas com quatro alternativas distintas, apenas uma correta e answerIndex válido. Não repita os enunciados de exclude.';
+                        $replacement = $contract->prepare($ask('generation', $repair, 12));
+                        app(ExamValidator::class)->validate($replacement, count($repeated), count($repeated));
+                        foreach ($repeated as $index => $position) {
+                            // A substituição não deve redistribuir a pontuação das demais questões.
+                            $replacement['questions'][$index]['points'] = $raw['questions'][$position]['points'] ?? null;
+                            $raw['questions'][$position] = $replacement['questions'][$index];
+                        }
+                    }
+                    $content = $contract->prepare($raw);
+                    $instructions = trim($exam->content['instructions'] ?? '');
+                    if ($instructions !== '' && $instructions !== 'Leia com atenção.') {
+                        $content['instructions'] = $instructions;
+                    }
+                    $validator = app(ExamValidator::class);
+                    $validator->validate($content, $exam->question_count, $objective);
+                    $seen = array_flip(array_map($validator->normalize(...), $exclude));
+                    foreach ($content['questions'] as $q) {
+                        if (isset($seen[$validator->normalize($q['statement'])])) {
+                            $validator->fail('Foram detectadas questões repetidas em outra prova.');
+                        }
+                    }
+                    $reportStage?->__invoke('reviewing');
+                    // A segunda chamada confere matéria e tópicos. Ela não aprova a prova para download.
+                    $reviewContext = ['subject' => $exam->subject, 'topics' => $exam->topics, 'education_level' => $grade,
+                        'instructions' => $content['instructions'], 'questions' => $content['questions']];
+                    // O perfil é evidência para detectar desvio, nunca uma segunda fonte de conteúdo.
+                    $auditProfile = trim($context['profile']['difficulties'] ?? '') !== '' || trim($context['profile']['criteria'] ?? '') !== '';
+                    if ($auditProfile) $reviewContext['adaptation_profile'] = $context['profile'];
+                    if ($sources) $reviewContext['sources'] = $sources;
+                    if ($research) $reviewContext['external_research'] = $research['text'];
+                    $review = $ask('review', $reviewContext);
+                    $reviewContract = app(ExamReview::class);
+                    $result = $reviewContract->result($review, $reviewContext);
+                    if ($result === 'incomplete' && $canRecover && !$regenerated && !$reviewRetried && $this->remainingBudget($started) >= 5) {
+                        $reviewRetried = true;
+                        $provider = 'groq';
+                        Log::info('ai_review_recovery', ['reason' => 'incomplete', 'action' => 'review', 'provider' => 'groq']);
+                        // Repete só o parecer, com as mesmas questões e fontes. Não transforma campos ausentes em aprovação.
+                        $review = $ask('review', $reviewContext);
+                        $result = $reviewContract->result($review, $reviewContext);
+                    }
+                    if ($result === 'approved') break;
+                    if ($result === 'incomplete' || !$canRecover || $regenerated || $this->remainingBudget($started) < 15) {
+                        Log::warning('ai_review_rejected', ['reason' => $result, 'provider' => $provider, 'regenerated' => $regenerated]);
+                        throw new RuntimeException($reviewContract->message($result));
+                    }
+                    $context['generation_feedback'] = 'A revisão rejeitou a prova anterior ('.$result.'). Gere uma nova prova completa seguindo estritamente matéria, tópicos, cobertura e fontes permitidas. O perfil só adapta o apoio. Preserve a distribuição exigida.';
+                } catch (ValidationException $error) {
+                    if (!$canRecover || $regenerated || $this->remainingBudget($started) < 15) throw $error;
+                    $context['generation_feedback'] = 'A prova anterior falhou na validação de estrutura, distribuição, alternativas ou repetição. Gere uma nova prova completa com o total e os tipos exatos, quatro alternativas distintas e gabaritos coerentes. Preserve os conteúdos e as fontes.';
                 }
-            }
-            $content = $contract->prepare($raw);
-            $instructions = trim($exam->content['instructions'] ?? '');
-            if ($instructions !== '' && $instructions !== 'Leia com atenção.') {
-                $content['instructions'] = $instructions;
-            }
-            $validator = app(ExamValidator::class);
-            $validator->validate($content, $exam->question_count, $objective);
-            $seen = array_flip(array_map($validator->normalize(...), $exclude));
-            foreach ($content['questions'] as $q) {
-                if (isset($seen[$validator->normalize($q['statement'])])) {
-                    $validator->fail('Foram detectadas questões repetidas em outra prova.');
-                }
-            }
-            $reportStage?->__invoke('reviewing');
-            // A segunda chamada confere matéria e tópicos. Ela não aprova a prova para download.
-            $reviewContext = ['subject' => $exam->subject, 'topics' => $exam->topics, 'education_level' => $grade,
-                'instructions' => $content['instructions'], 'questions' => $content['questions']];
-            // O perfil é evidência para detectar desvio, nunca uma segunda fonte de conteúdo.
-            $auditProfile = trim($context['profile']['difficulties'] ?? '') !== '' || trim($context['profile']['criteria'] ?? '') !== '';
-            if ($auditProfile) $reviewContext['adaptation_profile'] = $context['profile'];
-            if ($sources) $reviewContext['sources'] = $sources;
-            if ($research) $reviewContext['external_research'] = $research['text'];
-            $review = $this->ask($provider, 'review', $reviewContext, $userId);
-            if (($review['aligned'] ?? null) !== true || ! isset($review['offTopicQuestions'],$review['missingTopics']) || $review['offTopicQuestions'] !== [] || $review['missingTopics'] !== []) {
-                throw new RuntimeException('A conferência não confirmou a matéria e os conteúdos. O rascunho foi preservado.');
-            }
-            if ($auditProfile && (($review['profileScopePreserved'] ?? null) !== true || ($review['offProfileScopeQuestions'] ?? null) !== [])) {
-                throw new RuntimeException('A conferência não confirmou que a prova segue os conteúdos sem desvio pelo perfil do aluno. O rascunho foi preservado. Confira os tópicos e tente novamente.');
+                $regenerated = true;
+                $provider = 'groq';
+                Log::info('ai_review_recovery', ['action' => 'regenerate', 'provider' => 'groq']);
             }
             $content['objectiveCount'] = $objective;
-            if ($sources && empty($sources['allow_external']) && (($review['sourcesGrounded'] ?? null) !== true || ($review['offSourceQuestions'] ?? null) !== [])) {
-                throw new RuntimeException('A conferência encontrou conteúdo sem apoio nos anexos. O rascunho foi preservado. Confira os materiais e os tópicos solicitados.');
-            }
             $content = app(MathVerificationService::class)->verify($exam->subject, $content);
             $exam->content = $content;
             $exam->external_research = $research;
@@ -166,6 +193,11 @@ class AiService
         } finally {
             $lock->release();
         }
+    }
+
+    protected function remainingBudget(int $started): int
+    {
+        return max(0, (int) floor(110 - (hrtime(true) - $started) / 1e9));
     }
 
     /** Executa geração ou revisão com prazos próprios e fallback de Gemini para Groq quando configurado. */
@@ -184,9 +216,9 @@ class AiService
                     if ($timeoutLimit !== null) $budget = min($budget, $timeoutLimit);
                     $model = config('provaai.gemini_model');
                     $generationConfig = ['responseMimeType' => 'application/json', 'maxOutputTokens' => $review ? 2048 : 12000, 'temperature' => $review ? 0 : .7];
-                    if (! $review) {
-                        $generationConfig['responseJsonSchema'] = app(GeneratedExamContent::class)->geminiSchema($context['count'], $context['distribution']['objective']);
-                    }
+                    $generationConfig['responseJsonSchema'] = $review
+                        ? app(ExamReview::class)->schema($context)
+                        : app(GeneratedExamContent::class)->geminiSchema($context['count'], $context['distribution']['objective']);
                     $send = fn (int $timeout) => app(AiUsage::class)->request($userId, 'gemini', $model, $stage, fn () => Http::connectTimeout(min(8, $timeout))->timeout($timeout)->withHeaders(['x-goog-api-key' => config('provaai.gemini_key')])
                         ->post('https://generativelanguage.googleapis.com/v1beta/models/'.rawurlencode($model).':generateContent', [
                             'systemInstruction' => ['parts' => [['text' => $instruction]]], 'contents' => [['parts' => [['text' => json_encode($context, JSON_UNESCAPED_UNICODE)]]]],
@@ -196,7 +228,7 @@ class AiService
                     $response = app(GeminiRetry::class)->send($send, $budget, $stage, $hasFallback ? 1 : 3);
                     if (! $response->successful()) {
                         Log::warning('gemini_request_failed', ['stage' => $stage, 'model' => $model, 'status' => $response->status()]);
-                        if ($hasFallback && (in_array($response->status(), [401, 403, 404, 408, 429]) || $response->serverError())) {
+                        if ($hasFallback && (in_array($response->status(), [400, 401, 403, 404, 408, 429]) || $response->serverError())) {
                             throw new ConnectionException('Gemini indisponível');
                         }
                         throw new RuntimeException(match ($response->status()) {
@@ -209,9 +241,10 @@ class AiService
                     }
                     $payload = $response->json();
                     $candidate = $payload['candidates'][0] ?? [];
-                    if (isset($payload['promptFeedback']['blockReason']) || ($candidate['finishReason'] ?? 'STOP') !== 'STOP') {
+                    if (isset($payload['promptFeedback']['blockReason']) || !in_array($candidate['finishReason'] ?? 'STOP', ['STOP', 'MAX_TOKENS'], true)) {
                         throw new RuntimeException('O Gemini interrompeu a resposta. Revise o pedido ou reduza a quantidade de questões.');
                     }
+                    if (($candidate['finishReason'] ?? 'STOP') === 'MAX_TOKENS') throw new AiResponseException('O Gemini retornou uma resposta truncada. O rascunho foi preservado.');
                     $text = '';
                     foreach ($candidate['content']['parts'] ?? [] as $p) {
                         if (empty($p['thought'])) {
@@ -220,13 +253,15 @@ class AiService
                     }
 
                     return $this->decode($text);
-                } catch (ConnectionException $e) {
+                } catch (ConnectionException|AiResponseException $e) {
                     if (! $hasFallback) {
+                        if ($e instanceof AiResponseException) throw $e;
                         throw new RuntimeException('O Gemini demorou demais ou está indisponível.');
                     }
                     // A troca vale também para as próximas etapas desta geração, pois provider é passado por referência.
                     $provider = 'groq';
-                    Log::info('ai_fallback', ['from' => 'gemini', 'to' => 'groq', 'stage' => $stage]);
+                    Log::info('ai_fallback', ['from' => 'gemini', 'to' => 'groq', 'stage' => $stage,
+                        'reason' => $e instanceof AiResponseException ? 'invalid_response' : 'request_failed']);
                 }
             }
             $groq = $provider === 'groq';
@@ -239,10 +274,11 @@ class AiService
             if ($groq) {
                 // JSON válido sozinho não limita a quantidade: o modelo configurado oferece
                 // saída estruturada estrita. A validação local continua obrigatória após a resposta.
-                if (!$review && in_array($body['model'], ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], true)) {
+                if (in_array($body['model'], ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], true)) {
                     $body['response_format'] = ['type' => 'json_schema', 'json_schema' => [
-                        'name' => 'prova', 'strict' => true,
-                        'schema' => app(GeneratedExamContent::class)->schema($context['count'], $context['distribution']['objective']),
+                        'name' => $review ? 'revisao' : 'prova', 'strict' => true,
+                        'schema' => $review ? app(ExamReview::class)->schema($context)
+                            : app(GeneratedExamContent::class)->schema($context['count'], $context['distribution']['objective']),
                     ]];
                 }
                 $body += ['reasoning_effort' => 'low', 'include_reasoning' => false, 'max_completion_tokens' => $review ? 2048 : 6000];
@@ -252,7 +288,7 @@ class AiService
             $timeout = $review ? 15 : 40;
             if ($timeoutLimit !== null) {
                 $timeout = min($timeout, (int) floor($timeoutLimit - (microtime(true) - $start)));
-                if ($timeout < 1) throw new RuntimeException('O prazo de correção das alternativas terminou. O rascunho foi preservado.');
+                if ($timeout < 1) throw new RuntimeException('O prazo desta etapa terminou. O rascunho foi preservado; tente novamente.');
             }
             $response = app(AiUsage::class)->request($userId, $provider, $body['model'], $stage, fn () => Http::withToken($key)->connectTimeout(min(8, $timeout))->timeout($timeout)->post($groq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.mistral.ai/v1/chat/completions', $body));
             if (! $response->successful()) {
@@ -277,12 +313,12 @@ class AiService
         try {
             $value = json_decode($text, true, 64, JSON_THROW_ON_ERROR);
         } catch (\Throwable) {
-            throw new RuntimeException('A IA retornou conteúdo inválido. Tente novamente.');
+            throw new AiResponseException('A IA retornou conteúdo inválido. Tente novamente.');
         }
-        if (! is_array($value)) {
-            throw new RuntimeException('Resposta inválida da IA.');
+        if (! is_array($value) || array_is_list($value)) {
+            throw new AiResponseException('Resposta inválida da IA.');
         }
 
-return $value;
+        return $value;
     }
 }

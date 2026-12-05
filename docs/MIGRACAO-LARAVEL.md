@@ -10,6 +10,25 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 05/12/2026 — Recuperação da geração e revisão com Groq
+
+Separadas respostas de revisão incompletas de reprovações por conteúdo. Gemini
+e Groq passam a receber um contrato explícito da revisão. Falhas técnicas,
+JSON inválido e truncamento do Gemini acionam a reserva configurada. Uma revisão
+incompleta repete só o parecer; reprovação ou estrutura inválida permitem uma
+nova prova no Groq, com nova conferência e preservação do pedido original.
+As tentativas compartilham um prazo e não liberam conteúdo sem validação.
+Incluídos testes de lote com 30 alunos, falha dos dois provedores, ausência de
+chave e esgotamento do prazo. Suíte completa: 173 testes e 3.028 verificações
+aprovados, com HTTP simulado. Alteração local, sem commit ou publicação.
+[Relatório e limites da validação](relatorios/2026-12-05-recuperacao-groq.md).
+
+Conferência posterior na AWS: chave Groq carregada e válida em duas chamadas
+reais com dados fictícios (geração e revisão, ambas HTTP 200); worker em
+execução. Os logs registram troca Gemini → Groq após HTTP 503. O contrato novo
+`ExamReview` ainda não existe na imagem de produção. Nenhum deploy, reinício
+ou mudança de configuração foi realizado nessa inspeção.
+
 ### 03/12/2026 — Prioridade dos conteúdos na geração
 
 Reforçada a separação entre assuntos da avaliação e adaptações pedagógicas.
