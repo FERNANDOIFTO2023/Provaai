@@ -11,6 +11,7 @@ namespace App\Jobs;
 
 use App\Services\AiService;
 use App\Services\BatchService;
+use App\Services\AiDeferred;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Validation\ValidationException;
@@ -36,7 +37,10 @@ class GenerateBatchStep implements ShouldQueue
         $failure = null;
         try {
             $ai->generate($this->userId, $step['id'], fn (string $stage) =>
-                $batches->setStage($this->userId, $this->batchId, $step['lease'], $stage));
+                $batches->setStage($this->userId, $this->batchId, $step['lease'], $stage), $this->batchId);
+        } catch (AiDeferred $e) {
+            $batches->defer($this->userId, $this->batchId, $step['lease'], $e->seconds, $e->stage);
+            return;
         } catch (\Throwable $e) {
             $error = $e instanceof ValidationException ? collect($e->errors())->flatten()->first() : $e->getMessage();
             $failure = $e;

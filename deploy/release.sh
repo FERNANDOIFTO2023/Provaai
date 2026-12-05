@@ -10,6 +10,8 @@ branch=${PROVAAI_BRANCH:-main}
 git check-ref-format --branch "$branch" >/dev/null
 git fetch --quiet origin "refs/heads/$branch"
 revision=$(git rev-parse FETCH_HEAD)
+# Uma publicação manual pode antecipar alterações locais. Um novo commit retoma o fluxo normal.
+if [[ "${PROVAAI_MANUAL_BASE:-}" == "$revision" ]]; then exit 0; fi
 git cat-file -e "$revision:deploy/release.sh" 2>/dev/null || exit 0
 compose=(docker compose --env-file .env.production)
 container=$("${compose[@]}" ps -aq app)

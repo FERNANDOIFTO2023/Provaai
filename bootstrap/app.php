@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: ['api/local-ai/claim', 'api/local-ai/*/complete', 'api/local-ai/*/fail']);
         $middleware->prepend(\App\Http\Middleware\MeasureExport::class);
         $middleware->convertEmptyStringsToNull(except: [fn (Request $request) => $request->is('api/*')]);
     })

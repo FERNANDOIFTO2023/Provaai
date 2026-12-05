@@ -66,3 +66,10 @@ Route::middleware('auth')->group(function () {
         return response()->noContent(202);
     });
 });
+
+// Conector de infraestrutura: token exclusivo, sem usar a sessao de professores.
+Route::prefix('api/local-ai')->middleware(['throttle:120,1', \App\Http\Middleware\LocalAiWorker::class])->group(function () {
+    Route::post('claim', [\App\Http\Controllers\LocalAiWorkerController::class, 'claim']);
+    Route::post('{id}/complete', [\App\Http\Controllers\LocalAiWorkerController::class, 'complete'])->whereUuid('id');
+    Route::post('{id}/fail', [\App\Http\Controllers\LocalAiWorkerController::class, 'fail'])->whereUuid('id');
+});

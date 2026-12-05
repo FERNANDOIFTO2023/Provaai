@@ -8,7 +8,7 @@ import { apiFetch } from '@/lib/api-client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiClient } from '@/lib/api-client';
 
-type Batch = {batch_id:string;title:string;exam_ids:string[];completed:number;failed:number;last_error:string|null;lease_until:string|null;stage:'generating'|'reviewing'|null};
+type Batch = {batch_id:string;title:string;exam_ids:string[];completed:number;failed:number;last_error:string|null;lease_until:string|null;stage:'generating'|'reviewing'|'waiting_provider'|'waiting_local'|'continuing'|null};
 
 export function useExamBatch(userId: string | undefined, onProgress: () => Promise<void>) {
   const [batch,setBatch] = useState<Batch|null>(null);
@@ -64,7 +64,10 @@ export function useExamBatch(userId: string | undefined, onProgress: () => Promi
   if (batch && running) {
     const total = batch.exam_ids.length;
     const steps = batch.stage === 'reviewing' ? 2 : batch.stage === 'generating' ? 1 : 0;
-    const phase = ['Aguardando o preparo', 'Gerando as questões', 'Conferindo matéria e conteúdo'][steps];
+    const phase = batch.stage === 'waiting_provider' ? 'Aguardando a cota da IA · retomada automática'
+      : batch.stage === 'waiting_local' ? 'Aguardando a IA de reserva · retomada automática'
+      : batch.stage === 'continuing' ? 'Continuando a preparação · partes já recebidas preservadas'
+      : ['Aguardando o preparo', 'Gerando as questões', 'Conferindo matéria e conteúdo'][steps];
     progress = {
       percent: Math.floor(100 * (3 * batch.completed + steps) / (3 * total)),
       label: total === 1 ? phase : `Prova ${batch.completed + 1} de ${total} · ${phase}`,

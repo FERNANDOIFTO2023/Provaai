@@ -244,7 +244,7 @@ class GroqRecoveryTest extends TestCase
         $this->assertSame([], $exam->fresh()->content['questions']);
     }
 
-    public function test_unavailable_providers_finish_the_queue_without_saving_or_looping(): void
+    public function test_rate_limit_postpones_the_same_exam_without_counting_failure(): void
     {
         $exam = $this->exam();
         Queue::fake();
@@ -252,10 +252,11 @@ class GroqRecoveryTest extends TestCase
         Http::fake(fn ($request) => Http::response([], str_contains($request->url(), 'groq.com') ? 429 : 503));
         (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
         $batch = ExamBatch::findOrFail($exam->user_id);
-        $this->assertSame(1, $batch->completed);
-        $this->assertSame(1, $batch->failed);
-        $this->assertNull($batch->lease_until);
-        $this->assertFalse(app(BatchService::class)->running($exam->user_id));
+        $this->assertSame(0, $batch->completed);
+        $this->assertSame(0, $batch->failed);
+        $this->assertTrue($batch->lease_until->isFuture());
+        $this->assertSame('waiting_provider', $batch->stage);
+        $this->assertTrue(app(BatchService::class)->running($exam->user_id));
         $this->assertSame([], $exam->fresh()->content['questions']);
         Http::assertSentCount(2);
     }

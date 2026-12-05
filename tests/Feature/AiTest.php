@@ -50,7 +50,7 @@ class AiTest extends TestCase
 
     public function test_repeated_options_are_replaced_once_and_all_ten_questions_are_reviewed(): void
     {
-        config(['provaai.gemini_key' => null, 'provaai.groq_key' => 'test']);
+        config(['provaai.gemini_key' => 'test', 'provaai.groq_key' => null]);
         $exam = $this->exam();
         $sources = ['allow_external' => false, 'materials' => [['text' => 'Material fictício de fotossíntese.']]];
         $exam->forceFill(['question_count' => 10, 'content' => ['instructions' => 'Instrução do professor.', 'questions' => [], 'objectiveCount' => 10], 'source_snapshot' => $sources])->save();
@@ -61,7 +61,7 @@ class AiTest extends TestCase
         $questions[7]['options'][2] = 'vento';
         $calls = 0;
         Http::fake(function ($request) use (&$calls, $questions, $sources) {
-            $ctx = json_decode($request['messages'][1]['content'], true);
+            $ctx = json_decode($request['contents'][0]['parts'][0]['text'], true);
             $this->assertSame($sources, $ctx['sources']);
             $this->assertStringNotContainsString('PRIVATE NAME', $request->body());
             $calls++;
@@ -83,7 +83,7 @@ class AiTest extends TestCase
                 $this->assertSame('Instrução do professor.', $ctx['instructions']);
                 $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []];
             }
-            return Http::response(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => json_encode($result)]]]]);
+            return Http::response(['candidates' => [['content' => ['parts' => [['text' => json_encode($result)]]]]]]);
         });
         $saved = app(AiService::class)->generate($exam->user_id, $exam->id);
         $this->assertCount(10, $saved->content['questions']);

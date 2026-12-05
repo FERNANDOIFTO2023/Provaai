@@ -110,20 +110,22 @@ class ImportedStudentGenerationTest extends TestCase
                 $this->assertSame($mode === 'external', $context['sources']['allow_external']);
             }
             if (isset($context['questions'])) {
-                $this->assertCount(10, $context['questions']);
+                $this->assertCount(($context['review_scope'] ?? '') === 'question_slice' ? 5 : 10, $context['questions']);
                 $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => []];
             } else {
                 $generationCalls++;
                 $this->assertSame($purpose === 'recovery' ? 'Prova individual' : 'Prova coletiva', $context['purpose']);
                 $this->assertSame(['difficulties' => 'Leitura', 'criteria' => 'Critério específico do destino', 'level' => 'Intermediário'], $context['profile']);
-                $this->assertSame(['objective' => 5, 'essay' => 5], $context['distribution']);
-                $this->assertSame(10, $context['count']);
-                $this->assertSame([], $context['exclude']);
+                $this->assertSame(isset($context['exam_part']) ? 5 : 10, $context['count']);
+                $this->assertSame($context['count'], array_sum($context['distribution']));
+                $first = $context['exam_part']['first_question'] ?? 1;
+                $this->assertCount($first - 1, $context['exclude']);
                 if ($mode === 'external') $this->assertSame('Pesquisa autorizada no destino', $context['external_research']);
                 $questions = [];
-                for ($i = 1; $i <= 10; $i++) {
-                    $questions[] = ['type' => $i <= 5 ? 'objective' : 'essay', 'statement' => "Questão nova de fotossíntese número $i",
-                        'options' => $i <= 5 ? ['Luz', 'Vento', 'Rocha', 'Areia'] : [], 'answer' => 'Luz',
+                for ($i = 1; $i <= $context['count']; $i++) {
+                    $number = $first + $i - 1;
+                    $questions[] = ['type' => $i <= $context['distribution']['objective'] ? 'objective' : 'essay', 'statement' => "Questão nova de fotossíntese número $number",
+                        'options' => $i <= $context['distribution']['objective'] ? ['Luz', 'Vento', 'Rocha', 'Areia'] : [], 'answer' => 'Luz',
                         'objective' => 'Compreender fotossíntese', 'points' => 1];
                 }
                 $result = ['instructions' => 'Responda.', 'questions' => $questions];
@@ -147,8 +149,8 @@ class ImportedStudentGenerationTest extends TestCase
         $this->assertCount(10, $exam->fresh()->content['questions']);
         $this->assertSame('draft', $exam->fresh()->status);
         $this->assertSame($purpose, $exam->fresh()->purpose);
-        $this->assertSame(1, $generationCalls);
-        Http::assertSentCount(2);
+        $this->assertSame($provider === 'groq' ? 2 : 1, $generationCalls);
+        Http::assertSentCount($provider === 'groq' ? 5 : 2);
         $this->assertSame($originalExam, $oldExam->fresh()->toArray());
         $this->assertSame($originalStudent, $student->fresh()->toArray());
     }

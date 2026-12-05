@@ -75,21 +75,22 @@ class LargeExamGenerationTest extends TestCase
         Http::fake(function ($request) use (&$generated, $overflow) {
             $context = json_decode($request['messages'][1]['content'], true);
             if (isset($context['questions'])) {
-                $this->assertCount(30, $context['questions']);
+                $this->assertCount($context['review_scope'] === 'coverage' ? 30 : 5, $context['questions']);
                 return $this->response($this->review());
             }
-            $this->assertSame(30, $context['count']);
-            $this->assertSame(['objective' => 15, 'essay' => 15], $context['distribution']);
-            $this->assertSame('json_schema', $request['response_format']['type']);
-            $this->assertTrue($request['response_format']['json_schema']['strict']);
-            $schema = $request['response_format']['json_schema']['schema']['properties']['questions'];
-            $this->assertSame(30, $schema['minItems']);
-            $this->assertSame(30, $schema['maxItems']);
-            $this->assertSame(6000, $request['max_completion_tokens']);
-            if ($overflow && !isset($context['generation_feedback'])) {
-                return $this->response($this->content(31, 'Excedente não salvo'));
+            $this->assertSame(5, $context['count']);
+            $this->assertSame(5, array_sum($context['distribution']));
+            $this->assertSame(30, $context['exam_part']['total_questions']);
+            $this->assertLessThanOrEqual(4000, $request['max_completion_tokens']);
+            if ($request['response_format']['type'] === 'json_schema') {
+                $this->assertTrue($request['response_format']['json_schema']['strict']);
+                $schema = $request['response_format']['json_schema']['schema']['properties']['questions'];
+                $this->assertSame(5, $schema['minItems']);
+                $this->assertSame(5, $schema['maxItems']);
+                if ($overflow) return Http::response(['error' => ['code' => 'json_validate_failed',
+                    'message' => 'Generated JSON does not match expected schema: got 6 want 5']], 400);
             }
-            return $this->response($this->content(30, 'Avaliação '.(++$generated)));
+            return $this->response($this->content(5, 'Avaliação '.(++$generated), $context['distribution']['objective']));
         });
         for ($i = 0; $i < 30; $i++) {
             (new GenerateBatchStep($user->id, $batchId))->handle(app(BatchService::class), app(AiService::class));
@@ -106,7 +107,7 @@ class LargeExamGenerationTest extends TestCase
             array_push($statements, ...array_column($exam->content['questions'], 'statement'));
         }
         $this->assertCount(900, array_unique($statements));
-        Http::assertSentCount($overflow ? 90 : 60);
+        Http::assertSentCount($overflow ? 570 : 390);
     }
 
     public static function incorrectDistributions(): array
@@ -168,31 +169,28 @@ class LargeExamGenerationTest extends TestCase
                 $calls++;
                 if ($calls === 1) return $this->response($this->content($count, 'Resposta inválida', $objective));
                 if ($calls === 2) {
-                    $this->assertSame(30, $context['count']);
-                    $this->assertSame(['objective' => 15, 'essay' => 15], $context['distribution']);
+                    $this->assertSame(5, $context['count']);
                     $this->assertArrayHasKey('generation_feedback', $context);
-                    return $this->response($this->content(30, 'Nova resposta completa'));
                 }
-                $this->assertCount(30, $context['questions']);
-                $this->assertStringStartsWith('Nova resposta completa', $context['questions'][0]['statement']);
-                return $this->response($this->review());
+                return $this->response(isset($context['questions']) ? $this->review()
+                    : $this->content($context['count'], 'Nova resposta completa '.$calls, $context['distribution']['objective']));
             });
             $saved = app(AiService::class)->generate($exam->user_id, $exam->id);
             $this->assertCount(30, $saved->content['questions']);
-            Http::assertSentCount(3);
+            Http::assertSentCount(14);
     }
 
     public function test_recovery_still_rejects_off_topic_questions(): void
     {
         [, , $exam] = $this->batch();
         $calls = 0;
-        Http::fake(function () use (&$calls) {
+        Http::fake(function ($request) use (&$calls) {
             $calls++;
-            return $this->response(match ($calls) {
-                1 => $this->content(31, 'Excesso'),
-                2 => $this->content(30, 'Nova resposta'),
-                default => array_replace($this->review(), ['aligned' => false, 'offTopicQuestions' => [1]]),
-            });
+            $context = json_decode($request['messages'][1]['content'], true);
+            if ($calls === 1) return $this->response($this->content(31, 'Excesso'));
+            return $this->response(isset($context['questions'])
+                ? array_replace($this->review(), ['aligned' => false, 'offTopicQuestions' => [1]])
+                : $this->content($context['count'], 'Nova resposta '.$calls, $context['distribution']['objective']));
         });
         try {
             app(AiService::class)->generate($exam->user_id, $exam->id);
@@ -200,7 +198,7 @@ class LargeExamGenerationTest extends TestCase
         } catch (\RuntimeException $e) {
             $this->assertStringContainsString('conferência', $e->getMessage());
         }
-        Http::assertSentCount(3);
+        Http::assertSentCount(13);
         $this->assertSame([], $exam->fresh()->content['questions']);
     }
 
@@ -212,7 +210,7 @@ class LargeExamGenerationTest extends TestCase
             $calls++;
             if ($calls <= 2) return $this->response($this->content(31, 'Falha persistente'));
             $context = json_decode($request['messages'][1]['content'], true);
-            return $this->response(isset($context['questions']) ? $this->review() : $this->content(30, 'Prova '.$calls));
+            return $this->response(isset($context['questions']) ? $this->review() : $this->content($context['count'], 'Prova '.$calls, $context['distribution']['objective']));
         });
         for ($i = 0; $i < 3; $i++) {
             (new GenerateBatchStep($user->id, $batchId))->handle(app(BatchService::class), app(AiService::class));
@@ -223,7 +221,7 @@ class LargeExamGenerationTest extends TestCase
         $this->assertFalse(app(BatchService::class)->running($user->id));
         $counts = Exam::where('user_id', $user->id)->get()->map(fn ($exam) => count($exam->content['questions']))->sort()->values()->all();
         $this->assertSame([0, 30, 30], $counts);
-        Http::assertSentCount(6);
+        Http::assertSentCount(28);
     }
 
     public function test_repeated_invalid_count_has_a_portuguese_error_and_preserves_empty_draft(): void
@@ -235,7 +233,7 @@ class LargeExamGenerationTest extends TestCase
             $this->fail('Quantidade inválida não pode ser salva.');
         } catch (ValidationException $e) {
             $this->assertStringContainsString('31 questões', $e->getMessage());
-            $this->assertStringContainsString('30', $e->getMessage());
+            $this->assertStringContainsString('5', $e->getMessage());
         }
         Http::assertSentCount(2);
         $this->assertSame([], $exam->fresh()->content['questions']);

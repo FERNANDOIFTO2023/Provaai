@@ -65,3 +65,8 @@ distingue revisão incompleta de conteúdo reprovado. A aprovação do professor
 continua obrigatória antes do download.
 
 Veja também [modelos e arquivos](PDF-E-ARQUIVOS.md), [verificação matemática](VERIFICACAO-MATEMATICA.md) e [índice da documentação](README.md).
+
+
+## Quando a geração aguarda a IA
+
+Ao atingir uma cota temporária, o Provaai pode aguardar e retomar a mesma prova, preservando as partes recebidas. Se a reserva Ollama estiver habilitada, a interface informa que aguarda a IA de reserva. Nesse caso, o computador responsável pelo conector precisa permanecer ligado, sem suspensão e conectado. Você pode continuar navegando, mas não iniciar outro lote simultâneo. A espera tem limite; provedores indisponíveis não garantem conclusão automática. Nenhuma prova parcial é liberada para download.

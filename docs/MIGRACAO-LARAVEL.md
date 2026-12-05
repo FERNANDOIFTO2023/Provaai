@@ -10,6 +10,30 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 05/12/2026 — Ativação do conector Ollama na produção
+
+Publicação manual do código local, sem commit ou push, sobre `c7c144f`. Aplicada a
+migração de tarefas locais; ativados modelo `qwen3:4b` e token privado no ambiente
+da produção. Gemini e Groq permanecem configurados. A imagem final é
+`provaai-producao:manual-ollama-proxy-20261205`. Banco e configuração anteriores
+foram copiados para `/opt/provaai-manual/ollama-20261205`, com acesso restrito.
+
+O proxy existente remove `Authorization`. A autenticação do conector foi ajustada
+para `X-Provaai-Worker-Token`, preservando a exigência do segredo. O teste real de
+transporte terminou em `done`: uma tarefa sintética criada na AWS foi processada
+no computador e devolvida com a resposta esperada. Não foram usadas informações
+de alunos nessa tarefa. `/up` respondeu 200 e a fila sem credencial respondeu 401.
+
+O timer de produção permanece ativo. `PROVAAI_MANUAL_BASE` impede que a revisão
+atual da main substitua a imagem manual; um novo commit aprovado no CI retoma a
+publicação normal. Essa condição também foi incluída em `deploy/release.sh`.
+Não houve mudança na regra SSH, abertura de portas no computador, troca de VM ou
+contratação de serviço. [Operação e limites do conector](OLLAMA-LOCAL.md).
+
+### 05/12/2026 — Partes menores e reserva Ollama local
+
+Confirmada posteriormente a publicação do contrato anterior de revisão. Novas falhas identificadas: HTTP 400 por quantidade de questões e HTTP 413 na revisão do Groq. Incluídos geração e revisão em partes, espera de cota com checkpoints cifrados e Ollama como terceira opção. A instalação do modelo ocorre no computador; a AWS recebe uma fila autenticada consultada pelo conector local, sem abrir portas no notebook. Código e testes locais, sem commit/deploy. [Diagnóstico](relatorios/2026-12-05-limites-groq-provas-extensas.md) e [operação](OLLAMA-LOCAL.md).
+
 ### 05/12/2026 — Recuperação da geração e revisão com Groq
 
 Separadas respostas de revisão incompletas de reprovações por conteúdo. Gemini

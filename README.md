@@ -115,7 +115,7 @@ O nível pedagógico aparece com texto e cor: vermelho para Em desenvolvimento, 
 | **Interface** | React 19 e TypeScript, com Vite e `laravel-vite-plugin`. HTML e CSS compõem as telas. Motion e `@heroicons-animated/react` animam os ícones, as transições e as barras de progresso. |
 | **Aplicação** | PHP 8.3+ e Laravel 13. Blade entrega a página inicial, Eloquent acessa os dados e as filas executam a geração das provas. |
 | **Dados** | PostgreSQL em produção e SQLite no ambiente local. A sessão, o cache e a fila usam o banco. Os modelos, capas e documentos ficam no armazenamento privado do servidor. |
-| **Inteligência artificial** | Gemini gera e confere as questões. O código também oferece Groq como reserva quando configurado e Mistral como provedor opcional. |
+| **Inteligência artificial** | Gemini gera e confere as questões. Groq atua como reserva e [Ollama local](docs/OLLAMA-LOCAL.md) pode assumir como terceira opção, após ativação. Mistral permanece como provedor opcional. |
 | **Documentos** | LibreOffice WebAssembly, pelo pacote `@matbee/libreoffice-converter`, converte Word e PDF. `docx` e `@xmldom/xmldom` montam os documentos, e `word-extractor` lê os modelos Word. |
 | **Matemática** | KaTeX apresenta fórmulas na revisão; `mathml2omml` cria equações editáveis no Word, também usadas na conversão para PDF. Python e SymPy conferem resultados de operações e equações simples, sem nova chamada à IA. Casos não reconhecidos ficam para revisão do professor. [Escopo e instalação](docs/VERIFICACAO-MATEMATICA.md). |
 | **PDF e arquivos** | `pdfjs-dist` e `@napi-rs/canvas` recortam cabeçalhos. `jspdf` exporta PDFs na demonstração. `jszip` manipula modelos DOCX e reúne provas em ZIP, com `buffer` para compatibilidade no navegador. |
@@ -155,7 +155,7 @@ Para conferir cálculos, instale também **Python 3.11+** e as dependências de 
    php artisan schedule:work
    ```
 
-Com `MAIL_MAILER=log`, o código de login local aparece em `storage/logs/laravel.log`. Para gerar provas com Gemini, configure `GEMINI_API_KEY` no `.env`. A chave opcional `GROQ_API_KEY` habilita o provedor reserva. [Configuração de e-mail e IA](docs/GUIA-TECNICO.md)
+Com `MAIL_MAILER=log`, o código de login local aparece em `storage/logs/laravel.log`. Para gerar provas com Gemini, configure `GEMINI_API_KEY` no `.env`. A chave opcional `GROQ_API_KEY` habilita o provedor reserva. [Configuração de e-mail e IA](docs/GUIA-TECNICO.md). Para usar o computador como última reserva, consulte [Ollama local](docs/OLLAMA-LOCAL.md)
 
 ## Por dentro do projeto
 

@@ -104,3 +104,8 @@ duração, sem conteúdo das provas ou credenciais.
 
 Referências: [saída estruturada Gemini](https://aistudio.google.com/docs/structured-output)
 e [saída estruturada Groq](https://console.groq.com/docs/structured-outputs).
+
+
+## Verificação posterior em 05/12/2026
+
+Uma inspeção posterior confirmou que o contrato desta correção passou a existir na imagem em produção. Novas falhas de limite e quantidade no Groq foram analisadas separadamente em [Provas extensas, cotas e reserva local](2026-12-05-limites-groq-provas-extensas.md). O registro anterior descreve o ambiente no horário daquela inspeção.

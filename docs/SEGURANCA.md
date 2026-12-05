@@ -41,3 +41,8 @@ No Supabase, não exponha as tabelas Laravel pela Data API. Use schema privado f
 Testes funcionais não substituem auditoria atualizada de dependências ou carga. Os relatórios de publicação registram Docker e PostgreSQL em operação na AWS; isso não garante disponibilidade contínua dos provedores, entrega de e-mail ou isolamento absoluto. Use `APP_DEBUG=false` em produção. O mailer `log` serve somente ao desenvolvimento, pois grava códigos no disco.
 
 As ferramentas de auditoria e seus arquivos operacionais ficam fora do repositório. As regras de colaboração e entrega estão em [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+
+## Conector Ollama opcional
+
+Os endpoints `POST /api/local-ai/claim`, `POST /api/local-ai/{id}/complete` e `POST /api/local-ai/{id}/fail` exigem um token administrativo exclusivo, com comparação constante e limite de requisições. Não utilizam a sessão do professor e são as únicas rotas novas dispensadas de CSRF. Payloads e resultados temporários são cifrados; reservas impedem sobrescrita por workers antigos. O conector aceita HTTPS remoto sem redirecionamentos, mantém Ollama em loopback e não executa comandos recebidos. O token fica fora do Git em uma pasta privada do usuário. Consulte [operação e limites](OLLAMA-LOCAL.md).

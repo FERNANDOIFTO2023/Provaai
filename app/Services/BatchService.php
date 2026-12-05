@@ -144,6 +144,20 @@ class BatchService
             ->update(['stage' => $stage]);
     }
 
+    /** Libera o worker durante a espera e mantém a posição atual protegida até a retomada. */
+    public function defer(string $uid, string $batchId, string $lease, int $seconds, string $stage): void
+    {
+        DB::transaction(function () use ($uid, $batchId, $lease, $seconds, $stage) {
+            $b = ExamBatch::where('user_id', $uid)->where('batch_id', $batchId)->where('lease', $lease)->lockForUpdate()->first();
+            if (!$b) return;
+            $b->stage = in_array($stage, ['waiting_provider', 'waiting_local', 'continuing']) ? $stage : 'waiting_provider';
+            $b->lease = null;
+            $b->lease_until = now()->addSeconds(max(1, $seconds));
+            $b->save();
+            GenerateBatchStep::dispatch($uid, $batchId)->delay($b->lease_until)->afterCommit();
+        });
+    }
+
     /** Confere a reserva antes de avançar o contador, registrar falha e agendar a próxima prova. */
     public function finish(string $uid, string $batchId, string $lease, ?string $error): void
     {

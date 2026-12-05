@@ -26,6 +26,9 @@ Os relatórios em `relatorios/` são evidências datadas. Seus resultados se ref
 
 ## Novidades documentadas
 
+- [Ollama local](OLLAMA-LOCAL.md): instalação, conector privado e ativação após Gemini/Groq.
+- [Provas extensas e cotas](relatorios/2026-12-05-limites-groq-provas-extensas.md): diagnóstico posterior na AWS e correção local em partes.
+
 - [Recuperação Gemini → Groq](relatorios/2026-12-05-recuperacao-groq.md): revisão estruturada, distinção entre parecer incompleto e conteúdo reprovado, tentativas limitadas e testes de lotes com 30 alunos. Alteração local de 05/12/2026, ainda sem publicação.
 
 Registramos a importação de alunos já cadastrados entre turmas, com perfis independentes, e a validação da geração usando o cadastro e os materiais do destino. Incluímos também as pastas diárias de provas coletivas e o novo panorama da Área do professor.

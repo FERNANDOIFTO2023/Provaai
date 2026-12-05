@@ -53,3 +53,5 @@ Artisan::command('provaai:prepare-downloads {--limit=100}', function () {
     }
     $this->info('Provas agendadas: '.$exams->count().'. Aguarde o trabalhador documents concluir a preparação.');
 })->purpose('Prepara prova e gabarito das aprovações recentes, inclusive anteriores a esta versão.');
+
+\Illuminate\Support\Facades\Schedule::call(fn () => \App\Models\LocalAiTask::where('expires_at', '<=', now())->delete())->hourly();

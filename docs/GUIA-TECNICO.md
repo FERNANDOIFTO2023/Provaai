@@ -72,7 +72,7 @@ Laravel envia matéria, tópicos, distribuição e perfil pedagógico, sem nome/
 
 `ExamReview` exige um contrato estruturado nos dois provedores e valida os tipos e as posições das questões. Campos ausentes não equivalem a reprovação pedagógica. Uma revisão incompleta permite repetir somente o parecer no Groq. Conteúdo reprovado ou estrutura inválida permitem uma regeneração completa no Groq, seguida de todas as validações e de nova revisão. Matéria, tópicos, fontes, perfil, instruções e distribuição são preservados. A recuperação não aprova automaticamente a prova.
 
-O prazo compartilhado das chamadas é de 110 segundos por prova; nenhuma recuperação começa sem tempo restante. O fluxo normal mantém duas chamadas, enquanto a recuperação pode acrescentar chamadas, além do reparo estrutural já existente. Os eventos `ai_fallback`, `ai_review_recovery` e `ai_review_rejected` registram etapa e motivo sem o conteúdo dos alunos. Pesquisa externa continua usando seu serviço próprio, antes da geração; a reserva não substitui essa pesquisa. Veja [diagnóstico e testes da recuperação](relatorios/2026-12-05-recuperacao-groq.md).
+O prazo compartilhado das chamadas é de 110 segundos por execução do worker; nenhuma chamada começa sem tempo restante. Checkpoints permitem continuar em outra execução. O fluxo Gemini sem falhas costuma usar geração e revisão; Groq divide provas extensas em partes e acrescenta uma revisão global. Ollama opcional usa tarefas assíncronas em partes de duas questões. Os eventos `ai_fallback`, `ai_review_recovery` e `ai_review_rejected` registram etapa e motivo sem o conteúdo dos alunos. Pesquisa externa continua usando seu serviço próprio, antes da geração; a reserva não substitui essa pesquisa. Veja [diagnóstico e testes da recuperação](relatorios/2026-12-05-recuperacao-groq.md).
 
 Formato, distribuição, duplicatas e pertinência são validados antes de salvar o rascunho. A aprovação humana permanece obrigatória. Lotes avançam no worker mesmo sem navegador aberto; uma reserva temporária evita etapas concorrentes e o agendador retoma interrupções. Cabeçalhos PDF usam cache privado de cinco minutos. Exportações prontas ficam em armazenamento privado por versão, com preparação antecipada na fila `documents`; veja [PDF e arquivos](PDF-E-ARQUIVOS.md).
 
@@ -123,3 +123,8 @@ O Dockerfile prepara PHP-FPM, Nginx, Node, conversor, Python/SymPy, workers de g
 A Vercel usa `PROVAAI_ORIGIN` para encaminhar à AWS. O serviço de release da VM consulta a branch configurada, exige CI aprovado, constrói a imagem e aplica as migrações. Confira a versão servida pela origem e os logs do release quando uma funcionalidade não aparecer. Veja [Migração e publicação](MIGRACAO-LARAVEL.md).
 
 Referências: [Laravel 13 — deploy](https://laravel.com/docs/13.x/deployment), [Supabase — segurança da Data API](https://supabase.com/docs/guides/api/securing-your-api).
+
+
+## Reserva local de IA e provas extensas (05/12/2026)
+
+O fluxo opcional segue Gemini → Groq → Ollama. A geração Groq acima de cinco questões usa partes, revisão de cada parte e uma revisão global; portanto, não se limita a duas chamadas por prova. O orçamento de 110 segundos vale por execução do worker, com retomadas e checkpoints cifrados. Ollama usa uma fila própria e partes de duas questões; a inferência acontece fora da AWS. Instalação, migração, variáveis e limites estão em [Ollama local](OLLAMA-LOCAL.md). As configurações novas vêm desativadas por padrão.

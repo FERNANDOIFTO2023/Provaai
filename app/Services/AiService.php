@@ -22,25 +22,31 @@ use RuntimeException;
 
 class AiService
 {
+    private ?AiGenerationProgress $progress = null;
     /** Informa disponibilidade de configuração; não testa a validade das chaves no provedor. */
     public function configured(): bool
     {
-        return config('provaai.provider') === 'mistral' ? (bool) config('provaai.mistral_key') : (bool) (config('provaai.gemini_key') || config('provaai.groq_key'));
+        return config('provaai.provider') === 'mistral' ? (bool) config('provaai.mistral_key') : (bool) (config('provaai.gemini_key') || config('provaai.groq_key') || OllamaExamService::configured());
     }
 
     /** Gera somente rascunho vazio sob bloqueio; valida estrutura, repetição e aderência antes de salvar. */
-    public function generate(string $userId, string $examId, ?\Closure $reportStage = null): Exam
+    public function generate(string $userId, string $examId, ?\Closure $reportStage = null, string $session = 'manual'): Exam
     {
         $started = hrtime(true);
         $lock = Cache::lock('generate:'.$examId, 150);
         if (! $lock->get()) {
             throw new RuntimeException('Esta geração já está em andamento.');
         }
+        $keepProgress = false;
+        $this->progress = null;
         try {
             $exam = Exam::ownedBy($userId)->findOrFail($examId);
             if (count($exam->content['questions'] ?? [])) {
                 return $exam;
             }
+            $this->progress = new AiGenerationProgress('exam-progress:'.hash('sha256', json_encode([
+                $userId, $examId, $session, $exam->updated_at, $exam->content, $exam->profile_snapshot, $exam->source_snapshot,
+            ])));
             app(AssessmentScope::class)->validate($exam->subject, $exam->topics, $exam->source_snapshot);
             if (! $this->configured()) {
                 throw new RuntimeException('Configure a chave de IA no servidor.');
@@ -75,12 +81,14 @@ class AiService
                 'count' => $exam->question_count, 'distribution' => ['objective' => $objective, 'essay' => $exam->question_count - $objective],
                 'profile' => array_intersect_key($exam->profile_snapshot, array_flip(['difficulties', 'criteria', 'level'])),
                 'reference' => mb_substr($reference, 0, 60000), 'exclude' => array_slice($exclude, -100)];
-            $provider = config('provaai.provider') === 'mistral' ? 'mistral' : (config('provaai.gemini_key') ? 'gemini' : 'groq');
-            $canRecover = $provider === 'gemini' && (bool) config('provaai.groq_key');
+            $provider = config('provaai.provider') === 'mistral' ? 'mistral' : (config('provaai.gemini_key') ? 'gemini' : (config('provaai.groq_key') ? 'groq' : 'ollama'));
+            $canRecover = ($provider === 'gemini' && (bool) config('provaai.groq_key')) || OllamaExamService::configured();
+            $preferred = $this->progress->get('provider');
+            if (($preferred === 'groq' && config('provaai.groq_key')) || ($preferred === 'ollama' && OllamaExamService::configured())) $provider = $preferred;
             // Compartilha o prazo entre geração, correções e revisão; reserva tempo para salvar e conferir matemática.
             $ask = function (string $stage, array $input, ?int $limit = null) use (&$provider, $userId, $started): array {
                 $remaining = $this->remainingBudget($started);
-                if ($remaining < 1) throw new RuntimeException('O prazo de geração terminou. O rascunho foi preservado; tente novamente.');
+                if ($remaining < 1) throw new AiDeferred(1, 'continuing');
                 return $this->ask($provider, $stage, $input, $userId, min($limit ?? $remaining, $remaining));
             };
             $sources = $exam->source_snapshot;
@@ -162,8 +170,9 @@ class AiService
                     $result = $reviewContract->result($review, $reviewContext);
                     if ($result === 'incomplete' && $canRecover && !$regenerated && !$reviewRetried && $this->remainingBudget($started) >= 5) {
                         $reviewRetried = true;
-                        $provider = 'groq';
-                        Log::info('ai_review_recovery', ['reason' => 'incomplete', 'action' => 'review', 'provider' => 'groq']);
+                        $provider = $this->nextProvider($provider) ?? $provider;
+                        $this->progress?->put('provider', $provider);
+                        Log::info('ai_review_recovery', ['reason' => 'incomplete', 'action' => 'review', 'provider' => $provider]);
                         // Repete só o parecer, com as mesmas questões e fontes. Não transforma campos ausentes em aprovação.
                         $review = $ask('review', $reviewContext);
                         $result = $reviewContract->result($review, $reviewContext);
@@ -179,8 +188,9 @@ class AiService
                     $context['generation_feedback'] = 'A prova anterior falhou na validação de estrutura, distribuição, alternativas ou repetição. Gere uma nova prova completa com o total e os tipos exatos, quatro alternativas distintas e gabaritos coerentes. Preserve os conteúdos e as fontes.';
                 }
                 $regenerated = true;
-                $provider = 'groq';
-                Log::info('ai_review_recovery', ['action' => 'regenerate', 'provider' => 'groq']);
+                $provider = $this->nextProvider($provider) ?? $provider;
+                $this->progress?->put('provider', $provider);
+                Log::info('ai_review_recovery', ['action' => 'regenerate', 'provider' => $provider]);
             }
             $content['objectiveCount'] = $objective;
             $content = app(MathVerificationService::class)->verify($exam->subject, $content);
@@ -190,7 +200,13 @@ class AiService
             $exam->save();
 
             return $exam;
+        } catch (AiDeferred $e) {
+            $this->progress?->postpone();
+            $keepProgress = true;
+            throw $e;
         } finally {
+            if (!$keepProgress) $this->progress?->clear();
+            $this->progress = null;
             $lock->release();
         }
     }
@@ -203,9 +219,45 @@ class AiService
     /** Executa geração ou revisão com prazos próprios e fallback de Gemini para Groq quando configurado. */
     private function ask(string &$provider, string $stage, array $context, string $userId, ?int $timeoutLimit = null): array
     {
+        $key = 'stage:'.hash('sha256', json_encode([$stage === 'generation' ? 'generation' : $provider, $stage, $context]));
+        if (($cached = $this->progress?->get($key)) !== null) {
+            $order = ['gemini' => 0, 'groq' => 1, 'ollama' => 2, 'mistral' => 0];
+            if (($order[$cached['provider']] ?? 0) >= ($order[$provider] ?? 0)) $provider = $cached['provider'];
+            return $cached['data'];
+        }
+        while (true) {
+            $this->progress?->put('provider', $provider);
+            try {
+                $data = $provider === 'ollama'
+                    ? app(OllamaExamService::class)->run($stage, $context, $userId, fn () => 110, $this->progress)
+                    : $this->askUncached($provider, $stage, $context, $userId, $timeoutLimit);
+                break;
+            } catch (RuntimeException|ValidationException $e) {
+                if ($e instanceof AiProviderRefusal) throw $e;
+                if ($e instanceof AiDeferred && $e->stage !== 'waiting_provider') throw $e;
+                $next = $this->nextProvider($provider);
+                if (!$next) throw $e;
+                Log::info('ai_fallback', ['from' => $provider, 'to' => $next, 'stage' => $stage]);
+                $provider = $next;
+                $this->progress?->put('provider', $provider);
+            }
+        }
+        $this->progress?->put($key, ['provider' => $provider, 'data' => $data]);
+        return $data;
+    }
+
+    private function nextProvider(string $provider): ?string
+    {
+        if ($provider === 'gemini' && config('provaai.groq_key')) return 'groq';
+        if (in_array($provider, ['gemini', 'groq'], true) && OllamaExamService::configured()) return 'ollama';
+        return null;
+    }
+
+    private function askUncached(string &$provider, string $stage, array $context, string $userId, ?int $timeoutLimit = null): array
+    {
         $instruction = file_get_contents(resource_path('prompts/'.$stage.'.txt'));
         $review = $stage === 'review';
-        $hasFallback = (bool) config('provaai.groq_key');
+        $hasFallback = (bool) config('provaai.groq_key') || OllamaExamService::configured();
         $start = microtime(true);
         try {
             if ($provider === 'gemini') {
@@ -242,7 +294,7 @@ class AiService
                     $payload = $response->json();
                     $candidate = $payload['candidates'][0] ?? [];
                     if (isset($payload['promptFeedback']['blockReason']) || !in_array($candidate['finishReason'] ?? 'STOP', ['STOP', 'MAX_TOKENS'], true)) {
-                        throw new RuntimeException('O Gemini interrompeu a resposta. Revise o pedido ou reduza a quantidade de questões.');
+                        throw new AiProviderRefusal('O Gemini interrompeu a resposta. Revise o pedido ou reduza a quantidade de questões.');
                     }
                     if (($candidate['finishReason'] ?? 'STOP') === 'MAX_TOKENS') throw new AiResponseException('O Gemini retornou uma resposta truncada. O rascunho foi preservado.');
                     $text = '';
@@ -259,7 +311,9 @@ class AiService
                         throw new RuntimeException('O Gemini demorou demais ou está indisponível.');
                     }
                     // A troca vale também para as próximas etapas desta geração, pois provider é passado por referência.
-                    $provider = 'groq';
+                    $provider = $this->nextProvider('gemini');
+                    $this->progress?->put('provider', $provider);
+                    if ($provider === 'ollama') return app(OllamaExamService::class)->run($stage, $context, $userId, fn () => 110, $this->progress);
                     Log::info('ai_fallback', ['from' => 'gemini', 'to' => 'groq', 'stage' => $stage,
                         'reason' => $e instanceof AiResponseException ? 'invalid_response' : 'request_failed']);
                 }
@@ -269,28 +323,20 @@ class AiService
             if (! $key) {
                 throw new RuntimeException('A chave do provedor não está configurada.');
             }
-            $body = ['model' => config($groq ? 'provaai.groq_model' : 'provaai.mistral_model'), 'messages' => [['role' => 'system', 'content' => $instruction], ['role' => 'user', 'content' => json_encode($context, JSON_UNESCAPED_UNICODE)]],
-                'response_format' => ['type' => 'json_object'], 'temperature' => $review ? 0 : .7];
             if ($groq) {
-                // JSON válido sozinho não limita a quantidade: o modelo configurado oferece
-                // saída estruturada estrita. A validação local continua obrigatória após a resposta.
-                if (in_array($body['model'], ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'], true)) {
-                    $body['response_format'] = ['type' => 'json_schema', 'json_schema' => [
-                        'name' => $review ? 'revisao' : 'prova', 'strict' => true,
-                        'schema' => $review ? app(ExamReview::class)->schema($context)
-                            : app(GeneratedExamContent::class)->schema($context['count'], $context['distribution']['objective']),
-                    ]];
-                }
-                $body += ['reasoning_effort' => 'low', 'include_reasoning' => false, 'max_completion_tokens' => $review ? 2048 : 6000];
-            } else {
-                $body['max_tokens'] = $review ? 2048 : 12000;
+                $this->progress?->put('provider', 'groq');
+                return app(GroqExamService::class)->run($stage, $context, $userId,
+                    fn () => max(0, (int) floor(($timeoutLimit ?? 110) - (microtime(true) - $start))), $this->progress);
             }
+            $body = ['model' => config('provaai.mistral_model'), 'messages' => [['role' => 'system', 'content' => $instruction], ['role' => 'user', 'content' => json_encode($context, JSON_UNESCAPED_UNICODE)]],
+                'response_format' => ['type' => 'json_object'], 'temperature' => $review ? 0 : .7];
+            $body['max_tokens'] = $review ? 2048 : 12000;
             $timeout = $review ? 15 : 40;
             if ($timeoutLimit !== null) {
                 $timeout = min($timeout, (int) floor($timeoutLimit - (microtime(true) - $start)));
                 if ($timeout < 1) throw new RuntimeException('O prazo desta etapa terminou. O rascunho foi preservado; tente novamente.');
             }
-            $response = app(AiUsage::class)->request($userId, $provider, $body['model'], $stage, fn () => Http::withToken($key)->connectTimeout(min(8, $timeout))->timeout($timeout)->post($groq ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://api.mistral.ai/v1/chat/completions', $body));
+            $response = app(AiUsage::class)->request($userId, $provider, $body['model'], $stage, fn () => Http::withToken($key)->connectTimeout(min(8, $timeout))->timeout($timeout)->post('https://api.mistral.ai/v1/chat/completions', $body));
             if (! $response->successful()) {
                 throw new RuntimeException($response->status() === 429 ? 'O provedor atingiu o limite de uso. Aguarde antes de tentar novamente.' : 'O provedor não concluiu a etapa. Confira a configuração e tente novamente.');
             }

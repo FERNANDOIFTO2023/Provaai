@@ -156,3 +156,8 @@ git diff --check
 Os testes de navegador ficam em `tests/browser`. `PLAYWRIGHT_MODULE` e `CHROME_PATH` permitem indicar a biblioteca e o executável disponíveis na máquina. Eles usam API simulada para testar o build local, sem confirmar entrega de e-mail ou disponibilidade de provedores reais.
 
 Mantemos os comentários próximos da regra que descrevem. Quando alteramos uma regra, atualizamos código, testes e explicação no mesmo trabalho. Documentamos as alterações e os resultados de validação em relatório; commit e publicação seguem as autorizações específicas registradas nas instruções de contribuição.
+
+
+## Reserva local de IA
+
+`ExamPartsService` organiza partes, validações e cobertura global, compartilhado por `GroqExamService` e `OllamaExamService`. `AiGenerationProgress` conserva checkpoints cifrados. `LocalAiTask` e `LocalAiWorkerController` implementam tarefas temporárias e reservas autenticadas. `scripts/ollama-worker.py` consulta a fila por HTTPS e usa apenas o modelo instalado em loopback. Configuração e operação: [Ollama local](OLLAMA-LOCAL.md).
