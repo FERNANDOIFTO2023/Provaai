@@ -32,6 +32,7 @@ class GeminiRateControl
         $text = json_encode($details).' '.(string) $response->json('error.message', '');
         // Uma cota diária não se resolve repetindo a mesma chamada após alguns segundos.
         if (preg_match('/per.?day|daily|por dia/i', $text)) {
+            if (config('provaai.gemini_only')) throw new \RuntimeException('A cota diária do Gemini foi atingida. Aguarde a renovação da cota para retomar os rascunhos; a troca de provedor está desativada.');
             throw new \RuntimeException('A cota diária do Gemini foi atingida. A geração usará a reserva configurada.');
         }
         $header = $response->header('Retry-After');
@@ -43,7 +44,7 @@ class GeminiRateControl
             }
         }
         $seconds = max(1, $seconds);
-        if ($seconds > 300) throw new \RuntimeException('O Gemini informou uma espera longa de cota. A geração usará a reserva configurada.');
+        if ($seconds > 300 && !config('provaai.gemini_only')) throw new \RuntimeException('O Gemini informou uma espera longa de cota. A geração usará a reserva configurada.');
         $key = $this->key($model);
         $lock = Cache::lock($key.':lock', 5);
         if ($lock->get()) {

@@ -1866,6 +1866,14 @@ td {
 .exam-folder-chevron { font-size: 28px; transition: transform .18s ease; }
 .exam-day-folder[open] > summary .exam-folder-chevron { transform: rotate(90deg); }
 .exam-day-folder > .exam-list { padding: 0 16px 16px; }
+.exam-folder-content { padding: 0 16px 16px; min-width: 0; }
+.exam-folder-content .folder-filters { margin: 0 0 14px; gap: 12px; }
+.exam-folder-content .selection-bar { margin: 0 0 16px; flex-wrap: wrap; gap: 12px; }
+.exam-folder-content .selection-bar label { min-width: 0; flex: 1 1 220px; }
+.exam-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.exam-delete { color: #a33146; }
+.exam-delete:hover:not(:disabled) { background: #fff0f2; }
+.exam-delete-confirmation p { line-height: 1.6; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .exam-day-folder > summary { padding: 16px; gap: 10px; flex-wrap: wrap; }
   .exam-folder-selected { order: 1; flex-basis: 100%; padding-left: 54px; }
@@ -1875,7 +1883,10 @@ td {
   .exam-day-folder .exam-row > .file-icon { grid-column: 2; grid-row: 1; width: 32px; height: 38px; }
   .exam-day-folder .exam-row-info { grid-column: 3 / -1; grid-row: 1; min-width: 0; }
   .exam-day-folder .exam-row > .status { grid-column: 1 / 4; grid-row: 2; justify-self: start; margin: 0; }
-  .exam-day-folder .exam-row > .button { grid-column: 4; grid-row: 2; margin: 0; }
+  .exam-day-folder .exam-row > .exam-row-actions { grid-column: 3 / -1; grid-row: 2; justify-self: end; }
+  .exam-day-folder .exam-row > .status { grid-column: 1 / 3; }
+  .exam-folder-content { padding: 0 8px 12px; }
+  .exam-folder-content .selection-bar label { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .exam-folder-chevron { transition: none; }

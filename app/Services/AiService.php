@@ -23,9 +23,15 @@ use RuntimeException;
 class AiService
 {
     private ?AiGenerationProgress $progress = null;
+
+    private function geminiOnly(): bool
+    {
+        return config('provaai.provider') === 'gemini' && (bool) config('provaai.gemini_only');
+    }
     /** Informa disponibilidade de configuração; não testa a validade das chaves no provedor. */
     public function configured(): bool
     {
+        if ($this->geminiOnly()) return (bool) config('provaai.gemini_key');
         return config('provaai.provider') === 'mistral' ? (bool) config('provaai.mistral_key') : (bool) (config('provaai.gemini_key') || config('provaai.groq_key') || OllamaExamService::configured());
     }
 
@@ -45,7 +51,7 @@ class AiService
                 return $exam;
             }
             $this->progress = new AiGenerationProgress('exam-progress:'.hash('sha256', json_encode([
-                $userId, $examId, $session, $exam->updated_at, $exam->content, $exam->profile_snapshot, $exam->source_snapshot,
+                $userId, $examId, $session.($this->geminiOnly() ? ':gemini-only-v1' : ''), $exam->updated_at, $exam->content, $exam->profile_snapshot, $exam->source_snapshot,
             ])));
             app(AssessmentScope::class)->validate($exam->subject, $exam->topics, $exam->source_snapshot);
             if (! $this->configured()) {
@@ -84,9 +90,9 @@ class AiService
                 'variation_key' => substr(hash('sha256', $examId), 0, 12)];
             // Gemini mantém até cem exemplos; provedores com janela menor compactam no envio.
             $provider = config('provaai.provider') === 'mistral' ? 'mistral' : (config('provaai.gemini_key') ? 'gemini' : (config('provaai.groq_key') ? 'groq' : 'ollama'));
-            $canRecover = ($provider === 'gemini' && (bool) config('provaai.groq_key')) || OllamaExamService::configured();
+            $canRecover = $this->geminiOnly() || ($provider === 'gemini' && (bool) config('provaai.groq_key')) || OllamaExamService::configured();
             $preferred = $this->progress->get('provider');
-            if (($preferred === 'groq' && config('provaai.groq_key')) || ($preferred === 'ollama' && OllamaExamService::configured())) $provider = $preferred;
+            if (!$this->geminiOnly() && (($preferred === 'groq' && config('provaai.groq_key')) || ($preferred === 'ollama' && OllamaExamService::configured()))) $provider = $preferred;
             // Compartilha o prazo entre geração, correções e revisão; reserva tempo para salvar e conferir matemática.
             $ask = function (string $stage, array $input, ?int $limit = null) use (&$provider, $userId, $started): array {
                 $remaining = $this->remainingBudget($started);
@@ -106,7 +112,9 @@ class AiService
                     $context['reference'] = '';
                 }
             }
-            $regenerated = false;
+            $recoveryContext = $this->progress->get('regeneration_context');
+            $regenerated = is_array($recoveryContext);
+            if ($regenerated) $context = $recoveryContext;
             $reviewRetried = false;
             while (true) {
                 try {
@@ -155,6 +163,31 @@ class AiService
                     $seen = array_flip(array_map($validator->normalize(...), $exclude));
                     $duplicates = array_values(array_filter(array_column($content['questions'], 'statement'),
                         fn ($statement) => isset($seen[$validator->normalize($statement)])));
+                    if ($duplicates && (!$regenerated || $this->geminiOnly()) && $provider === 'gemini') {
+                        $positions = array_keys(array_filter($content['questions'],
+                            fn ($q) => isset($seen[$validator->normalize($q['statement'])])));
+                        $choices = count(array_filter($positions, fn ($i) => $content['questions'][$i]['type'] === 'objective'));
+                        $repair = $context;
+                        $repair['count'] = count($positions);
+                        $repair['distribution'] = ['objective' => $choices, 'essay' => count($positions) - $choices];
+                        $repair['exclude'] = array_values(array_unique([...$context['exclude'], ...array_column($content['questions'], 'statement')]));
+                        $repair['repeated_statements'] = $duplicates;
+                        $repair['generation_feedback'] = 'Substitua SOMENTE os enunciados repetidos listados, com exatamente '.$repair['count'].' questões novas. Preserve os assuntos, fontes e tipos solicitados. Varie os dados e situações; não repita os enunciados de exclude. Não devolva a prova inteira.';
+                        $replacement = $contract->prepare($ask('generation', $repair));
+                        $validator->validate($replacement, count($positions), $choices);
+                        // Agrupa por tipo para manter a distribuição e os pesos nas posições originais.
+                        $byType = ['objective' => [], 'essay' => []];
+                        foreach ($replacement['questions'] as $q) $byType[$q['type']][] = $q;
+                        foreach ($positions as $position) {
+                            $original = $content['questions'][$position];
+                            $q = array_shift($byType[$original['type']]);
+                            $q['points'] = $original['points'];
+                            $content['questions'][$position] = $q;
+                        }
+                        $validator->validate($content, $exam->question_count, $objective);
+                        $duplicates = array_values(array_filter(array_column($content['questions'], 'statement'),
+                            fn ($statement) => isset($seen[$validator->normalize($statement)])));
+                    }
                     if ($duplicates) {
                         // A recuperação precisa saber quais enunciados foram repetidos, inclusive fora da amostra.
                         $context['repeated_statements'] = $duplicates;
@@ -172,6 +205,9 @@ class AiService
                     $review = $ask('review', $reviewContext);
                     $reviewContract = app(ExamReview::class);
                     $result = $reviewContract->result($review, $reviewContext);
+                    if ($this->geminiOnly() && $result !== 'approved') {
+                        $this->retryGeminiContent($context, $reviewContract->message($result));
+                    }
                     if ($result === 'incomplete' && $canRecover && !$regenerated && !$reviewRetried && $this->remainingBudget($started) >= 5) {
                         $reviewRetried = true;
                         $provider = $this->nextProvider($provider) ?? $provider;
@@ -189,10 +225,13 @@ class AiService
                     $context['generation_feedback'] = 'A revisão rejeitou a prova anterior ('.$result.'). Gere uma nova prova completa seguindo estritamente matéria, tópicos, cobertura e fontes permitidas. O perfil só adapta o apoio. Preserve a distribuição exigida.';
                 } catch (ValidationException $error) {
                     Log::warning('ai_content_invalid', ['provider' => $provider, 'reason' => collect($error->errors())->flatten()->first()]);
+                    if ($this->geminiOnly()) $this->retryGeminiContent($context, (string) collect($error->errors())->flatten()->first());
                     if (!$canRecover || $regenerated || $this->remainingBudget($started) < 15) throw $error;
                     $context['generation_feedback'] = 'A prova anterior falhou na validação de estrutura, distribuição, alternativas ou repetição. Gere uma nova prova completa com o total e os tipos exatos, quatro alternativas distintas e gabaritos coerentes. Preserve os conteúdos e as fontes.';
                 }
                 $regenerated = true;
+                // Uma pausa de cota deve retomar esta recuperação, não reprovar outra vez a resposta original.
+                $this->progress->put('regeneration_context', $context);
                 $provider = $this->nextProvider($provider) ?? $provider;
                 $this->progress?->put('provider', $provider);
                 Log::info('ai_review_recovery', ['action' => 'regenerate', 'provider' => $provider]);
@@ -221,6 +260,22 @@ class AiService
         return max(0, (int) floor(110 - (hrtime(true) - $started) / 1e9));
     }
 
+    /** Retoma uma correção no mesmo provedor, sem reutilizar a resposta já rejeitada. */
+    private function retryGeminiContent(array $context, string $reason): never
+    {
+        $attempt = (int) $this->progress->get('gemini_content_retries');
+        if ($attempt >= 4) throw new RuntimeException('O Gemini não corrigiu a prova após quatro tentativas de recuperação. '.$reason.' O rascunho foi preservado.');
+        $context['recovery_attempt'] = ++$attempt;
+        $context['generation_feedback'] = 'Corrija a prova anterior: '.$reason
+            .' Gere UMA prova completa com a quantidade e distribuição exatas. Preserve matéria, tópicos e fontes. '
+            .'Use novos dados e situações, sem repetir exclude ou repeated_statements. O perfil adapta somente o apoio.';
+        $this->progress->put('gemini_content_retries', $attempt);
+        $this->progress->put('regeneration_context', $context);
+        $this->progress->put('provider', 'gemini');
+        Log::info('gemini_content_recovery', ['attempt' => $attempt, 'reason' => $reason]);
+        throw new AiDeferred(6, 'continuing');
+    }
+
     /** Executa geração ou revisão com prazos próprios e fallback de Gemini para Groq quando configurado. */
     private function ask(string &$provider, string $stage, array $context, string $userId, ?int $timeoutLimit = null): array
     {
@@ -239,6 +294,18 @@ class AiService
                 break;
             } catch (RuntimeException|ValidationException $e) {
                 if ($e instanceof AiProviderRefusal) throw $e;
+                if ($this->geminiOnly()) {
+                    if ($e instanceof AiDeferred) throw $e;
+                    if ($e instanceof AiResponseException) {
+                        $retryKey = 'response-retries:'.$key;
+                        $attempt = (int) $this->progress?->get($retryKey);
+                        if ($attempt < 3) {
+                            $this->progress?->put($retryKey, $attempt + 1);
+                            throw new AiDeferred(15);
+                        }
+                    }
+                    throw $e;
+                }
                 if ($e instanceof AiDeferred && $provider === 'gemini') throw $e;
                 if ($e instanceof AiDeferred && $e->stage !== 'waiting_provider') throw $e;
                 // Uma pausa curta de cota é mais rápida que reiniciar a prova no computador.
@@ -264,6 +331,7 @@ class AiService
 
     private function nextProvider(string $provider): ?string
     {
+        if ($this->geminiOnly()) return null;
         if ($provider === 'gemini' && config('provaai.groq_key')) return 'groq';
         if (in_array($provider, ['gemini', 'groq'], true) && OllamaExamService::configured()) return 'ollama';
         return null;
@@ -273,7 +341,7 @@ class AiService
     {
         $instruction = file_get_contents(resource_path('prompts/'.$stage.'.txt'));
         $review = $stage === 'review';
-        $hasFallback = (bool) config('provaai.groq_key') || OllamaExamService::configured();
+        $hasFallback = !$this->geminiOnly() && ((bool) config('provaai.groq_key') || OllamaExamService::configured());
         $start = microtime(true);
         try {
             if ($provider === 'gemini') {
@@ -293,9 +361,12 @@ class AiService
                             'generationConfig' => $generationConfig,
                         ]));
                     // Com reserva configurada, troca direto para Groq; sem ela, recupera falhas transitórias.
-                    $response = app(GeminiRetry::class)->send($send, $budget, $stage, $hasFallback ? 1 : 3);
+                    $response = app(GeminiRetry::class)->send($send, $budget, $stage, ($hasFallback || $this->geminiOnly()) ? 1 : 3);
                     if (! $response->successful()) {
                         Log::warning('gemini_request_failed', ['stage' => $stage, 'model' => $model, 'status' => $response->status()]);
+                        if ($this->geminiOnly() && in_array($response->status(), [408, 500, 502, 503, 504], true)) {
+                            $this->deferGeminiTransient($stage, $context);
+                        }
                         if ($hasFallback && (in_array($response->status(), [400, 401, 403, 404, 408, 429]) || $response->serverError())) {
                             throw new ConnectionException('Gemini indisponível');
                         }
@@ -322,6 +393,7 @@ class AiService
 
                     return $this->decode($text);
                 } catch (ConnectionException|AiResponseException $e) {
+                    if ($this->geminiOnly() && $e instanceof ConnectionException) $this->deferGeminiTransient($stage, $context);
                     if (! $hasFallback) {
                         if ($e instanceof AiResponseException) throw $e;
                         throw new RuntimeException('O Gemini demorou demais ou está indisponível.');
@@ -367,6 +439,15 @@ class AiService
         } finally {
             Log::info('ai_stage', ['provider' => $provider, 'stage' => $stage, 'duration_ms' => round((microtime(true) - $start) * 1000)]);
         }
+    }
+
+    private function deferGeminiTransient(string $stage, array $context): never
+    {
+        $key = 'transient-retries:'.hash('sha256', json_encode([$stage, $context]));
+        $attempt = (int) $this->progress?->get($key);
+        if ($attempt >= 5) throw new RuntimeException('O Gemini continua indisponível após cinco retomadas. O rascunho foi preservado.');
+        $this->progress?->put($key, $attempt + 1);
+        throw new AiDeferred(min(120, 15 * (2 ** $attempt)));
     }
 
     /** Exige uma resposta JSON estruturada e converte falhas do provedor em mensagem compreensível. */

@@ -1,6 +1,6 @@
 # Guia técnico — Laravel
 
-Atualizado em 01/12/2026. Centralizamos no Laravel o controle de HTTP, autenticação, autorização, regras de negócio, Eloquent, filas e IA. Utilizamos React na apresentação e Node como conversor auxiliar de arquivos, sem servidor HTTP ou acesso ao banco. Executamos a aplicação e o PostgreSQL de produção na AWS e utilizamos a Vercel para encaminhar o domínio público a essa origem.
+Atualizado em 06/12/2026. Centralizamos no Laravel o controle de HTTP, autenticação, autorização, regras de negócio, Eloquent, filas e IA. Utilizamos React na apresentação e Node como conversor auxiliar de arquivos, sem servidor HTTP ou acesso ao banco. Executamos a aplicação e o PostgreSQL de produção na AWS e utilizamos a Vercel para encaminhar o domínio público a essa origem.
 
 ## Organização
 
@@ -40,6 +40,7 @@ Siga o README. Use PHP 8.3+, Node 24 e Composer 2. Configure PHP com `upload_max
 | `AI_PROVIDER` | `gemini` por padrão; `mistral` opcional. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Chave privada e modelo principal. |
 | `GEMINI_REQUESTS_PER_MINUTE` | Cadência compartilhada por modelo; padrão 10 (uma chamada a cada seis segundos). Zero desativa somente para testes isolados. |
+| `GEMINI_ONLY` | Quando `true` e `AI_PROVIDER=gemini`, mantém geração, correção e revisão no Gemini. Não usa Groq/Ollama, mesmo configurados. Padrão `false`. |
 | `GROQ_API_KEY` | Reserva `openai/gpt-oss-120b`; atende também quando só ela está configurada. |
 | `MISTRAL_API_KEY`, `MISTRAL_MODEL` | Provedor opcional. |
 
@@ -71,9 +72,18 @@ em `AssessmentScopeTest.php` e `GroqRecoveryTest.php`.
 
 Laravel envia matéria, tópicos, distribuição e perfil pedagógico, sem nome/e-mail do aluno. Gemini e Groq preservam as mesmas regras pedagógicas; exemplos negativos de questões anteriores são compactados no Groq para reduzir o consumo. Não há transferência de raciocínio interno. Falhas de rede, timeout, HTTP 400/401/403/404/408/5xx, JSON inválido, resposta vazia e truncamento do Gemini acionam uma tentativa da etapa no Groq, quando configurado. Recusas explícitas de segurança não são encaminhadas.
 
-Geração, revisão e pesquisa via `AiUsage` compartilham uma cadência por modelo do Gemini no cache central. Com o padrão de dez chamadas por minuto, uma reserva aguarda seis segundos antes da próxima. Essa espera libera o worker, preserva os checkpoints e não conta como prova com falha. HTTP 429 com espera curta respeita `Retry-After`/`retryDelay` (60 segundos quando não há indicação); cota diária identificada ou espera acima de cinco minutos libera a reserva Groq → Ollama. No Groq, até duas retomadas de cota curta antecedem o Ollama, quando este está habilitado. Limites de tokens, cota diária e consumo de outras aplicações no mesmo projeto ainda podem causar espera. [Diagnóstico, configuração e testes](relatorios/2026-12-05-geracao-cotas-lote.md).
+Geração, revisão e pesquisa via `AiUsage` compartilham uma cadência por modelo do Gemini no cache central. Com o padrão de dez chamadas por minuto, uma reserva aguarda seis segundos antes da próxima. Essa espera libera o worker, preserva os checkpoints e não conta como prova com falha. HTTP 429 respeita `Retry-After`/`retryDelay` (60 segundos quando não há indicação). No modo automático, cota diária identificada ou espera acima de cinco minutos libera a reserva Groq → Ollama; no Groq, até duas retomadas de cota curta antecedem o Ollama. Limites de tokens, cota diária e consumo de outras aplicações no mesmo projeto ainda podem causar espera. [Diagnóstico, configuração e testes](relatorios/2026-12-05-geracao-cotas-lote.md).
+
+Com `GEMINI_ONLY=true`, a espera longa também permanece no Gemini. Uma cota diária identificada encerra a tentativa com mensagem para aguardar renovação, sem trocar de provedor. Falhas transitórias permitem até cinco retomadas por etapa; respostas malformadas, até três. Conteúdo rejeitado permite até quatro recuperações completas com feedback e nova validação. Cada recuperação tem contexto próprio persistido, evitando reaproveitar a resposta rejeitada. O limite de tempo e pausas dos checkpoints continua aplicável; esse modo não promete disponibilidade ou aprovação de qualquer resposta.
 
 `ExamReview` exige um contrato estruturado nos dois provedores e valida os tipos e as posições das questões. Campos ausentes não equivalem a reprovação pedagógica. Uma revisão incompleta permite repetir somente o parecer no Groq. Conteúdo reprovado ou estrutura inválida permitem uma regeneração completa no Groq, seguida de todas as validações e de nova revisão. Matéria, tópicos, fontes, perfil, instruções e distribuição são preservados. A recuperação não aprova automaticamente a prova.
+
+Quando o Gemini repete enunciados de outras provas, há antes uma tentativa de
+substituir somente esses itens no próprio Gemini. Tipos, pesos e questões não
+repetidas são preservados, e o conjunto completo passa novamente pela validação
+e pela revisão de escopo. A substituição respeita a cadência e os checkpoints.
+Recuperações completas guardam seu contexto durante pausas de cota para evitar
+rejeitar novamente a resposta original e avançar indevidamente para o Ollama.
 
 O prazo compartilhado das chamadas é de 110 segundos por execução do worker; nenhuma chamada começa sem tempo restante. Checkpoints permitem continuar em outra execução. O fluxo Gemini sem falhas costuma usar geração e revisão; Groq divide provas extensas em partes e acrescenta uma revisão global. Ollama opcional usa tarefas assíncronas em partes de duas questões. Os eventos `ai_fallback`, `ai_review_recovery` e `ai_review_rejected` registram etapa e motivo sem o conteúdo dos alunos. Pesquisa externa continua usando seu serviço próprio, antes da geração; a reserva não substitui essa pesquisa. Veja [diagnóstico e testes da recuperação](relatorios/2026-12-05-recuperacao-groq.md).
 
@@ -108,7 +118,9 @@ Essas mudanças são de apresentação e filtragem dos dados já carregados. Nã
 
 ## Publicação
 
-As pastas de provas coletivas são agrupamentos da interface por data de criação em `America/Sao_Paulo`, apenas para dias com registros; não são diretórios físicos. O painel do professor apresenta anéis por proporção, resumo do trabalho e calendário por intensidade. Essas mudanças visuais não exigem novas migrações. Testes da geração para alunos importados estão em `tests/Feature/ImportedStudentGenerationTest.php`; o teste de navegador `tests/browser/student-import.mjs` confere o pedido de geração após importar.
+As pastas de provas coletivas são agrupamentos da interface por data de criação em `America/Sao_Paulo`, apenas para dias com registros; não são diretórios físicos. Cada `DailyExamFolder` mantém busca, situação, formato e seleção independentes. A seleção considera apenas aprovadas visíveis e é depurada após filtros, exclusão ou retorno à revisão. O download recebe apenas as provas daquela pasta. O painel do professor apresenta anéis por proporção, resumo do trabalho e calendário por intensidade. Essas mudanças visuais não exigem novas migrações. Testes da geração para alunos importados estão em `tests/Feature/ImportedStudentGenerationTest.php`; o teste de navegador `tests/browser/student-import.mjs` confere o pedido de geração após importar.
+
+A ação autenticada `sala_delete_exam` exige `p_exam` (UUID da prova) e `p_confirmation` (`Excluir` ou `excluir`). Ela verifica propriedade, serializa operações pelo professor e bloqueia exclusão durante lote ativo ou geração avulsa. A interface também impede exclusão durante download. A transação remove somente a prova; aluno, turma e demais avaliações permanecem. Exportações posteriores retornam 404, inclusive quando existia cache; artefatos privados seguem a limpeza periódica de cache. A exclusão genérica de registros continua desabilitada. `tests/Feature/ExamDeletionTest.php` cobre autenticação, propriedade, confirmação, preservação de registros e concorrência. Os testes de pastas em `tests/browser/workspace-navigation.mjs` cobrem seleção isolada, filtros, ZIP PDF/DOCX, cancelamento, falha de exclusão e telas de 1440 e 375 pixels.
 
 O Dockerfile prepara PHP-FPM, Nginx, Node, conversor, Python/SymPy, workers de geração e documentos e agendador. A construção da imagem e a migração PostgreSQL integram o CI; os relatórios de 23/11 registram execução aprovada e publicação. Os passos abaixo orientam novas instalações e alterações, sem substituir validação em homologação.
 

@@ -12,11 +12,12 @@ import {searchStudents, individualStudents} from '@/lib/exam-library';
 import {ExamRows} from './exam-library';
 import {Empty} from './workspace-ui';
 
-export default function RecoveryWorkspace({classes, students, members, exams, busy, generating, pending, onAdd, onPrepare, onReview, onReactivate}: {
+export default function RecoveryWorkspace({classes, students, members, exams, busy, generating, pending, onAdd, onPrepare, onReview, onReactivate, onDelete, deleteBusy}: {
   classes: ClassRoom[]; students: Student[]; members: string[]; exams: Exam[];
   busy: boolean; generating: boolean; pending: string[];
   onAdd: (student: Student) => void; onPrepare: (student: Student) => void; onReview: (exam: Exam) => void;
   onReactivate: (student: Student) => void;
+  onDelete: (exam: Exam) => void; deleteBusy: boolean;
 }) {
   const [query,setQuery]=useState('');
   const [classId,setClassId]=useState('');
@@ -70,7 +71,7 @@ export default function RecoveryWorkspace({classes, students, members, exams, bu
           Reativar aluno</button> : <button className="button primary" disabled={busy || generating || Boolean(room?.archived_at)} onClick={() => onPrepare(student)} aria-label={`Preparar prova individual de ${student.name}`}><Sparkles size={16}/>Preparar prova</button>}</div>
         <div className="student-learning-note"><BookOpen size={17}/><p><strong>Foco pedagógico</strong>{student.difficulties || student.criteria || 'Defina os conteúdos ao preparar a primeira prova.'}</p></div>
         {history.length ? <details className="student-exam-history" open><summary><span><GraduationCap size={18}/>{history.length} {history.length === 1 ? 'prova individual' : 'provas individuais'}</span><span className="history-review-count">{drafts ? `${drafts} em revisão` : 'Revisões em dia'}<ArrowRight size={16}/></span></summary>
-          <ExamRows exams={history} pending={pending} onReview={onReview}/></details> : <div className="student-first-exam"><GraduationCap size={19}/><span>A próxima etapa é preparar a primeira prova.</span><ArrowRight size={16}/></div>}
+          <ExamRows exams={history} pending={pending} onReview={onReview} onDelete={onDelete} busy={deleteBusy}/></details> : <div className="student-first-exam"><GraduationCap size={19}/><span>A próxima etapa é preparar a primeira prova.</span><ArrowRight size={16}/></div>}
       </article>;
     })}</div>
     {!enrolled.length && <Empty

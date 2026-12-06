@@ -91,7 +91,7 @@ import TeacherDashboard from './teacher-dashboard';
 import { classColor } from '@/lib/class-appearance';
 import { useWorkspaceHistory } from './use-workspace-history';
 import { classExpired, deletionDate, type CopyInvitation, type ShareTarget } from '@/lib/classroom';
-type Modal = 'class' | 'edit-class' | 'delete-class' | 'reactivate' | 'share' | 'student' | 'import-students' | 'generate' | 'template' | 'uploads' | 'downloads' | 'exam' | 'exam-ready' | null;
+type Modal = 'class' | 'edit-class' | 'delete-class' | 'delete-exam' | 'reactivate' | 'share' | 'student' | 'import-students' | 'generate' | 'template' | 'uploads' | 'downloads' | 'exam' | 'exam-ready' | null;
 const uploadStages = { queued: 'Na fila', uploading: 'Enviando arquivo', reading: 'Lendo conteúdo', ready: 'Pronto', failed: 'Não concluído' };
 const empty: DataSet = { classes: [], students: [], exams: [], templates: [] };
 const initials = (name: string) =>
@@ -161,6 +161,7 @@ export default function TeacherWorkspace({
     [templateFiles, setTemplateFiles] = useState<File[]>([]),
     [generationChoice, setGenerationChoice] = useState('inherit');
   const [classStatus, setClassStatus] = useState('active');
+  const [examDeletionConfirmation, setExamDeletionConfirmation] = useState('');
   const [materialsBusy, setMaterialsBusy] = useState(false);
   const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
   const [invitations, setInvitations] = useState<CopyInvitation[]>([]);
@@ -918,6 +919,29 @@ export default function TeacherWorkspace({
       setMessage(archived_at ? 'Turma inativada. Você poderá reativá-la em até um ano.' : 'Turma reativada.');
     });
   }
+  function requestDeleteExam(target: Exam) {
+    if (busy || generation.busy || downloads.running.current) return;
+    setExamDeletionConfirmation('');
+    setExam(target);
+    open('delete-exam');
+  }
+
+  async function deleteExam() {
+    if (!exam || !['Excluir', 'excluir'].includes(examDeletionConfirmation.trim())) return;
+    const target = exam;
+    await action(async () => {
+      if (generation.busy || downloads.running.current) throw new Error('Aguarde a geração ou o download terminar antes de excluir.');
+      if (!demo) {
+        const result = await apiClient.rpc('sala_delete_exam', {p_exam: target.id, p_confirmation: examDeletionConfirmation.trim()});
+        if (result.error) throw result.error;
+      }
+      setData(previous => ({...previous, exams: previous.exams.filter(item => item.id !== target.id)}));
+      closeModal();
+      setExam(null);
+      setMessage('Prova excluída. O aluno e as demais provas foram mantidos.');
+    });
+  }
+
   // Exige justificativa para a exclusão definitiva e remove o contexto da turma após confirmação.
   async function deleteClass(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1462,10 +1486,10 @@ export default function TeacherWorkspace({
           {view === 'exams' && <ExamLibrary classes={data.classes} exams={data.exams} pending={pendingExamIds}
             roomId={current} onRoomChange={setCurrent}
             busy={busy || downloads.busy || generation.busy} generating={generation.busy || downloads.busy} onReview={reviewExam} onPrepare={prepareForClass}
-            onDownload={startDownload}/>}
+            onDownload={startDownload} onDelete={requestDeleteExam}/>}
           {view === 'recovery' && <RecoveryWorkspace classes={data.classes} students={data.students}
             exams={data.exams} members={recoveryMembers} pending={pendingExamIds} busy={busy} generating={generation.busy || downloads.busy}
-            onReview={reviewExam} onReactivate={student => { setEditing(student); open('reactivate'); }} onAdd={student => void addRecovery(student)} onPrepare={student => {
+            onReview={reviewExam} onDelete={requestDeleteExam} deleteBusy={busy || generation.busy || downloads.busy} onReactivate={student => { setEditing(student); open('reactivate'); }} onAdd={student => void addRecovery(student)} onPrepare={student => {
               const room=data.classes.find(item => item.id === student.class_id);
               if (room) prepareForClass(room,student);
             }}/>}
@@ -1669,6 +1693,7 @@ export default function TeacherWorkspace({
               : modal === 'edit-class' ? 'Configurações da turma'
               : modal === 'import-students' ? 'Importar alunos'
               : modal === 'delete-class' ? 'Excluir turma'
+              : modal === 'delete-exam' ? 'Excluir prova'
               : modal === 'share' ? 'Compartilhar uma cópia'
               : modal === 'reactivate' ? 'Reativar aluno'
               : modal === 'class'
@@ -1728,6 +1753,13 @@ export default function TeacherWorkspace({
             </section>
           )}
           {modal === 'share' && shareTarget && <ShareCopyForm key={`${shareTarget.kind}:${shareTarget.id}`} target={shareTarget} demo={demo} busy={busy} onSend={sendCopy} onCancel={closeModal} />}
+          {modal === 'delete-exam' && exam && <section className="exam-delete-confirmation">
+            <p>Excluir a prova <strong>{exam.title}</strong> de <strong>{exam.profile_snapshot.name}</strong>?</p>
+            <p>Esta ação é definitiva. O aluno, a turma e as outras provas serão mantidos.</p>
+            <Field label="Digite Excluir ou excluir para confirmar"><input value={examDeletionConfirmation} onChange={event => setExamDeletionConfirmation(event.target.value)} autoComplete="off" spellCheck={false} disabled={busy} /></Field>
+            <div className="dialog-actions"><button type="button" className="button secondary" disabled={busy} onClick={closeModal}>Cancelar</button>
+              <button type="button" className="button danger" disabled={busy || generation.busy || downloads.busy || !['Excluir', 'excluir'].includes(examDeletionConfirmation.trim())} onClick={() => void deleteExam()}><Trash2 size={16}/>{busy ? 'Excluindo…' : 'Excluir prova'}</button></div>
+          </section>}
           {modal === 'delete-class' && active && <form onSubmit={deleteClass}>
             <p>A exclusão de <strong>{active.name}</strong> é permanente. Remove os alunos ainda vinculados, todas as provas desses alunos e as provas desta turma. Convites pendentes também serão cancelados. Cópias já recebidas por outros professores são independentes.</p>
             <p className="helper-note">Para manter os dados e poder voltar depois, use Inativar turma.</p>

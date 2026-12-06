@@ -30,6 +30,7 @@ class ActionsController extends Controller
             $data = match ($action) {
                 'sala_set_class_active' => $this->classActive($uid, $v),
                 'sala_delete_class' => $this->deleteClass($uid, $v),
+                'sala_delete_exam' => $this->deleteExam($uid, $v),
                 'sala_reactivate_student' => $this->reactivate($uid, $v),
                 'sala_send_copy' => $this->sendCopy($r, $v),
                 'sala_accept_copy' => $this->acceptCopy($r, $v),
@@ -40,6 +41,26 @@ class ActionsController extends Controller
 
             return response()->json(['data' => $data]);
         });
+    }
+
+    /** Exclui somente a prova da conta autenticada, fora de uma geração ativa. */
+    private function deleteExam(string $uid, array $v): null
+    {
+        Validator::make($v, ['p_exam' => 'required|uuid', 'p_confirmation' => 'required|string|in:Excluir,excluir'],
+            ['p_confirmation.required' => 'Digite Excluir ou excluir para confirmar.', 'p_confirmation.in' => 'Digite Excluir ou excluir para confirmar.'])->validate();
+        $exam = \App\Models\Exam::ownedBy($uid)->lockForUpdate()->findOrFail($v['p_exam']);
+        abort_if(app(BatchService::class)->running($uid), 409, 'Aguarde a geração em andamento antes de excluir uma prova.');
+        // A geração avulsa usa a mesma reserva, inclusive em outra aba.
+        $lock = \Illuminate\Support\Facades\Cache::lock('generate:'.$exam->id, 150);
+        abort_unless($lock->get(), 409, 'Esta prova está sendo gerada. Aguarde a conclusão.');
+        try {
+            $exam->delete();
+            DB::afterCommit(fn () => $lock->release());
+        } catch (\Throwable $e) {
+            $lock->release();
+            throw $e;
+        }
+        return null;
     }
 
     /** Arquiva por até um ano ou reativa antes do prazo, sem excluir os registros imediatamente. */

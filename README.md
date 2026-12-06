@@ -33,7 +33,7 @@ Para percorrer o fluxo com dados fictícios, abra o [site](https://provaai.verce
 | **Alunos e importação** | Importar um aluno da própria conta para outra turma, preservando o original, ou usar o modelo Excel para até 500 alunos. O destino recebe códigos automáticos. O acesso também fica nos cartões e nas páginas das turmas. |
 | **Materiais da turma** | Anexar PDF, Word ou PowerPoint, conferir o texto extraído e escolher se a geração pode pesquisar fora dos materiais. Sem anexos, a geração continua pela matéria e pelos tópicos. |
 | **Modelos de prova** | Anexar PDF, DOC ou DOCX, escolher o padrão da conta e salvar uma escolha por turma. No PDF, conferir o recorte do cabeçalho. |
-| **Provas coletivas** | Preparar avaliações por turma, acompanhar a geração em segundo plano e revisar cada rascunho. As provas ficam em pastas por data de criação, apenas nos dias com registros. |
+| **Provas coletivas** | Preparar avaliações por turma, acompanhar a geração e revisar cada rascunho. Pastas por data têm busca, filtro de situação e seleção próprios para download. Exclusão individual com confirmação digitada. |
 | **Provas individuais** | Selecionar um aluno para uma avaliação específica e manter seu vínculo com a turma de origem. |
 | **Revisão e downloads** | Ajustar enunciados e respostas, aprovar a prova e baixar PDF, Word ou gabarito. Em lote, acompanhar a montagem do ZIP enquanto navega. |
 | **Área do professor** | Abrir Meu espaço para consultar panorama com anéis animados, resumo do trabalho, provas por período, calendário por intensidade e consumo informado de tokens. Perfil sem envio de foto. |

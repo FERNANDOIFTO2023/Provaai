@@ -1,6 +1,6 @@
 # Guia de uso do Provaai
 
-Atualizado em 05/12/2026. Descreve a versão local do código; a publicação depende do fluxo de entrega do projeto.
+Atualizado em 06/12/2026. Descreve a versão local do código; a publicação depende do fluxo de entrega do projeto.
 
 ## Navegar
 
@@ -31,6 +31,18 @@ As capas das turmas usam proporção 2,5:1, base reta e cantos superiores arredo
 5. Após a confirmação de aprovação, use a tela de downloads para PDF, DOCX ou gabarito. A preparação antecipada não precisa terminar para os botões aparecerem. Uma edição exige nova aprovação.
 
 O título interno organiza as provas no site e não é acrescentado à prova do aluno. O cabeçalho do modelo aparece somente na primeira página. Durante o download, é possível continuar navegando; outras gerações e downloads ficam bloqueados até a conclusão.
+
+### Filtrar e selecionar dentro das pastas
+
+Em Provas coletivas, abra a turma e a pasta da data desejada. Cada pasta oferece busca por aluno, código ou título, filtro de situação e sua própria seleção de aprovadas. **Selecionar aprovadas desta pasta** marca apenas as provas visíveis daquela data; o botão Baixar usa somente essa seleção, mesmo que outra pasta também tenha provas marcadas. Com várias provas, o download é um ZIP. PDF e DOCX são escolhidos dentro da pasta.
+
+Os filtros acima das pastas continuam disponíveis para pesquisar em toda a turma. Alterar um filtro retira da seleção as provas que deixam de aparecer. As datas seguem o horário de Brasília.
+
+### Excluir uma prova
+
+Use a lixeira ao lado de Revisar, nas provas coletivas ou no histórico de provas individuais. Confira o título e o aluno, digite **Excluir** ou **excluir** e confirme. O botão fica desabilitado enquanto a palavra não estiver correta; cancelar ou abrir outra prova exige uma nova confirmação.
+
+A exclusão é definitiva e remove apenas aquela prova. O aluno, a turma e as demais provas permanecem. A última prova excluída de uma data faz a pasta desaparecer. Durante geração ou download, aguarde a conclusão antes de excluir. Se houver erro, a prova permanece na lista para nova tentativa. Arquivos já baixados no computador não são apagados.
 
 ### Matéria, conteúdos e perfil do aluno
 

@@ -10,6 +10,63 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 06/12/2026 — Seleção por data e exclusão de provas
+
+A seleção geral das provas coletivas foi substituída por controles dentro de cada pasta diária. Busca por aluno, código ou título, filtro de situação, seleção de aprovadas e formato de download pertencem àquela data. O ZIP não inclui provas de outras pastas, mesmo quando elas também estão selecionadas. Filtros gerais da turma continuam disponíveis.
+
+Adicionada exclusão individual nas provas coletivas e no histórico de provas individuais. A confirmação apresenta título e aluno e exige digitar **Excluir** ou **excluir**, tanto na interface quanto na validação da API. A operação preserva turma, aluno e demais provas. Geração ativa impede exclusão; na interface, downloads em andamento também bloqueiam a ação. Erros mantêm a prova e a seleção para nova tentativa, e pastas vazias deixam de aparecer.
+
+Verificação local com testes de API e de navegador para PDF/DOCX em desktop e celular, checagem de tipos e build. Nenhuma prova real foi excluída nos testes. Alteração local, sem migração de banco, commit, push ou deploy.
+
+### 06/12/2026 — Recuperação exclusiva pelo Gemini
+
+O controle de cadência já limitava as chamadas, mas a rejeição de conteúdo ainda
+acionava Groq e Ollama. Adicionado `GEMINI_ONLY`: a geração, as correções e a
+revisão permanecem no Gemini. HTTP 429 mantém a etapa em espera, inclusive
+quando o provedor informa mais de cinco minutos. Falhas transitórias e respostas
+inválidas têm retomadas limitadas; as validações de conteúdo continuam obrigatórias.
+Uma cota diária identificada informa a necessidade de aguardar renovação.
+
+Validação em PHP 8.3: 69 testes e 5.515 asserções, incluindo cadência, recuperação,
+preservação de rascunhos e retomada administrativa. As APIs foram simuladas nos
+testes. A imagem `provaai-producao:gemini-only-20261206` foi publicada manualmente
+com os três arquivos conferidos por SHA-256. Banco e ambiente copiados para
+`/opt/provaai-manual/gemini-only-backup-20261206` antes da ativação.
+
+Às 04h44min38s de Brasília, 24 provas já estavam preenchidas. Seus conteúdos
+permaneceram idênticos na retomada; os seis rascunhos vazios voltaram à fila com
+Gemini exclusivo e dez chamadas por minuto. Saúde pública HTTP 200 após a troca.
+Sem commit ou push; resultados finais do lote no
+[registro operacional](relatorios/2026-12-05-geracao-cotas-lote.md).
+
+Conferência final às 12h48 de Brasília: trinta provas preenchidas e validadas
+estruturalmente, zero falhas finais, nenhuma tarefa local pendente. As seis
+pendências terminaram usando somente Gemini; a última chamada ocorreu às
+04h49min51s. Uma resposta HTTP 503 foi recuperada sem trocar de provedor.
+
+### 06/12/2026 — Retomada pelo Gemini e substituição de questões repetidas
+
+A continuidade do provedor nos checkpoints mantinha o Ollama nas provas já
+iniciadas. Uma retomada confirmou resposta HTTP 200 do Gemini, mas a detecção
+de enunciados repetidos acionava as reservas. A geração passou a substituir
+primeiro somente essas questões pelo Gemini, preservando tipos e pontuação.
+O contexto de uma recuperação completa também passou a persistir nas pausas
+por cota, evitando nova rejeição da resposta original a cada retomada.
+
+Setenta testes passaram, com 650 asserções. Publicação manual sobre `89f18cd`,
+sem commit ou push, na imagem `provaai-producao:gemini-repair-20261205`.
+Backup do banco, configuração e registros em
+`/opt/provaai-manual/gemini-repair-backup-20261206`. Arquivo publicado conferido
+por SHA-256, serviços em execução e saúde HTTP 200. O lote anterior terminou
+com quinze provas preenchidas e quinze falhas; somente os quinze rascunhos
+vazios foram retomados. Os hashes dos conteúdos já preenchidos não mudaram.
+
+Na verificação real às 04h26 de Brasília, duas provas adicionais foram geradas
+e revisadas pelo Gemini, sem novas falhas. O lote ficou com dezessete provas
+preenchidas e treze pendentes; o controle de dez chamadas por minuto permaneceu
+ativo. A troca manual não cria commit e continua protegida contra a reaplicação
+da mesma revisão pelo timer.
+
 ### 05/12/2026 — Cadência das APIs e recuperação do lote
 
 Diagnóstico de cotas e respostas inválidas na geração de trinta provas. A primeira

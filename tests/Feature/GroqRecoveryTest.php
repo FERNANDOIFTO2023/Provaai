@@ -63,6 +63,110 @@ class GroqRecoveryTest extends TestCase
         return array_map(fn ($kind) => [$kind], [400, 401, 403, 404, 408, 429, 500, 503, 'timeout', 'json', 'truncated', 'empty']);
     }
 
+    private function geminiOnlyBatch(Exam $exam): string
+    {
+        config(['provaai.gemini_only' => true, 'provaai.gemini_requests_per_minute' => 10,
+            'provaai.ollama_enabled' => true, 'provaai.ollama_worker_token' => str_repeat('t', 40)]);
+        Queue::fake();
+        return app(BatchService::class)->begin($exam->user_id, ['retry' => $exam->id]);
+    }
+
+    public function test_gemini_only_recovers_repeated_content_across_pauses_without_fallback(): void
+    {
+        $exam = $this->exam();
+        $previous = $exam->replicate();
+        $previous->content = $this->content('Repetida');
+        $previous->save();
+        $batchId = $this->geminiOnlyBatch($exam);
+        $calls = [];
+        Http::fake(function ($request) use (&$calls) {
+            $this->assertStringContainsString('generativelanguage.googleapis.com', $request->url());
+            $context = $this->context($request);
+            $calls[] = now()->timestamp;
+            if (isset($context['questions'])) return $this->response($this->review());
+            return $this->response($this->content(isset($context['recovery_attempt']) ? 'Nova' : 'Repetida'));
+        });
+        for ($i = 0; $i < 8 && !count($exam->fresh()->content['questions']); $i++) {
+            (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+            $this->assertSame(0, ExamBatch::findOrFail($exam->user_id)->failed);
+            $this->travel(7)->seconds();
+        }
+        $this->assertSame($this->content('Nova')['questions'], $exam->fresh()->content['questions']);
+        $this->assertCount(4, $calls); // Geração, reparo rejeitado, nova geração e revisão.
+        for ($i = 1; $i < count($calls); $i++) $this->assertGreaterThanOrEqual(6, $calls[$i] - $calls[$i - 1]);
+        $this->assertSame(0, \App\Models\LocalAiTask::count());
+    }
+
+    public function test_gemini_only_waits_for_long_quota_then_recovers_server_failure_and_finishes(): void
+    {
+        $exam = $this->exam();
+        $batchId = $this->geminiOnlyBatch($exam);
+        $calls = 0;
+        Http::fake(function ($request) use (&$calls) {
+            $this->assertStringContainsString('generativelanguage.googleapis.com', $request->url());
+            $calls++;
+            if ($calls === 1) return Http::response([], 429, ['Retry-After' => '600']);
+            if ($calls === 2) return Http::response([], 503);
+            return $this->response(isset($this->context($request)['questions']) ? $this->review() : $this->content());
+        });
+        (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+        $this->assertSame('waiting_provider', ExamBatch::findOrFail($exam->user_id)->stage);
+        $this->travel(599)->seconds();
+        (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+        $this->assertSame(1, $calls);
+        $this->travel(2)->seconds();
+        (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+        $this->assertSame(2, $calls);
+        $this->assertSame(0, ExamBatch::findOrFail($exam->user_id)->failed);
+        $this->travel(16)->seconds();
+        (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+        $this->travel(7)->seconds();
+        (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+        $this->assertSame(4, $calls);
+        $this->assertSame(1, ExamBatch::findOrFail($exam->user_id)->completed);
+        $this->assertSame(0, ExamBatch::findOrFail($exam->user_id)->failed);
+        $this->assertSame(0, \App\Models\LocalAiTask::count());
+    }
+
+    public function test_gemini_only_retries_rejected_review_without_accepting_it_or_switching_provider(): void
+    {
+        $exam = $this->exam();
+        $batchId = $this->geminiOnlyBatch($exam);
+        $reviews = 0;
+        Http::fake(function ($request) use (&$reviews) {
+            $this->assertStringContainsString('generativelanguage.googleapis.com', $request->url());
+            $context = $this->context($request);
+            if (!isset($context['questions'])) return $this->response($this->content('Tentativa '.($context['recovery_attempt'] ?? 0)));
+            return $this->response(++$reviews === 1 ? $this->review(['aligned' => false, 'offTopicQuestions' => [1]]) : $this->review());
+        });
+        for ($i = 0; $i < 8 && !count($exam->fresh()->content['questions']); $i++) {
+            (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+            $this->travel(7)->seconds();
+        }
+        $this->assertSame(2, $reviews);
+        $this->assertSame($this->content('Tentativa 1')['questions'], $exam->fresh()->content['questions']);
+        $this->assertSame(0, ExamBatch::findOrFail($exam->user_id)->failed);
+    }
+
+    public function test_gemini_only_bounds_invalid_content_retries_and_preserves_the_draft(): void
+    {
+        $exam = $this->exam();
+        $batchId = $this->geminiOnlyBatch($exam);
+        Http::fake(function ($request) {
+            $this->assertStringContainsString('generativelanguage.googleapis.com', $request->url());
+            return $this->response(['instructions' => 'Inválida', 'questions' => []]);
+        });
+        for ($i = 0; $i < 15 && !ExamBatch::findOrFail($exam->user_id)->failed; $i++) {
+            (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+            $this->travel(7)->seconds();
+        }
+        $this->assertSame(1, ExamBatch::findOrFail($exam->user_id)->failed);
+        $this->assertStringContainsString('quatro tentativas', ExamBatch::findOrFail($exam->user_id)->last_error);
+        $this->assertSame([], $exam->fresh()->content['questions']);
+        $this->assertSame(0, \App\Models\LocalAiTask::count());
+        Http::assertSentCount(6);
+    }
+
     #[DataProvider('technicalFailures')]
     public function test_groq_takes_generation_and_review_after_recoverable_gemini_failure(int|string $kind): void
     {
@@ -156,7 +260,7 @@ class GroqRecoveryTest extends TestCase
             if (isset($context['questions'])) return $this->response($this->review(), $groq);
             $calls++;
             $content = $this->content();
-            if (!$groq) {
+            if ($calls === 1) {
                 $this->assertCount(20, $context['exclude']);
                 $content['questions'][0]['statement'] = 'Enunciado anterior 1';
             } else {
@@ -166,6 +270,58 @@ class GroqRecoveryTest extends TestCase
         });
         app(AiService::class)->generate($exam->user_id, $exam->id);
         $this->assertSame(2, $calls);
+        $this->assertSame($this->content()['questions'], $exam->fresh()->content['questions']);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'groq.com'));
+    }
+
+    public function test_gemini_duplicate_repair_resumes_after_pacing_without_repeating_generation(): void
+    {
+        $exam = $this->exam();
+        $previous = $exam->replicate();
+        $previous->content = $this->content('Repetida');
+        $previous->save();
+        config(['provaai.gemini_requests_per_minute' => 10]);
+        Queue::fake();
+        $batchId = app(BatchService::class)->begin($exam->user_id, ['retry' => $exam->id]);
+        $stages = [];
+        Http::fake(function ($request) use (&$stages) {
+            $context = $this->context($request);
+            $stage = isset($context['questions']) ? 'review' : (isset($context['repeated_statements']) ? 'repair' : 'generation');
+            $stages[] = $stage;
+            return $this->response($stage === 'review' ? $this->review() : $this->content($stage === 'generation' ? 'Repetida' : 'Nova'));
+        });
+        for ($i = 0; $i < 3; $i++) {
+            (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+            $this->assertSame(0, ExamBatch::findOrFail($exam->user_id)->failed);
+            $this->travel(7)->seconds();
+        }
+        $this->assertSame(['generation', 'repair', 'review'], $stages);
+        $this->assertSame(1, ExamBatch::findOrFail($exam->user_id)->completed);
+        $this->assertSame($this->content('Nova')['questions'], $exam->fresh()->content['questions']);
+        Http::assertNotSent(fn ($request) => str_contains($request->url(), 'groq.com'));
+    }
+
+    public function test_quota_during_recovery_resumes_recovery_instead_of_escalating_to_ollama(): void
+    {
+        $exam = $this->exam();
+        config(['provaai.ollama_enabled' => true, 'provaai.ollama_worker_token' => str_repeat('t', 40)]);
+        Queue::fake();
+        $batchId = app(BatchService::class)->begin($exam->user_id, ['retry' => $exam->id]);
+        $groqCalls = 0;
+        Http::fake(function ($request) use (&$groqCalls) {
+            $context = $this->context($request);
+            $groq = str_contains($request->url(), 'groq.com');
+            if (!$groq) return $this->response(['instructions' => 'Inválida', 'questions' => [['type' => 'essay']]]);
+            if (++$groqCalls === 1) return Http::response([], 429, ['Retry-After' => '30']);
+            return $this->response(isset($context['questions']) ? $this->review() : $this->content(), true);
+        });
+        (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+        $this->assertSame('waiting_provider', ExamBatch::findOrFail($exam->user_id)->stage);
+        $this->travel(31)->seconds();
+        (new GenerateBatchStep($exam->user_id, $batchId))->handle(app(BatchService::class), app(AiService::class));
+        $this->assertSame(1, ExamBatch::findOrFail($exam->user_id)->completed);
+        $this->assertSame(0, ExamBatch::findOrFail($exam->user_id)->failed);
+        $this->assertSame(0, \App\Models\LocalAiTask::count());
         $this->assertSame($this->content()['questions'], $exam->fresh()->content['questions']);
     }
 
