@@ -10,6 +10,18 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 06/12/2026 — Comparação entre provas e conferência de lotes
+
+A comparação ainda dependia da igualdade literal dos campos de matéria e tópicos, escolhia somente uma referência próxima para a revisão e não reservava a turma durante gerações concorrentes. A triagem local também não tratava mudanças editoriais nem cópias numéricas dentro da própria prova. Esses caminhos foram reproduzidos em testes; não constituem, por si só, diagnóstico de cada repetição já salva em produção.
+
+Matéria e tópicos agora são normalizados para consulta ao histórico, mantendo o isolamento por conta, turma e conteúdo. A comparação local preserva operadores e negações, mas ignora diferenças editoriais e o comando inicial explique/descreva. A revisão recebe até três referências distintas por posição, dentro do mesmo orçamento de 12.000 caracteres. Uma reserva por turma impede duas gerações de compararem simultaneamente o mesmo histórico incompleto. Checkpoints usam `diversity-v2`; os limites de chamadas e a escolha dos provedores permanecem iguais.
+
+O comando administrativo `provaai:audit-diversity` confere provas salvas sem alterações ou chamadas de IA. Mostra contagens e posições, sem nomes de alunos ou enunciados, separando cópias locais de candidatos à avaliação semântica. Testes verificam que o diagnóstico preserva os registros.
+
+Validação local: 124 testes passaram, com 1.441 asserções, cobrindo comparação, concorrência, contexto, recuperação de provedores, cadência, materiais e preparação de lotes. As respostas de IA são simuladas. Três integrações que exigem Node/Python no contêiner PHP ficaram fora desta rodada (notação matemática, resposta objetiva de matemática e leitura real de PDF/Word). Nenhum arquivo da interface foi alterado; não houve nova chamada real ao Gemini para medir a qualidade das provas.
+
+A interface publicada contém a atualização anterior e o CI do commit `6019db4` terminou com sucesso. A conferência dos exemplos reais ficou pendente porque a sessão do site expirou e o SSH não respondeu. Esta alteração permanece local, sem commit, push ou deploy; não modifica nem regenera provas já preenchidas. A revisão docente continua necessária para avaliar equivalência pedagógica que a triagem textual não identifica.
+
 ### 06/12/2026 — Diversidade e adaptação das questões
 
 A verificação anterior bloqueava repetições textuais, enquanto a revisão do perfil verificava somente desvio de conteúdo. Isso permitia questões parecidas e avaliações com pouca adaptação observável. A comparação também dependia do título nas provas coletivas e do aluno nas individuais.

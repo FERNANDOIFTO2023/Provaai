@@ -45,8 +45,8 @@ class QuestionDiversityTest extends TestCase
         $questions = [$this->question('Explique por que a luz permite que plantas produzam açúcares.'),
             $this->question('Por que plantas precisam de luz para produzir açúcares?')];
         $references = $diversity->references($questions, ['Descreva como plantas usam luz para produzir açúcares.']);
-        $this->assertCount(2, $references);
-        $this->assertSame([1,2], array_column($references, 'question'));
+        $this->assertGreaterThanOrEqual(2, count($references));
+        $this->assertSame([1,2], array_values(array_unique(array_column($references, 'question'))));
         $many = $diversity->references(array_fill(0, 30, $questions[0]), [str_repeat('plantas luz açúcares ', 200)]);
         $this->assertLessThanOrEqual(12000, array_sum(array_map(mb_strlen(...), array_column($many, 'reference'))));
     }
@@ -63,6 +63,121 @@ class QuestionDiversityTest extends TestCase
         $this->assertSame('diversity', $contract->result($this->review(['distinctQuestions' => false, 'similarQuestions' => [1]]), $context));
         $this->assertSame('adaptation', $contract->result($this->review(['adaptationAppropriate' => false, 'insufficientAdaptationQuestions' => [1]]), $context));
         $this->assertSame('incomplete', $contract->result($this->review(['similarQuestions' => [2]]), $context));
+    }
+
+    public function test_editorial_changes_and_internal_numeric_clones_cannot_bypass_local_comparison(): void
+    {
+        $service = app(QuestionDiversity::class);
+        $questions = array_map($this->question(...), [
+            'DESCREVA o papel dos ácidos na reação de neutralização!',
+            'Calcule \\(2 + 3\\).',
+            'Calcule \\(4 + 5\\)?',
+        ]);
+        $this->assertSame([0, 2], $service->repeatedPositions($questions, [
+            'Explique o papel dos acidos na reação de neutralização.',
+        ]));
+        foreach ([['Calcule 2 + 3.', 'Calcule 2 - 3.'], ['Calcule 2 × 3.', 'Calcule 2 ÷ 3.'],
+            ['Identifique a solução ácida.', 'Identifique a solução básica.'],
+            ['Qual reação ocorre?', 'Qual reação não ocorre?'],
+            ['Determine α.', 'Determine β.']] as [$first, $second]) {
+            $this->assertSame([], $service->repeatedPositions([$this->question($first)], [$second]));
+        }
+    }
+
+    public function test_review_receives_more_than_one_distinct_reference_for_the_same_question(): void
+    {
+        $previous = ['Explique o papel dos ácidos e bases em uma reação de neutralização.',
+            'Compare ácidos e bases em uma reação de neutralização.',
+            'Analise o papel dos ácidos e bases na reação observada.'];
+        $references = app(QuestionDiversity::class)->references([
+            $this->question('Descreva o papel dos ácidos e bases em uma reação de neutralização.')
+        ], [...$previous, $previous[0]]);
+        $this->assertCount(3, $references);
+        $this->assertSame([1, 1, 1], array_column($references, 'question'));
+        $this->assertEqualsCanonicalizing($previous, array_column($references, 'reference'));
+    }
+
+    public function test_history_normalizes_labels_and_preserves_teacher_class_and_content_boundaries(): void
+    {
+        $exam = $this->fixture();
+        $old = $exam->replicate();
+        $old->subject = '  CIENCIAS '; $old->topics = ' FOTOSSINTESE  ';
+        $old->content = ['questions' => [$this->question('Explique a função da luz na planta.')]];
+        $old->save();
+        foreach (['user_id', 'class_id', 'topics'] as $field) {
+            $other = $old->replicate();
+            if ($field === 'user_id') $other->user_id = User::factory()->create()->id;
+            elseif ($field === 'class_id') {
+                $room = ClassRoom::findOrFail($exam->class_id)->replicate(); $room->save();
+                $other->class_id = $room->id;
+            } else $other->topics = 'Eletricidade';
+            $other->content = ['questions' => [$this->question('Não incluir '.$field)]];
+            $other->save();
+        }
+        $this->assertSame(['Explique a função da luz na planta.'], app(QuestionDiversity::class)->previousStatements($exam));
+    }
+
+    public function test_simultaneous_generation_in_the_same_class_waits_without_calling_the_provider(): void
+    {
+        $exam = $this->fixture();
+        $lock = \Illuminate\Support\Facades\Cache::lock('question-diversity:'.$exam->user_id.':'.$exam->class_id, 150);
+        $this->assertTrue($lock->get());
+        try {
+            app(AiService::class)->generate($exam->user_id, $exam->id);
+            $this->fail('A outra geração ainda está comparando a mesma turma.');
+        } catch (\App\Services\AiDeferred $waiting) {
+            $this->assertSame(5, $waiting->seconds);
+            $this->assertTrue($lock->isOwnedByCurrentProcess());
+            Http::assertNothingSent();
+            $this->assertSame([], $exam->fresh()->content['questions']);
+        } finally {
+            $lock->release();
+        }
+        $examLock = \Illuminate\Support\Facades\Cache::lock('generate:'.$exam->id, 150);
+        $this->assertTrue($examLock->get());
+        $examLock->release();
+    }
+
+    public function test_cosmetic_copy_is_rejected_even_if_the_provider_would_approve_it(): void
+    {
+        $exam = $this->fixture();
+        $old = $exam->replicate();
+        $old->subject = 'CIENCIAS'; $old->topics = 'FOTOSSINTESE';
+        $old->content = ['questions' => [$this->question('Explique o papel da luz na fotossíntese.')]];
+        $old->save();
+        Http::fake(function ($request) {
+            $context = json_decode($request['contents'][0]['parts'][0]['text'], true);
+            $result = isset($context['questions']) ? $this->review()
+                : ['instructions' => 'Leia.', 'questions' => [$this->question('DESCREVA o papel da luz na fotossintese!')]];
+            return Http::response(['candidates' => [['content' => ['parts' => [['text' => json_encode($result)]]]]]]);
+        });
+        try {
+            app(AiService::class)->generate($exam->user_id, $exam->id);
+            $this->fail('A cópia não pode chegar à etapa de salvamento.');
+        } catch (\Illuminate\Validation\ValidationException $error) {
+            $this->assertStringContainsString('repetidas', json_encode($error->errors()));
+        }
+        $this->assertSame([], $exam->fresh()->content['questions']);
+        Http::assertSentCount(2);
+        Http::assertNotSent(fn ($request) => isset(json_decode($request['contents'][0]['parts'][0]['text'], true)['questions']));
+    }
+
+    public function test_batch_audit_is_read_only_and_reports_copies_without_student_names(): void
+    {
+        $first = $this->fixture();
+        $first->content = ['questions' => [$this->question('Explique o papel da luz na fotossíntese.')]];
+        $first->save();
+        $student = Student::findOrFail($first->student_id)->replicate(); $student->code = 'A002'; $student->save();
+        $second = $first->replicate(); $second->student_id = $student->id;
+        $second->created_at = $first->created_at->copy()->addSecond();
+        $second->content = ['questions' => [$this->question('DESCREVA o papel da luz na fotossintese!')]];
+        $second->save();
+        $before = Exam::orderBy('id')->get()->toJson();
+        $this->artisan('provaai:audit-diversity', ['class' => $first->class_id])
+            ->expectsOutput('Provas analisadas: 2; questões: 2; cópias locais: 1; candidatos semânticos: 0.')
+            ->doesntExpectOutputToContain('NOME PRIVADO')->assertSuccessful();
+        $this->artisan('provaai:audit-diversity', ['class' => $first->class_id, '--date' => '2026-02-31'])->assertFailed();
+        $this->assertSame($before, Exam::orderBy('id')->get()->toJson());
     }
 
     private function fixture(): Exam

@@ -44,14 +44,18 @@ class AiService
             throw new RuntimeException('Esta geração já está em andamento.');
         }
         $keepProgress = false;
+        $comparisonLock = null;
         $this->progress = null;
         try {
             $exam = Exam::ownedBy($userId)->findOrFail($examId);
             if (count($exam->content['questions'] ?? [])) {
                 return $exam;
             }
+            // Duas gerações simultâneas precisam enxergar a prova salva uma pela outra.
+            $comparisonLock = Cache::lock('question-diversity:'.$userId.':'.$exam->class_id, 150);
+            if (!$comparisonLock->get()) throw new AiDeferred(5, 'continuing');
             $this->progress = new AiGenerationProgress('exam-progress:'.hash('sha256', json_encode([
-                $userId, $examId, $session.':diversity-v1'.($this->geminiOnly() ? ':gemini-only-v1' : ''), $exam->updated_at, $exam->content, $exam->profile_snapshot, $exam->source_snapshot,
+                $userId, $examId, $session.':diversity-v2'.($this->geminiOnly() ? ':gemini-only-v1' : ''), $exam->updated_at, $exam->content, $exam->profile_snapshot, $exam->source_snapshot,
             ])));
             app(AssessmentScope::class)->validate($exam->subject, $exam->topics, $exam->source_snapshot);
             if (! $this->configured()) {
@@ -71,14 +75,7 @@ class AiService
                     $reference = 'Orientações do professor: '.$t->reference_text."\nAtividade de referência: ".$t->extracted_text;
                 }
             }
-            $previous = Exam::ownedBy($userId)->where('class_id', $exam->class_id)->where('subject', $exam->subject)->where('topics', $exam->topics)->where('id', '!=', $examId)
-                ->orderBy('created_at')->pluck('content');
-            $exclude = [];
-            foreach ($previous as $p) {
-                foreach ($p['questions'] ?? [] as $q) {
-                    $exclude[] = $q['statement'];
-                }
-            }
+            $exclude = app(QuestionDiversity::class)->previousStatements($exam);
             // A série contextualiza o currículo; o nível do perfil representa somente o apoio pedagógico.
             $grade = ClassRoom::ownedBy($userId)->findOrFail($exam->class_id)->grade;
             // Envia somente os campos pedagógicos do perfil; nome e código do aluno ficam fora deste contexto.
@@ -253,6 +250,7 @@ class AiService
         } finally {
             if (!$keepProgress) $this->progress?->clear();
             $this->progress = null;
+            $comparisonLock?->release();
             $lock->release();
         }
     }
