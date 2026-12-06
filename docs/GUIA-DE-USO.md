@@ -34,11 +34,13 @@ O título interno organiza as provas no site e não é acrescentado à prova do 
 
 ### Filtrar e selecionar dentro das pastas
 
-Em Provas coletivas, abra a turma e a pasta da data desejada. Cada pasta oferece busca por aluno, código ou título, filtro de situação e sua própria seleção de aprovadas. **Selecionar aprovadas desta pasta** marca apenas as provas visíveis daquela data; o botão Baixar usa somente essa seleção, mesmo que outra pasta também tenha provas marcadas. Com várias provas, o download é um ZIP. PDF e DOCX são escolhidos dentro da pasta.
+Em Provas coletivas, abra a turma e a pasta da data desejada. Cada pasta oferece busca por aluno, código ou título, filtro de situação e sua própria seleção, incluindo rascunhos. **Selecionar todas desta pasta** marca apenas as provas visíveis daquela data; o botão Baixar usa somente essa seleção, mesmo que outra pasta também tenha provas marcadas. O download só fica disponível quando todas as selecionadas estiverem aprovadas. Com várias provas, o download é um ZIP. PDF e DOCX são escolhidos dentro da pasta.
 
 Os filtros acima das pastas continuam disponíveis para pesquisar em toda a turma. Alterar um filtro retira da seleção as provas que deixam de aparecer. As datas seguem o horário de Brasília.
 
 ### Excluir uma prova
+
+Para excluir várias provas antes de revisar, abra uma pasta, escolha **Em revisão** no filtro e marque as provas desejadas ou **Selecionar todas desta pasta**. Clique em **Excluir selecionadas**, confira a quantidade e a lista de provas e digite **Excluir** ou **excluir**. Somente as selecionadas daquela pasta são removidas. Se qualquer item estiver indisponível ou em geração, nenhuma prova do pedido será excluída; atualize a lista e tente novamente.
 
 Use a lixeira ao lado de Revisar, nas provas coletivas ou no histórico de provas individuais. Confira o título e o aluno, digite **Excluir** ou **excluir** e confirme. O botão fica desabilitado enquanto a palavra não estiver correta; cancelar ou abrir outra prova exige uma nova confirmação.
 

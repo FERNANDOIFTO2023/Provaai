@@ -1874,6 +1874,8 @@ td {
 .exam-delete { color: #a33146; }
 .exam-delete:hover:not(:disabled) { background: #fff0f2; }
 .exam-delete-confirmation p { line-height: 1.6; overflow-wrap: anywhere; }
+.exam-delete-list { max-height: 180px; overflow-y: auto; padding-left: 24px; margin: 12px 0; }
+.exam-delete-list li { padding: 5px 0; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .exam-day-folder > summary { padding: 16px; gap: 10px; flex-wrap: wrap; }
   .exam-folder-selected { order: 1; flex-basis: 100%; padding-left: 54px; }

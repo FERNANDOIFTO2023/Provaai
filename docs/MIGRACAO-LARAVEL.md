@@ -10,6 +10,12 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 06/12/2026 — Exclusão em lote antes da revisão
+
+A seleção dentro das pastas passou a incluir provas em revisão. O botão **Excluir selecionadas** abre a lista e a quantidade de provas, exigindo **Excluir** ou **excluir** antes de confirmar. A seleção continua limitada à pasta e aos filtros atuais. Downloads permanecem bloqueados quando houver rascunhos selecionados.
+
+A API valida todos os identificadores e permissões antes de excluir, em uma única transação. Prova inexistente, pertencente a outra conta ou em geração impede a operação inteira. Testes locais cobrem exclusão múltipla, confirmação, preservação dos itens não selecionados e liberação de reservas após falha. Prévia local atualizada com dados fictícios. Sem commit, push ou deploy.
+
 ### 06/12/2026 — Seleção por data e exclusão de provas
 
 A seleção geral das provas coletivas foi substituída por controles dentro de cada pasta diária. Busca por aluno, código ou título, filtro de situação, seleção de aprovadas e formato de download pertencem àquela data. O ZIP não inclui provas de outras pastas, mesmo quando elas também estão selecionadas. Filtros gerais da turma continuam disponíveis.

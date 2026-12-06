@@ -169,12 +169,13 @@ try {
           const payload = route.request().postDataJSON();
           return route.fulfill({ json: { data: payload.single === 'maybe' ? null : data[path.split('/').at(-1)] ?? [] } });
         }
-        if (path === '/api/actions/sala_delete_exam') {
+        if (path === '/api/actions/sala_delete_exam' || path === '/api/actions/sala_delete_exams') {
           const input = route.request().postDataJSON();
+          assert.ok(['Excluir', 'excluir'].includes(input.p_confirmation));
           if (rejectDelete) return route.fulfill({status: 409, json: {message: 'Aguarde a geração em andamento antes de excluir uma prova.'}});
-          deletions.push(input.p_exam);
-          const index = exams.findIndex(exam => exam.id === input.p_exam);
-          if (index >= 0) exams.splice(index, 1);
+          const ids = input.p_exams ?? [input.p_exam];
+          deletions.push(...ids);
+          for (const id of ids) { const index = exams.findIndex(exam => exam.id === id); if (index >= 0) exams.splice(index, 1); }
           return route.fulfill({json: {data: null}});
         }
         if (path === '/api/export/exam') {
@@ -200,21 +201,21 @@ try {
       await page.keyboard.press('Enter');
       await page.getByText('Soma recente', { exact: true }).waitFor();
       assert.equal(await page.getByText('Individual oculta', { exact: true }).count(), 0);
-      assert.equal(await page.getByLabel('Selecionar Soma em revisão de Aluno de teste').isDisabled(), true);
+      assert.equal(await page.getByLabel('Selecionar Soma em revisão de Aluno de teste').isDisabled(), false);
       await page.getByLabel('Selecionar Soma recente de Aluno de teste').check();
       await folders.first().locator('summary').click();
       assert.match(await folders.first().locator('summary').innerText(), /1 selecionada/);
       await folders.first().locator('summary').click();
       await folders.first().getByLabel('Buscar provas em 27/11/2026').fill('em revisão');
       assert.equal(await folders.first().locator('.exam-row').count(), 1);
-      assert.equal(await folders.first().locator('.selection-bar').count(), 0);
+      assert.equal(await folders.first().locator('.selection-bar').count(), 1, 'rascunhos também permitem seleção para excluir');
       await folders.first().getByLabel('Buscar provas em 27/11/2026').fill('');
       await folders.first().getByLabel('Situação das provas em 27/11/2026').selectOption('approved');
       assert.equal(await folders.first().locator('.exam-row').count(), 2);
-      await folders.first().getByLabel('Selecionar aprovadas desta pasta').check();
+      await folders.first().getByLabel('Selecionar todas desta pasta').check();
       await folders.last().locator('summary').click();
       assert.equal(await folders.last().getByLabel('Selecionar Soma anterior de Aluno de teste').isChecked(), false);
-      await folders.last().getByLabel('Selecionar aprovadas desta pasta').check();
+      await folders.last().getByLabel('Selecionar todas desta pasta').check();
       assert.match(await folders.first().locator('summary').innerText(), /2 selecionadas/);
       assert.match(await folders.last().locator('summary').innerText(), /1 selecionada/);
       await page.getByLabel('Formato de download de 27/11/2026').selectOption(format);
@@ -284,6 +285,19 @@ try {
         await mkdir(process.env.NAVIGATION_SCREENSHOT_DIR, { recursive: true });
         await page.screenshot({ path: resolve(process.env.NAVIGATION_SCREENSHOT_DIR, `pastas-${width}.png`), fullPage: true });
       }
+      await folders.first().getByLabel('Selecionar todas desta pasta').check();
+      assert.equal(await page.getByLabel('Selecionar Soma em revisão de Aluno de teste').isChecked(), true);
+      assert.equal(await folders.first().getByRole('button', {name: 'Baixar ZIP', exact: true}).isDisabled(), true, 'rascunho selecionado não pode ser baixado');
+      await folders.first().getByRole('button', {name: 'Excluir selecionadas', exact: true}).click();
+      await page.getByRole('heading', {name: 'Excluir provas selecionadas', exact: true}).waitFor();
+      assert.equal(await page.getByRole('dialog').locator('.exam-delete-list li').count(), 2);
+      const bulkButton = page.getByRole('dialog').getByRole('button', {name: 'Excluir 2 provas', exact: true});
+      assert.equal(await bulkButton.isDisabled(), true);
+      await confirmation.fill('excluir');
+      await bulkButton.click();
+      await page.getByRole('dialog').waitFor({state:'hidden'});
+      assert.deepEqual([...deletions].sort(), ['e1','e2','e3','e5']);
+      assert.equal(await folders.count(), 0, 'exclusão em lote remove rascunhos sem revisão');
       await page.goBack();
       await expectPage(page, 'exams');
       await page.goForward();

@@ -19,7 +19,7 @@ type ExamListProps = {
 function ExamList({exams, pending, onReview, selection, onSelect, onDelete, busy}: ExamListProps) {
   return <div className="exam-list">{exams.map(exam => <div className="exam-row" key={exam.id}>
     {onSelect && <input type="checkbox" aria-label={`Selecionar ${exam.title} de ${exam.profile_snapshot.name}`}
-      disabled={exam.status !== 'approved'} checked={selection?.includes(exam.id) ?? false}
+      disabled={pending.includes(exam.id)} checked={selection?.includes(exam.id) ?? false}
       onChange={event => onSelect(exam.id,event.target.checked)} />}
     <span className="file-icon"><FileText size={22}/></span>
     <div className="exam-row-info"><h3>{exam.title}</h3><p>{exam.profile_snapshot.name} · {exam.profile_snapshot.code}</p>
@@ -44,9 +44,10 @@ export function ExamRows(props: ExamListProps) {
   })}</div>;
 }
 
-function DailyExamFolder({group, pending, busy, onReview, onDelete, onDownload}: {
+function DailyExamFolder({group, pending, busy, onReview, onDelete, onDeleteMany, onDownload}: {
   group: ReturnType<typeof examDays>[number]; pending: string[]; busy: boolean;
   onReview: (exam: Exam) => void; onDelete: (exam: Exam) => void;
+  onDeleteMany: (exams: Exam[]) => void;
   onDownload: (exams: Exam[], format: 'pdf'|'docx') => void;
 }) {
   const [query, setQuery] = useState('');
@@ -55,10 +56,11 @@ function DailyExamFolder({group, pending, busy, onReview, onDelete, onDownload}:
   const [format, setFormat] = useState<'pdf'|'docx'>('pdf');
   const visible = group.exams.filter(exam => matchesSearch(`${exam.title} ${exam.profile_snapshot.name} ${exam.profile_snapshot.code}`, query)
     && (status === 'all' || exam.status === status));
-  const approved = visible.filter(exam => exam.status === 'approved');
-  const selected = approved.filter(exam => selection.includes(exam.id));
-  const eligibleKey = JSON.stringify(approved.map(exam => exam.id));
-  // Remove seleções ocultas pelos filtros, excluídas ou devolvidas à revisão.
+  const selectable = visible.filter(exam => !pending.includes(exam.id));
+  const selected = selectable.filter(exam => selection.includes(exam.id));
+  const downloadReady = selected.length > 0 && selected.every(exam => exam.status === 'approved');
+  const eligibleKey = JSON.stringify(selectable.map(exam => exam.id));
+  // Remove seleções ocultas pelos filtros, excluídas ou em geração.
   useEffect(() => {
     const eligible = new Set<string>(JSON.parse(eligibleKey));
     setSelection(current => current.some(id => !eligible.has(id)) ? current.filter(id => eligible.has(id)) : current);
@@ -77,13 +79,15 @@ function DailyExamFolder({group, pending, busy, onReview, onDelete, onDownload}:
           <option value="all">Todas as provas</option><option value="draft">Em revisão</option><option value="approved">Aprovadas</option>
         </select>
       </div>
-      {!!approved.length && <div className="selection-bar"><label><input type="checkbox" checked={selected.length === approved.length}
-        ref={input => {if (input) input.indeterminate = selected.length > 0 && selected.length < approved.length;}}
-        onChange={event => setSelection(event.target.checked ? approved.map(exam => exam.id) : [])}/>Selecionar aprovadas desta pasta</label>
+      {!!selectable.length && <div className="selection-bar"><label><input type="checkbox" checked={selected.length === selectable.length}
+        ref={input => {if (input) input.indeterminate = selected.length > 0 && selected.length < selectable.length;}}
+        onChange={event => setSelection(event.target.checked ? selectable.map(exam => exam.id) : [])}/>Selecionar todas desta pasta</label>
         <span>{selected.length} selecionadas</span><select aria-label={`Formato de download de ${group.label}`} value={format} onChange={event => setFormat(event.target.value as 'pdf'|'docx')}><option value="pdf">PDF</option><option value="docx">DOCX</option></select>
-        <button className="button secondary small-button" disabled={busy || !selected.length} onClick={() => onDownload(selected,format)}><Download size={16}/>Baixar {selected.length > 1 ? 'ZIP' : ''}</button>
+        <button className="button secondary small-button" disabled={busy || !downloadReady} onClick={() => onDownload(selected,format)}><Download size={16}/>Baixar {selected.length > 1 ? 'ZIP' : ''}</button>
+        <button className="button danger small-button" disabled={busy || !selected.length} onClick={() => onDeleteMany(selected)}><Trash2 size={16}/>Excluir selecionadas</button>
       </div>}
-      {selected.length > 1 && <p className="helper-note">O ZIP inclui somente as provas selecionadas nesta pasta, com prova e gabarito por aluno e PDFs agrupados para impressão. {format === 'docx' && 'Os arquivos individuais serão Word.'}</p>}
+      {!!selected.length && !downloadReady && <p className="helper-note">Você pode excluir provas antes da revisão. Para baixar, selecione apenas provas aprovadas.</p>}
+      {downloadReady && selected.length > 1 && <p className="helper-note">O ZIP inclui somente as provas selecionadas nesta pasta, com prova e gabarito por aluno e PDFs agrupados para impressão. {format === 'docx' && 'Os arquivos individuais serão Word.'}</p>}
       <ExamList exams={visible} pending={pending} busy={busy} onReview={onReview} onDelete={onDelete} selection={selection}
         onSelect={(id, checked) => setSelection(current => checked ? [...new Set([...current, id])] : current.filter(value => value !== id))}/>
       {!visible.length && <p className="helper-note" role="status">Nenhuma prova nesta busca. Ajuste os filtros desta pasta.</p>}
@@ -91,9 +95,10 @@ function DailyExamFolder({group, pending, busy, onReview, onDelete, onDownload}:
   </details>;
 }
 
-export default function ExamLibrary({classes, exams, pending, busy, generating, onReview, onDelete, onPrepare, onDownload, roomId, onRoomChange}: {
+export default function ExamLibrary({classes, exams, pending, busy, generating, onReview, onDelete, onDeleteMany, onPrepare, onDownload, roomId, onRoomChange}: {
   classes: ClassRoom[]; exams: Exam[]; pending: string[]; busy: boolean; generating: boolean;
   onReview: (exam: Exam) => void; onDelete: (exam: Exam) => void; onPrepare: (room: ClassRoom) => void;
+  onDeleteMany: (exams: Exam[]) => void;
   onDownload: (exams: Exam[], format: 'pdf'|'docx') => void;
   roomId: string | null; onRoomChange: (id: string | null) => void;
 }) {
@@ -131,7 +136,7 @@ export default function ExamLibrary({classes, exams, pending, busy, generating, 
     })}</div> : <>
       <p className="exam-folders-help">Abra uma pasta para buscar, selecionar e baixar as provas daquela data. Cada pasta tem sua própria seleção. Datas no horário de Brasília.</p>
       <div className="exam-day-folders">{examDays(filtered).map(group => <DailyExamFolder key={`${room.id}:${group.key}`} group={group}
-        pending={pending} busy={busy} onReview={onReview} onDelete={onDelete} onDownload={onDownload}/>)}</div>
+        pending={pending} busy={busy} onReview={onReview} onDelete={onDelete} onDeleteMany={onDeleteMany} onDownload={onDownload}/>)}</div>
       {!filtered.length && <Empty title={query || status !== 'all' ? 'Nenhuma prova encontrada' : 'Esta turma ainda não tem provas'} text="Prepare uma avaliação ou ajuste os filtros acima."/>}
     </>}
     {!classes.length && <Empty title="Comece por uma turma" text="Cadastre uma turma e seus alunos em Minhas turmas."/>}

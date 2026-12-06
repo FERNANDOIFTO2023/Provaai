@@ -91,4 +91,49 @@ class ExamDeletionTest extends TestCase
         $this->postJson('/api/actions/sala_delete_exam', ['p_exam' => $exam->id, 'p_confirmation' => 'excluir'])->assertOk();
         $this->assertDatabaseMissing('sala_exams', ['id' => $exam->id]);
     }
+
+    public function test_bulk_deletion_accepts_drafts_and_keeps_unselected_exams(): void
+    {
+        $exam = $this->fixture();
+        $second = $exam->replicate(); $second->save();
+        $other = $exam->replicate(); $other->save();
+        $this->actingAs(User::findOrFail($exam->user_id))->postJson('/api/actions/sala_delete_exams',
+            ['p_exams' => [$exam->id, $second->id], 'p_confirmation' => 'excluir'])->assertOk();
+        $this->assertDatabaseMissing('sala_exams', ['id' => $exam->id]);
+        $this->assertDatabaseMissing('sala_exams', ['id' => $second->id]);
+        $this->assertDatabaseHas('sala_exams', ['id' => $other->id]);
+        $this->assertDatabaseHas('sala_students', ['id' => $exam->student_id]);
+    }
+
+    public function test_bulk_deletion_validates_every_id_and_confirmation_before_removing_anything(): void
+    {
+        $exam = $this->fixture();
+        $foreign = $this->fixture();
+        $this->actingAs(User::findOrFail($exam->user_id));
+        foreach ([[$exam->id, $foreign->id], [$exam->id, (string) Str::uuid()]] as $ids) {
+            $this->postJson('/api/actions/sala_delete_exams', ['p_exams' => $ids, 'p_confirmation' => 'Excluir'])->assertNotFound();
+            $this->assertDatabaseHas('sala_exams', ['id' => $exam->id]);
+            $this->assertDatabaseHas('sala_exams', ['id' => $foreign->id]);
+        }
+        foreach ([[], [$exam->id, $exam->id], ['all']] as $ids) {
+            $this->postJson('/api/actions/sala_delete_exams', ['p_exams' => $ids, 'p_confirmation' => 'Excluir'])->assertUnprocessable();
+        }
+        $this->postJson('/api/actions/sala_delete_exams', ['p_exams' => [$exam->id]])->assertUnprocessable();
+        $this->assertDatabaseHas('sala_exams', ['id' => $exam->id]);
+    }
+
+    public function test_bulk_deletion_preserves_all_exams_and_releases_its_locks_when_one_is_generating(): void
+    {
+        $exam = $this->fixture();
+        $second = $exam->replicate(); $second->save();
+        $ids = [$exam->id, $second->id]; sort($ids);
+        $lock = Cache::lock('generate:'.$ids[1], 150); $this->assertTrue($lock->get());
+        try {
+            $this->actingAs(User::findOrFail($exam->user_id))->postJson('/api/actions/sala_delete_exams',
+                ['p_exams' => $ids, 'p_confirmation' => 'Excluir'])->assertConflict();
+            foreach ($ids as $id) $this->assertDatabaseHas('sala_exams', ['id' => $id]);
+            $released = Cache::lock('generate:'.$ids[0], 150);
+            $this->assertTrue($released->get()); $released->release();
+        } finally { $lock->release(); }
+    }
 }

@@ -31,6 +31,7 @@ class ActionsController extends Controller
                 'sala_set_class_active' => $this->classActive($uid, $v),
                 'sala_delete_class' => $this->deleteClass($uid, $v),
                 'sala_delete_exam' => $this->deleteExam($uid, $v),
+                'sala_delete_exams' => $this->deleteExams($uid, $v),
                 'sala_reactivate_student' => $this->reactivate($uid, $v),
                 'sala_send_copy' => $this->sendCopy($r, $v),
                 'sala_accept_copy' => $this->acceptCopy($r, $v),
@@ -48,16 +49,30 @@ class ActionsController extends Controller
     {
         Validator::make($v, ['p_exam' => 'required|uuid', 'p_confirmation' => 'required|string|in:Excluir,excluir'],
             ['p_confirmation.required' => 'Digite Excluir ou excluir para confirmar.', 'p_confirmation.in' => 'Digite Excluir ou excluir para confirmar.'])->validate();
-        $exam = \App\Models\Exam::ownedBy($uid)->lockForUpdate()->findOrFail($v['p_exam']);
+        return $this->deleteExams($uid, ['p_exams' => [$v['p_exam']], 'p_confirmation' => $v['p_confirmation']]);
+    }
+
+    /** Valida todo o lote antes de excluir, sem permitir sucesso parcial. */
+    private function deleteExams(string $uid, array $v): null
+    {
+        Validator::make($v, ['p_exams' => 'required|array|min:1|max:1000', 'p_exams.*' => 'required|uuid|distinct',
+            'p_confirmation' => 'required|string|in:Excluir,excluir'],
+            ['p_confirmation.required' => 'Digite Excluir ou excluir para confirmar.', 'p_confirmation.in' => 'Digite Excluir ou excluir para confirmar.'])->validate();
+        $exams = \App\Models\Exam::ownedBy($uid)->whereIn('id', $v['p_exams'])->orderBy('id')->lockForUpdate()->get();
+        abort_unless($exams->count() === count($v['p_exams']), 404, 'Uma das provas não está disponível. Atualize a lista.');
         abort_if(app(BatchService::class)->running($uid), 409, 'Aguarde a geração em andamento antes de excluir uma prova.');
-        // A geração avulsa usa a mesma reserva, inclusive em outra aba.
-        $lock = \Illuminate\Support\Facades\Cache::lock('generate:'.$exam->id, 150);
-        abort_unless($lock->get(), 409, 'Esta prova está sendo gerada. Aguarde a conclusão.');
+        $locks = [];
         try {
-            $exam->delete();
-            DB::afterCommit(fn () => $lock->release());
+            // Reserva todas antes de remover a primeira, inclusive contra geração avulsa em outra aba.
+            foreach ($exams as $exam) {
+                $lock = \Illuminate\Support\Facades\Cache::lock('generate:'.$exam->id, 150);
+                abort_unless($lock->get(), 409, 'Uma das provas está sendo gerada. Aguarde a conclusão.');
+                $locks[] = $lock;
+            }
+            foreach ($exams as $exam) $exam->delete();
+            DB::afterCommit(function () use ($locks) { foreach ($locks as $lock) $lock->release(); });
         } catch (\Throwable $e) {
-            $lock->release();
+            foreach ($locks as $lock) $lock->release();
             throw $e;
         }
         return null;

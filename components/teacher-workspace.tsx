@@ -162,6 +162,7 @@ export default function TeacherWorkspace({
     [generationChoice, setGenerationChoice] = useState('inherit');
   const [classStatus, setClassStatus] = useState('active');
   const [examDeletionConfirmation, setExamDeletionConfirmation] = useState('');
+  const [examsToDelete, setExamsToDelete] = useState<Exam[]>([]);
   const [materialsBusy, setMaterialsBusy] = useState(false);
   const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
   const [invitations, setInvitations] = useState<CopyInvitation[]>([]);
@@ -920,25 +921,31 @@ export default function TeacherWorkspace({
     });
   }
   function requestDeleteExam(target: Exam) {
-    if (busy || generation.busy || downloads.running.current) return;
+    requestDeleteExams([target]);
+  }
+
+  function requestDeleteExams(targets: Exam[]) {
+    if (!targets.length || busy || generation.busy || downloads.running.current) return;
     setExamDeletionConfirmation('');
-    setExam(target);
+    setExamsToDelete([...targets]);
     open('delete-exam');
   }
 
   async function deleteExam() {
-    if (!exam || !['Excluir', 'excluir'].includes(examDeletionConfirmation.trim())) return;
-    const target = exam;
+    if (!examsToDelete.length || !['Excluir', 'excluir'].includes(examDeletionConfirmation.trim())) return;
+    const ids = new Set(examsToDelete.map(item => item.id));
     await action(async () => {
       if (generation.busy || downloads.running.current) throw new Error('Aguarde a geração ou o download terminar antes de excluir.');
       if (!demo) {
-        const result = await apiClient.rpc('sala_delete_exam', {p_exam: target.id, p_confirmation: examDeletionConfirmation.trim()});
+        const result = ids.size === 1
+          ? await apiClient.rpc('sala_delete_exam', {p_exam: examsToDelete[0].id, p_confirmation: examDeletionConfirmation.trim()})
+          : await apiClient.rpc('sala_delete_exams', {p_exams: [...ids], p_confirmation: examDeletionConfirmation.trim()});
         if (result.error) throw result.error;
       }
-      setData(previous => ({...previous, exams: previous.exams.filter(item => item.id !== target.id)}));
+      setData(previous => ({...previous, exams: previous.exams.filter(item => !ids.has(item.id))}));
       closeModal();
-      setExam(null);
-      setMessage('Prova excluída. O aluno e as demais provas foram mantidos.');
+      setExamsToDelete([]);
+      setMessage(ids.size === 1 ? 'Prova excluída. O aluno e as demais provas foram mantidos.' : `${ids.size} provas excluídas. Os alunos e as demais provas foram mantidos.`);
     });
   }
 
@@ -1486,7 +1493,7 @@ export default function TeacherWorkspace({
           {view === 'exams' && <ExamLibrary classes={data.classes} exams={data.exams} pending={pendingExamIds}
             roomId={current} onRoomChange={setCurrent}
             busy={busy || downloads.busy || generation.busy} generating={generation.busy || downloads.busy} onReview={reviewExam} onPrepare={prepareForClass}
-            onDownload={startDownload} onDelete={requestDeleteExam}/>}
+            onDownload={startDownload} onDelete={requestDeleteExam} onDeleteMany={requestDeleteExams}/>}
           {view === 'recovery' && <RecoveryWorkspace classes={data.classes} students={data.students}
             exams={data.exams} members={recoveryMembers} pending={pendingExamIds} busy={busy} generating={generation.busy || downloads.busy}
             onReview={reviewExam} onDelete={requestDeleteExam} deleteBusy={busy || generation.busy || downloads.busy} onReactivate={student => { setEditing(student); open('reactivate'); }} onAdd={student => void addRecovery(student)} onPrepare={student => {
@@ -1693,7 +1700,7 @@ export default function TeacherWorkspace({
               : modal === 'edit-class' ? 'Configurações da turma'
               : modal === 'import-students' ? 'Importar alunos'
               : modal === 'delete-class' ? 'Excluir turma'
-              : modal === 'delete-exam' ? 'Excluir prova'
+              : modal === 'delete-exam' ? (examsToDelete.length > 1 ? 'Excluir provas selecionadas' : 'Excluir prova')
               : modal === 'share' ? 'Compartilhar uma cópia'
               : modal === 'reactivate' ? 'Reativar aluno'
               : modal === 'class'
@@ -1753,12 +1760,13 @@ export default function TeacherWorkspace({
             </section>
           )}
           {modal === 'share' && shareTarget && <ShareCopyForm key={`${shareTarget.kind}:${shareTarget.id}`} target={shareTarget} demo={demo} busy={busy} onSend={sendCopy} onCancel={closeModal} />}
-          {modal === 'delete-exam' && exam && <section className="exam-delete-confirmation">
-            <p>Excluir a prova <strong>{exam.title}</strong> de <strong>{exam.profile_snapshot.name}</strong>?</p>
-            <p>Esta ação é definitiva. O aluno, a turma e as outras provas serão mantidos.</p>
+          {modal === 'delete-exam' && !!examsToDelete.length && <section className="exam-delete-confirmation">
+            {examsToDelete.length === 1 ? <p>Excluir a prova <strong>{examsToDelete[0].title}</strong> de <strong>{examsToDelete[0].profile_snapshot.name}</strong>?</p>
+              : <><p>Excluir as <strong>{examsToDelete.length} provas selecionadas</strong> desta pasta?</p><ul className="exam-delete-list">{examsToDelete.map(item => <li key={item.id}><strong>{item.title}</strong> · {item.profile_snapshot.name}</li>)}</ul></>}
+            <p>Esta ação é definitiva. Os alunos, a turma e as outras provas serão mantidos.</p>
             <Field label="Digite Excluir ou excluir para confirmar"><input value={examDeletionConfirmation} onChange={event => setExamDeletionConfirmation(event.target.value)} autoComplete="off" spellCheck={false} disabled={busy} /></Field>
             <div className="dialog-actions"><button type="button" className="button secondary" disabled={busy} onClick={closeModal}>Cancelar</button>
-              <button type="button" className="button danger" disabled={busy || generation.busy || downloads.busy || !['Excluir', 'excluir'].includes(examDeletionConfirmation.trim())} onClick={() => void deleteExam()}><Trash2 size={16}/>{busy ? 'Excluindo…' : 'Excluir prova'}</button></div>
+              <button type="button" className="button danger" disabled={busy || generation.busy || downloads.busy || !['Excluir', 'excluir'].includes(examDeletionConfirmation.trim())} onClick={() => void deleteExam()}><Trash2 size={16}/>{busy ? 'Excluindo…' : examsToDelete.length > 1 ? `Excluir ${examsToDelete.length} provas` : 'Excluir prova'}</button></div>
           </section>}
           {modal === 'delete-class' && active && <form onSubmit={deleteClass}>
             <p>A exclusão de <strong>{active.name}</strong> é permanente. Remove os alunos ainda vinculados, todas as provas desses alunos e as provas desta turma. Convites pendentes também serão cancelados. Cópias já recebidas por outros professores são independentes.</p>
