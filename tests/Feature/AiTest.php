@@ -236,7 +236,7 @@ class AiTest extends TestCase
             app(AiService::class)->generate($exam->user_id, $exam->id);
             $this->fail('Expected quota failure');
         } catch (\RuntimeException $e) {
-            $this->assertStringContainsString('limite de uso', $e->getMessage());
+            $this->assertInstanceOf(\App\Services\AiDeferred::class, $e);
         }
         $this->assertSame([], $exam->fresh()->content['questions']);
         Http::assertSentCount(1);

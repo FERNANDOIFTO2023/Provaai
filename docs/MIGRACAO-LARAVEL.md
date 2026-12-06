@@ -10,6 +10,33 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 05/12/2026 — Cadência das APIs e recuperação do lote
+
+Diagnóstico de cotas e respostas inválidas na geração de trinta provas. A primeira
+recuperação preservou quatro provas preenchidas e retomou os rascunhos. Foram
+reduzidos os exemplos negativos enviados ao Groq/Ollama e a janela de contexto
+local passou a acompanhar o tamanho do pedido. Na atualização seguinte, Gemini
+passou a usar dez chamadas por minuto, com espera compartilhada no banco,
+preservação de etapas e tratamento separado de cota diária. Acrescentados
+feedback específico de repetições e exigência de campos locais não vazios.
+
+Publicação manual sobre `89e8fda`, sem commit ou push. Imagem ativa
+`provaai-producao:pacing-20261205`; cópia de segurança do banco, configuração e
+registros em `/opt/provaai-manual/pacing-backup-20261205`. O primeiro início do
+script parou antes de alterar a aplicação devido às quebras de linha Windows;
+o formato foi convertido para Linux. A execução seguinte terminou com
+`PACING_DEPLOY_OK`, confirmou a cadência e o cache central, e os cinco serviços
+do Supervisor ficaram em execução. A saúde pública respondeu HTTP 200.
+
+O timer continua protegido pela revisão manual atual; o próximo commit aprovado
+na branch acompanhada retoma a publicação normal. Inclua os arquivos novos e
+alterados desta correção no próximo commit. [Diagnóstico e testes](relatorios/2026-12-05-geracao-cotas-lote.md).
+
+Na conferência após a publicação, seis rascunhos com falha voltaram ao fim do
+lote sem interromper a etapa em execução. Onze provas preenchidas passaram na
+validação estrutural; dezenove continuavam pendentes. Nenhuma foi aprovada
+automaticamente.
+
 ### 05/12/2026 — Ativação do conector Ollama na produção
 
 Publicação manual do código local, sem commit ou push, sobre `c7c144f`. Aplicada a

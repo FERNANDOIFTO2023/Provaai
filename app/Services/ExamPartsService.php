@@ -51,7 +51,8 @@ abstract class ExamPartsService
                         break;
                     } catch (ValidationException $e) {
                         if ($attempt > 0) throw $e;
-                        $part['generation_feedback'] = 'Refaça somente esta parte com exatamente '.$count.' questões: '.$choices.' objetivas e '.($count - $choices).' discursivas. Não repita enunciados. Preserve os assuntos, fontes e regras do pedido.';
+                        $fields = implode(', ', array_keys($e->errors()));
+                        $part['generation_feedback'] = 'Refaça somente esta parte com exatamente '.$count.' questões: '.$choices.' objetivas e '.($count - $choices).' discursivas. Campos inválidos: '.$fields.'. Preencha statement, objective (habilidade avaliada), resposta e opções exigidas com texto não vazio. Não repita enunciados. Preserve os assuntos, fontes e regras do pedido.';
                     }
                 }
             } catch (AiRequestTooLarge $e) {

@@ -11,6 +11,7 @@
 return [
     'gemini_key' => env('GEMINI_API_KEY'),
     'gemini_model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+    'gemini_requests_per_minute' => (int) env('GEMINI_REQUESTS_PER_MINUTE', 10),
     'groq_key' => env('GROQ_API_KEY'),
     'groq_model' => 'openai/gpt-oss-120b',
     'mistral_key' => env('MISTRAL_API_KEY'),

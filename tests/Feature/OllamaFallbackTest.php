@@ -55,6 +55,16 @@ class OllamaFallbackTest extends TestCase
 
     public static function groqFailures(): array { return [[429], [503], [400], [413]]; }
 
+    public function test_local_schema_requires_nonempty_objectives_in_both_question_types(): void
+    {
+        $schema = app(\App\Services\OllamaExamService::class)->generationSchema(2, 1);
+        foreach ($schema['properties']['questions']['items']['anyOf'] as $variant) {
+            $this->assertContains('objective', $variant['required']);
+            $this->assertSame(1, $variant['properties']['objective']['minLength']);
+            $this->assertSame(1, $variant['properties']['statement']['minLength']);
+        }
+    }
+
     #[\PHPUnit\Framework\Attributes\DataProvider('groqFailures')]
     public function test_gemini_then_groq_then_local_and_resume_without_repeating_cloud_calls(int $status): void
     {
@@ -62,7 +72,7 @@ class OllamaFallbackTest extends TestCase
         $calls = [];
         Http::fake(function ($request) use (&$calls, $status) {
             $calls[] = str_contains($request->url(), 'groq.com') ? 'groq' : 'gemini';
-            return Http::response([], $status);
+            return Http::response([], $status, $status === 429 ? ['Retry-After' => '600'] : []);
         });
         $this->step($uid, $id);
         $this->assertSame(['gemini', 'groq'], $calls);
@@ -87,6 +97,29 @@ class OllamaFallbackTest extends TestCase
         $this->assertSame(2, DB::table('ai_usage_events')->where('provider', 'ollama')->count());
     }
 
+    public function test_short_groq_limit_waits_before_using_slow_local_fallback(): void
+    {
+        [$uid, $id, $exam] = $this->setupBatch();
+        $calls = [];
+        Http::fake(function ($request) use (&$calls) {
+            $calls[] = str_contains($request->url(), 'groq.com') ? 'groq' : 'gemini';
+            if (str_contains($request->url(), 'googleapis')) return Http::response([], 503);
+            return Http::response([], 429, ['Retry-After' => '30']);
+        });
+        for ($i = 0; $i < 2; $i++) {
+            $this->step($uid, $id);
+            $this->assertSame('waiting_provider', ExamBatch::find($uid)->stage);
+            $this->assertSame(0, LocalAiTask::count());
+            $this->assertSame(0, ExamBatch::find($uid)->failed);
+            $this->travel(31)->seconds();
+        }
+        $this->step($uid, $id);
+        $this->assertSame(['gemini', 'groq', 'groq', 'groq'], $calls);
+        $this->assertSame('waiting_local', ExamBatch::find($uid)->stage);
+        $this->assertSame(1, LocalAiTask::count());
+        $this->assertSame([], $exam->fresh()->content['questions']);
+    }
+
     public function test_worker_requires_dedicated_token_and_stale_worker_cannot_replace_results(): void
     {
         [$uid, $id] = $this->setupBatch();
@@ -105,6 +138,56 @@ class OllamaFallbackTest extends TestCase
         $this->travel(13)->minutes();
         $this->postJson('/api/local-ai/claim')->assertNoContent();
         $this->assertSame('failed', LocalAiTask::first()->status);
+    }
+
+    public function test_administrative_resume_preserves_finished_exams_and_invalidates_old_jobs(): void
+    {
+        [$uid, $id, $exam] = $this->setupBatch();
+        $ready = $exam->replicate();
+        $ready->content = $this->content();
+        $ready->status = 'approved';
+        $ready->save();
+        $batch = ExamBatch::findOrFail($uid);
+        $batch->forceFill(['exam_ids' => [$exam->id, $ready->id], 'completed' => 1, 'failed' => 1])->save();
+        $snapshot = $ready->fresh()->getAttributes();
+        $task = LocalAiTask::create(['user_id' => $uid, 'request_key' => hash('sha256', 'old'), 'stage' => 'generation',
+            'model' => 'qwen3:4b', 'payload' => [], 'status' => 'running', 'lease' => (string) Str::uuid(),
+            'lease_until' => now()->addMinutes(12), 'expires_at' => now()->addHours(2)]);
+        $newId = app(BatchService::class)->resumeIncomplete($id);
+        $this->assertNotSame($id, $newId);
+        $this->assertNull(app(BatchService::class)->claim($uid, $id));
+        $this->assertSame($snapshot, $ready->fresh()->getAttributes());
+        $this->assertSame([$ready->id, $exam->id], $batch->fresh()->exam_ids);
+        $this->assertSame(1, $batch->fresh()->completed);
+        $this->assertSame(0, $batch->fresh()->failed);
+        $this->assertNull($task->fresh()->lease);
+        $this->assertSame($exam->id, app(BatchService::class)->claim($uid, $newId)['id']);
+    }
+
+    public function test_requeue_moves_only_failed_drafts_and_keeps_current_lease_and_work(): void
+    {
+        [$uid, $id, $failed] = $this->setupBatch();
+        $ready = $failed->replicate();
+        $ready->content = $this->content();
+        $ready->save();
+        $current = $failed->replicate();
+        $current->save();
+        $batch = ExamBatch::findOrFail($uid);
+        $lease = (string) Str::uuid();
+        $batch->forceFill(['exam_ids' => [$failed->id, $ready->id, $current->id], 'completed' => 2, 'failed' => 1,
+            'lease' => $lease, 'lease_until' => now()->addMinutes(2), 'stage' => 'waiting_local'])->save();
+        $readySnapshot = $ready->fresh()->getAttributes();
+        $this->assertSame(1, app(BatchService::class)->requeueFailed($id));
+        $batch->refresh();
+        $this->assertSame([$ready->id, $current->id, $failed->id], $batch->exam_ids);
+        $this->assertSame($current->id, $batch->exam_ids[$batch->completed]);
+        $this->assertSame($lease, $batch->lease);
+        $this->assertSame('waiting_local', $batch->stage);
+        $this->assertSame(0, $batch->failed);
+        $this->assertSame($readySnapshot, $ready->fresh()->getAttributes());
+        $this->assertSame(0, app(BatchService::class)->requeueFailed($id));
+        app(BatchService::class)->finish($uid, $id, $lease, null);
+        $this->assertSame($failed->id, app(BatchService::class)->claim($uid, $id)['id']);
     }
 
     public function test_disabled_connector_has_no_public_queue_access(): void

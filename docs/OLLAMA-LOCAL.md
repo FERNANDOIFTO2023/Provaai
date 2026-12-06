@@ -107,6 +107,20 @@ não são seguidos com o token. HTTP só é permitido em loopback para testes lo
 
 ## Histórico de alterações
 
+### 05/12/2026 — Redução de espera e controle de cotas
+
+A inferência local passou a usar contexto dimensionado entre 8.192 e 32.768
+tokens e instruções mais curtas, mantendo fontes e assuntos. Exemplos negativos
+são limitados a doze enunciados completos e aproximadamente 2.400 bytes; a
+verificação final continua comparando todas as provas anteriores. Campos textuais
+obrigatórios não podem ficar vazios no esquema enviado ao modelo local.
+
+Antes de usar o computador, a aplicação aguarda cotas curtas: Gemini recebe no
+máximo dez chamadas por minuto por modelo; Groq permite duas retomadas antes
+de passar ao Ollama. Isso evita acionar a inferência em CPU por uma pausa breve
+da API. O conector registra tokens e duração, sem registrar o conteúdo dos alunos.
+Veja [diagnóstico e limites](relatorios/2026-12-05-geracao-cotas-lote.md).
+
 ### 05/12/2026
 
 Instalação local do Ollama, inclusão da terceira opção de geração, fila de tarefas

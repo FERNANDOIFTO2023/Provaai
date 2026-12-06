@@ -2,6 +2,7 @@
 import argparse
 import json
 import logging
+import math
 import time
 from pathlib import Path
 from urllib import error, parse, request
@@ -15,6 +16,16 @@ class NoRedirect(request.HTTPRedirectHandler):
 OPENER = request.build_opener(NoRedirect)
 LOCAL = "http://127.0.0.1:11434"
 LOG = logging.getLogger("provaai.local")
+
+
+def context_window(payload):
+    # Um token não exige mais bytes que o texto UTF-8. Reserva conservadora para
+    # o esquema, delimitadores do chat e saída, sem reduzir ou cortar as fontes.
+    size = len(json.dumps({"messages": payload["messages"], "format": payload["format"]},
+                          ensure_ascii=False).encode("utf-8")) + 2048 + 512
+    if size > 32768:
+        raise ValueError("Contexto não cabe com segurança no modelo local")
+    return max(8192, math.ceil(size / 4096) * 4096)
 
 
 def exchange(url, data=None, token=None, timeout=20):
@@ -60,7 +71,7 @@ def generate(task, model):
         raise ValueError("O contexto ultrapassa o limite local")
     body = {"model": model, "messages": payload["messages"], "format": payload["format"],
             "stream": False, "think": False, "keep_alive": "5m",
-            "options": {"num_ctx": 32768, "num_predict": 2048,
+            "options": {"num_ctx": context_window(payload), "num_predict": 2048,
                         "temperature": payload.get("options", {}).get("temperature", 0)}}
     start = time.monotonic()
     response = exchange(LOCAL + "/api/chat", body, timeout=600)
@@ -69,6 +80,8 @@ def generate(task, model):
     result = json.loads(response["message"]["content"])
     if not isinstance(result, dict):
         raise ValueError("Formato inválido")
+    LOG.info("Modelo local concluiu: entrada=%s tokens; saída=%s tokens; duração=%ss.",
+             response.get("prompt_eval_count"), response.get("eval_count"), round(time.monotonic() - start))
     return {"lease": task["lease"], "result": result,
             "input_tokens": response.get("prompt_eval_count"), "output_tokens": response.get("eval_count"),
             "duration_ms": min(720000, round((time.monotonic() - start) * 1000))}
@@ -85,8 +98,9 @@ def cycle(server, token, model):
     base = server + "/api/local-ai/" + task["id"]
     try:
         result = generate(task, model)
-    except (error.URLError, TimeoutError, ValueError, KeyError):
-        LOG.warning("Não foi possível concluir a etapa. Confira o modelo e o serviço local.")
+    except (error.URLError, TimeoutError, ValueError, KeyError) as exc:
+        # O tipo basta para diagnóstico; o texto da exceção pode incluir conteúdo privado.
+        LOG.warning("Etapa local interrompida (%s). O servidor preservará o rascunho.", type(exc).__name__)
         exchange(base + "/fail", {"lease": task["lease"]}, token)
         return True
     # Mantém o resultado em memória durante falhas breves de rede, sem refazer a inferência.

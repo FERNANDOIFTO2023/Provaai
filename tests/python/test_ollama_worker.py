@@ -11,6 +11,16 @@ spec.loader.exec_module(worker)
 
 
 class WorkerTest(unittest.TestCase):
+    def test_context_window_reserves_output_without_truncating_materials(self):
+        payload = {'messages': [{'role': 'user', 'content': 'a' * 1000}], 'format': {}}
+        self.assertEqual(8192, worker.context_window(payload))
+        payload['messages'][0]['content'] = 'a' * 12000
+        self.assertEqual(16384, worker.context_window(payload))
+        self.assertEqual(12000, len(payload['messages'][0]['content']))
+        payload['messages'][0]['content'] = 'a' * 32000
+        with self.assertRaises(ValueError):
+            worker.context_window(payload)
+
     def test_exchange_uses_dedicated_header_without_token_in_url_or_body(self):
         with patch.object(worker.OPENER, 'open') as opened:
             opened.return_value.__enter__.return_value.read.return_value = b''

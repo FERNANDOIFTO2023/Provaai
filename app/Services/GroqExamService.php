@@ -11,6 +11,7 @@ class GroqExamService extends ExamPartsService
 {
     protected function request(string $stage, array $context, string $uid, \Closure $remaining, ?AiGenerationProgress $progress, bool $jsonOnly = false): array
     {
+        $context = app(AiPromptContext::class)->compact($context);
         $key = 'groq:'.hash('sha256', json_encode([$stage, $context, $jsonOnly]));
         if (($cached = $progress?->get($key)) !== null) return $cached;
         if ($progress?->get('oversize:'.$key)) throw new AiRequestTooLarge;

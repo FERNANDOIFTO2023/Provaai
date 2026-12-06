@@ -26,16 +26,17 @@ class OllamaExamService extends ExamPartsService
     protected function request(string $stage, array $context, string $uid, \Closure $remaining, ?AiGenerationProgress $progress, bool $jsonOnly = false): array
     {
         if (!self::configured() || !$progress) throw new \RuntimeException('A reserva local de IA não está configurada.');
+        $context = app(AiPromptContext::class)->compact($context);
         $model = config('provaai.ollama_model');
         $key = hash('sha256', json_encode([$progress->scope(), $uid, $model, $stage, $context]));
         if (($cached = $progress->get('ollama:'.$key)) !== null) return $cached;
         $payload = ['model' => $model, 'stream' => false, 'think' => false, 'keep_alive' => '5m',
             'messages' => [
-                ['role' => 'system', 'content' => file_get_contents(resource_path('prompts/'.$stage.'.txt'))],
+                ['role' => 'system', 'content' => file_get_contents(resource_path('prompts/local-'.$stage.'.txt'))],
                 ['role' => 'user', 'content' => json_encode($context, JSON_UNESCAPED_UNICODE)],
             ],
             'format' => $stage === 'review' ? app(ExamReview::class)->schema($context)
-                : app(GeneratedExamContent::class)->schema($context['count'], $context['distribution']['objective']),
+                : $this->generationSchema($context['count'], $context['distribution']['objective']),
             'options' => ['num_ctx' => 32768, 'num_predict' => 2048, 'temperature' => $stage === 'review' ? 0 : .5]];
         // Limite conservador em bytes: evita truncar anexos ou instruções na janela do modelo.
         if (strlen(json_encode($payload['messages'], JSON_UNESCAPED_UNICODE)) > 28000) throw $this->tooLarge();
@@ -49,5 +50,18 @@ class OllamaExamService extends ExamPartsService
         if (!is_array($result) || array_is_list($result)) throw new AiResponseException('A IA local retornou uma resposta inválida.');
         $progress->put('ollama:'.$key, $result);
         return $result;
+    }
+
+    /** Campos presentes mas vazios também são inválidos; o decodificador local deve impedi-los. */
+    public function generationSchema(int $count, int $objective): array
+    {
+        $requireText = function (array $schema) use (&$requireText): array {
+            if (($schema['type'] ?? null) === 'string') $schema['minLength'] = 1;
+            foreach ($schema as $key => $value) {
+                if (is_array($value)) $schema[$key] = $requireText($value);
+            }
+            return $schema;
+        };
+        return $requireText(app(GeneratedExamContent::class)->schema($count, $objective));
     }
 }

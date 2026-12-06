@@ -22,6 +22,62 @@ use Illuminate\Support\Str;
 
 class BatchService
 {
+    /** Recoloca falhas no fim do lote sem trocar a prova em execução nem suas etapas já calculadas. */
+    public function requeueFailed(string $batchId): int
+    {
+        return DB::transaction(function () use ($batchId) {
+            $batch = ExamBatch::where('batch_id', $batchId)->lockForUpdate()->firstOrFail();
+            $processed = array_slice($batch->exam_ids, 0, $batch->completed);
+            $remaining = array_slice($batch->exam_ids, $batch->completed);
+            $exams = Exam::ownedBy($batch->user_id)->whereIn('id', $processed)->get()->keyBy('id');
+            $ready = $retry = [];
+            foreach ($processed as $id) {
+                $exam = $exams->get($id);
+                abort_unless($exam, 409, 'O lote contém uma prova indisponível.');
+                if (!empty($exam->content['questions'])) $ready[] = $id;
+                else {
+                    abort_unless($exam->status === 'draft', 409, 'Não é possível regerar uma prova já aprovada.');
+                    $retry[] = $id;
+                }
+            }
+            if (!$retry) return 0;
+            abort_unless(count($retry) === $batch->failed, 409, 'Confira as falhas do lote antes da retomada.');
+            $batch->forceFill(['exam_ids' => [...$ready, ...$remaining, ...$retry], 'completed' => count($ready),
+                'failed' => 0, 'last_error' => null])->save();
+            if (!$remaining) GenerateBatchStep::dispatch($batch->user_id, $batchId)->afterCommit();
+            return count($retry);
+        });
+    }
+
+    /** Retomada administrativa: mantém as provas preenchidas e reprocessa apenas rascunhos vazios. */
+    public function resumeIncomplete(string $batchId): string
+    {
+        return DB::transaction(function () use ($batchId) {
+            $batch = ExamBatch::where('batch_id', $batchId)->lockForUpdate()->firstOrFail();
+            $exams = Exam::ownedBy($batch->user_id)->whereIn('id', $batch->exam_ids)->get()->keyBy('id');
+            $ready = [];
+            $pending = [];
+            foreach ($batch->exam_ids as $id) {
+                $exam = $exams->get($id);
+                abort_unless($exam, 409, 'O lote contém uma prova indisponível.');
+                if (!empty($exam->content['questions'])) $ready[] = $id;
+                else {
+                    abort_unless($exam->status === 'draft', 409, 'Não é possível regerar uma prova já aprovada.');
+                    $pending[] = $id;
+                }
+            }
+            if (!$pending) return $batch->batch_id;
+            // Invalida reservas do lote antigo antes de liberar a nova identidade.
+            \App\Models\LocalAiTask::where('user_id', $batch->user_id)->whereIn('status', ['pending', 'running'])
+                ->update(['status' => 'failed', 'lease' => null, 'lease_until' => null]);
+            $batch->forceFill(['batch_id' => (string) Str::uuid(), 'exam_ids' => [...$ready, ...$pending],
+                'completed' => count($ready), 'failed' => 0, 'stage' => null, 'last_error' => null,
+                'lease' => null, 'lease_until' => null])->save();
+            GenerateBatchStep::dispatch($batch->user_id, $batch->batch_id)->afterCommit();
+            return $batch->batch_id;
+        });
+    }
+
     /** Considera ativo o lote que ainda possui posições não concluídas, incluindo tentativas que podem falhar. */
     public function running(string $uid): bool
     {

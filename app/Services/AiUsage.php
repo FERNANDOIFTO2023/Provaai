@@ -11,10 +11,13 @@ class AiUsage
 {
     public function request(string $uid, string $provider, string $model, string $stage, callable $send): Response
     {
+        if ($provider === 'gemini') app(GeminiRateControl::class)->reserve($model);
         $start = hrtime(true);
         $response = null;
         try {
-            return $response = $send();
+            $response = $send();
+            if ($provider === 'gemini' && $response->status() === 429) app(GeminiRateControl::class)->limited($model, $response);
+            return $response;
         } finally {
             // Falhas no registro de telemetria não podem perder uma prova que o provedor já gerou.
             try {

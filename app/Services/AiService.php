@@ -80,7 +80,9 @@ class AiService
                 'education_level' => $grade,
                 'count' => $exam->question_count, 'distribution' => ['objective' => $objective, 'essay' => $exam->question_count - $objective],
                 'profile' => array_intersect_key($exam->profile_snapshot, array_flip(['difficulties', 'criteria', 'level'])),
-                'reference' => mb_substr($reference, 0, 60000), 'exclude' => array_slice($exclude, -100)];
+                'reference' => mb_substr($reference, 0, 60000), 'exclude' => array_slice($exclude, -100),
+                'variation_key' => substr(hash('sha256', $examId), 0, 12)];
+            // Gemini mantém até cem exemplos; provedores com janela menor compactam no envio.
             $provider = config('provaai.provider') === 'mistral' ? 'mistral' : (config('provaai.gemini_key') ? 'gemini' : (config('provaai.groq_key') ? 'groq' : 'ollama'));
             $canRecover = ($provider === 'gemini' && (bool) config('provaai.groq_key')) || OllamaExamService::configured();
             $preferred = $this->progress->get('provider');
@@ -151,10 +153,12 @@ class AiService
                     $validator = app(ExamValidator::class);
                     $validator->validate($content, $exam->question_count, $objective);
                     $seen = array_flip(array_map($validator->normalize(...), $exclude));
-                    foreach ($content['questions'] as $q) {
-                        if (isset($seen[$validator->normalize($q['statement'])])) {
-                            $validator->fail('Foram detectadas questões repetidas em outra prova.');
-                        }
+                    $duplicates = array_values(array_filter(array_column($content['questions'], 'statement'),
+                        fn ($statement) => isset($seen[$validator->normalize($statement)])));
+                    if ($duplicates) {
+                        // A recuperação precisa saber quais enunciados foram repetidos, inclusive fora da amostra.
+                        $context['repeated_statements'] = $duplicates;
+                        $validator->fail('Foram detectadas questões repetidas em outra prova.');
                     }
                     $reportStage?->__invoke('reviewing');
                     // A segunda chamada confere matéria e tópicos. Ela não aprova a prova para download.
@@ -184,6 +188,7 @@ class AiService
                     }
                     $context['generation_feedback'] = 'A revisão rejeitou a prova anterior ('.$result.'). Gere uma nova prova completa seguindo estritamente matéria, tópicos, cobertura e fontes permitidas. O perfil só adapta o apoio. Preserve a distribuição exigida.';
                 } catch (ValidationException $error) {
+                    Log::warning('ai_content_invalid', ['provider' => $provider, 'reason' => collect($error->errors())->flatten()->first()]);
                     if (!$canRecover || $regenerated || $this->remainingBudget($started) < 15) throw $error;
                     $context['generation_feedback'] = 'A prova anterior falhou na validação de estrutura, distribuição, alternativas ou repetição. Gere uma nova prova completa com o total e os tipos exatos, quatro alternativas distintas e gabaritos coerentes. Preserve os conteúdos e as fontes.';
                 }
@@ -234,7 +239,18 @@ class AiService
                 break;
             } catch (RuntimeException|ValidationException $e) {
                 if ($e instanceof AiProviderRefusal) throw $e;
+                if ($e instanceof AiDeferred && $provider === 'gemini') throw $e;
                 if ($e instanceof AiDeferred && $e->stage !== 'waiting_provider') throw $e;
+                // Uma pausa curta de cota é mais rápida que reiniciar a prova no computador.
+                // Após duas retomadas sem sucesso, mantém a reserva local como última opção.
+                if ($e instanceof AiDeferred && $provider === 'groq' && $e->seconds <= 300) {
+                    $waitKey = 'rate-waits:'.$key;
+                    $waits = (int) $this->progress?->get($waitKey);
+                    if ($waits < 2 || !OllamaExamService::configured()) {
+                        $this->progress?->put($waitKey, $waits + 1);
+                        throw $e;
+                    }
+                }
                 $next = $this->nextProvider($provider);
                 if (!$next) throw $e;
                 Log::info('ai_fallback', ['from' => $provider, 'to' => $next, 'stage' => $stage]);

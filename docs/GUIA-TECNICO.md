@@ -39,6 +39,7 @@ Siga o README. Use PHP 8.3+, Node 24 e Composer 2. Configure PHP com `upload_max
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Remetente autorizado. |
 | `AI_PROVIDER` | `gemini` por padrão; `mistral` opcional. |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | Chave privada e modelo principal. |
+| `GEMINI_REQUESTS_PER_MINUTE` | Cadência compartilhada por modelo; padrão 10 (uma chamada a cada seis segundos). Zero desativa somente para testes isolados. |
 | `GROQ_API_KEY` | Reserva `openai/gpt-oss-120b`; atende também quando só ela está configurada. |
 | `MISTRAL_API_KEY`, `MISTRAL_MODEL` | Provedor opcional. |
 
@@ -68,7 +69,9 @@ o salvamento. O fluxo normal usa a chamada de revisão existente. Falhas podem
 acionar a recuperação limitada descrita abaixo. Os testes de integração ficam
 em `AssessmentScopeTest.php` e `GroqRecoveryTest.php`.
 
-Laravel envia matéria, tópicos, distribuição e perfil pedagógico, sem nome/e-mail do aluno. Gemini e Groq recebem as mesmas instruções/contexto; não há transferência de raciocínio interno. Falhas de rede, timeout, HTTP 400/401/403/404/408/429/5xx, JSON inválido, resposta vazia e truncamento do Gemini acionam uma tentativa da etapa no Groq, quando configurado. Recusas explícitas de segurança não são encaminhadas.
+Laravel envia matéria, tópicos, distribuição e perfil pedagógico, sem nome/e-mail do aluno. Gemini e Groq preservam as mesmas regras pedagógicas; exemplos negativos de questões anteriores são compactados no Groq para reduzir o consumo. Não há transferência de raciocínio interno. Falhas de rede, timeout, HTTP 400/401/403/404/408/5xx, JSON inválido, resposta vazia e truncamento do Gemini acionam uma tentativa da etapa no Groq, quando configurado. Recusas explícitas de segurança não são encaminhadas.
+
+Geração, revisão e pesquisa via `AiUsage` compartilham uma cadência por modelo do Gemini no cache central. Com o padrão de dez chamadas por minuto, uma reserva aguarda seis segundos antes da próxima. Essa espera libera o worker, preserva os checkpoints e não conta como prova com falha. HTTP 429 com espera curta respeita `Retry-After`/`retryDelay` (60 segundos quando não há indicação); cota diária identificada ou espera acima de cinco minutos libera a reserva Groq → Ollama. No Groq, até duas retomadas de cota curta antecedem o Ollama, quando este está habilitado. Limites de tokens, cota diária e consumo de outras aplicações no mesmo projeto ainda podem causar espera. [Diagnóstico, configuração e testes](relatorios/2026-12-05-geracao-cotas-lote.md).
 
 `ExamReview` exige um contrato estruturado nos dois provedores e valida os tipos e as posições das questões. Campos ausentes não equivalem a reprovação pedagógica. Uma revisão incompleta permite repetir somente o parecer no Groq. Conteúdo reprovado ou estrutura inválida permitem uma regeneração completa no Groq, seguida de todas as validações e de nova revisão. Matéria, tópicos, fontes, perfil, instruções e distribuição são preservados. A recuperação não aprova automaticamente a prova.
 
