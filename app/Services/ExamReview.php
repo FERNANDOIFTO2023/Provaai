@@ -14,8 +14,10 @@ class ExamReview
             'missingTopics' => ['type' => 'array', 'items' => ['type' => 'string']],
         ];
         if (isset($context['adaptation_profile'])) {
-            $properties += ['profileScopePreserved' => ['type' => 'boolean'], 'offProfileScopeQuestions' => $positions];
+            $properties += ['profileScopePreserved' => ['type' => 'boolean'], 'offProfileScopeQuestions' => $positions,
+                'adaptationAppropriate' => ['type' => 'boolean'], 'insufficientAdaptationQuestions' => $positions];
         }
+        if (!empty($context['check_diversity'])) $properties += ['distinctQuestions' => ['type' => 'boolean'], 'similarQuestions' => $positions];
         if (isset($context['sources']) && empty($context['sources']['allow_external'])) {
             $properties += ['sourcesGrounded' => ['type' => 'boolean'], 'offSourceQuestions' => $positions];
         }
@@ -43,6 +45,8 @@ class ExamReview
         if (isset($context['sources']) && empty($context['sources']['allow_external'])
             && (!$review['sourcesGrounded'] || $review['offSourceQuestions'] !== [])) return 'sources';
         if (isset($context['adaptation_profile']) && (!$review['profileScopePreserved'] || $review['offProfileScopeQuestions'] !== [])) return 'profile';
+        if (isset($context['adaptation_profile']) && (!$review['adaptationAppropriate'] || $review['insufficientAdaptationQuestions'] !== [])) return 'adaptation';
+        if (!empty($context['check_diversity']) && (!$review['distinctQuestions'] || $review['similarQuestions'] !== [])) return 'diversity';
 
         return 'approved';
     }
@@ -53,6 +57,8 @@ class ExamReview
             'incomplete' => 'A IA não concluiu todos os campos da revisão. O rascunho foi preservado; tente novamente.',
             'sources' => 'A conferência encontrou conteúdo sem apoio nos anexos. O rascunho foi preservado. Confira os materiais e os tópicos solicitados.',
             'profile' => 'A conferência identificou desvio pelo perfil do aluno. O rascunho foi preservado. Confira os tópicos e tente novamente.',
+            'adaptation' => 'A prova não demonstrou adaptação suficiente às necessidades relevantes do aluno. Ajuste linguagem, apoio e complexidade sem mudar os conteúdos.',
+            'diversity' => 'A prova contém questões muito semelhantes entre si ou às referências de outras provas. Mude a tarefa, representação ou raciocínio; trocar números ou palavras não basta.',
             default => 'A conferência não confirmou a matéria e os conteúdos. O rascunho foi preservado.',
         };
     }

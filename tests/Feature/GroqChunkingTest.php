@@ -34,7 +34,7 @@ class GroqChunkingTest extends TestCase
 
     private function answer(array $context, array $review = []): array
     {
-        if (isset($context['questions'])) return array_replace(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [],
+        if (isset($context['questions'])) return array_replace(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [],
             'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []], $review);
         $questions = [];
         for ($i = 0; $i < $context['count']; $i++) {

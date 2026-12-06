@@ -51,7 +51,7 @@ class AiService
                 return $exam;
             }
             $this->progress = new AiGenerationProgress('exam-progress:'.hash('sha256', json_encode([
-                $userId, $examId, $session.($this->geminiOnly() ? ':gemini-only-v1' : ''), $exam->updated_at, $exam->content, $exam->profile_snapshot, $exam->source_snapshot,
+                $userId, $examId, $session.':diversity-v1'.($this->geminiOnly() ? ':gemini-only-v1' : ''), $exam->updated_at, $exam->content, $exam->profile_snapshot, $exam->source_snapshot,
             ])));
             app(AssessmentScope::class)->validate($exam->subject, $exam->topics, $exam->source_snapshot);
             if (! $this->configured()) {
@@ -72,7 +72,7 @@ class AiService
                 }
             }
             $previous = Exam::ownedBy($userId)->where('class_id', $exam->class_id)->where('subject', $exam->subject)->where('topics', $exam->topics)->where('id', '!=', $examId)
-                ->when($exam->purpose === 'recovery', fn ($q) => $q->where('student_id', $exam->student_id), fn ($q) => $q->where('title', $exam->title))->orderBy('created_at')->pluck('content');
+                ->orderBy('created_at')->pluck('content');
             $exclude = [];
             foreach ($previous as $p) {
                 foreach ($p['questions'] ?? [] as $q) {
@@ -160,19 +160,17 @@ class AiService
                     }
                     $validator = app(ExamValidator::class);
                     $validator->validate($content, $exam->question_count, $objective);
-                    $seen = array_flip(array_map($validator->normalize(...), $exclude));
-                    $duplicates = array_values(array_filter(array_column($content['questions'], 'statement'),
-                        fn ($statement) => isset($seen[$validator->normalize($statement)])));
+                    $diversity = app(QuestionDiversity::class);
+                    $positions = $diversity->repeatedPositions($content['questions'], $exclude);
+                    $duplicates = array_map(fn ($i) => $content['questions'][$i]['statement'], $positions);
                     if ($duplicates && (!$regenerated || $this->geminiOnly()) && $provider === 'gemini') {
-                        $positions = array_keys(array_filter($content['questions'],
-                            fn ($q) => isset($seen[$validator->normalize($q['statement'])])));
                         $choices = count(array_filter($positions, fn ($i) => $content['questions'][$i]['type'] === 'objective'));
                         $repair = $context;
                         $repair['count'] = count($positions);
                         $repair['distribution'] = ['objective' => $choices, 'essay' => count($positions) - $choices];
                         $repair['exclude'] = array_values(array_unique([...$context['exclude'], ...array_column($content['questions'], 'statement')]));
                         $repair['repeated_statements'] = $duplicates;
-                        $repair['generation_feedback'] = 'Substitua SOMENTE os enunciados repetidos listados, com exatamente '.$repair['count'].' questões novas. Preserve os assuntos, fontes e tipos solicitados. Varie os dados e situações; não repita os enunciados de exclude. Não devolva a prova inteira.';
+                        $repair['generation_feedback'] = 'Substitua SOMENTE os enunciados repetidos ou muito similares listados, com exatamente '.$repair['count'].' questões novas. Preserve assuntos, fontes e tipos. Mude a tarefa, a representação ou o raciocínio exigido, adaptando o apoio ao perfil. Trocar apenas números, nomes ou sinônimos não basta. Não devolva a prova inteira.';
                         $replacement = $contract->prepare($ask('generation', $repair));
                         $validator->validate($replacement, count($positions), $choices);
                         // Agrupa por tipo para manter a distribuição e os pesos nas posições originais.
@@ -185,26 +183,30 @@ class AiService
                             $content['questions'][$position] = $q;
                         }
                         $validator->validate($content, $exam->question_count, $objective);
-                        $duplicates = array_values(array_filter(array_column($content['questions'], 'statement'),
-                            fn ($statement) => isset($seen[$validator->normalize($statement)])));
+                        $duplicates = array_map(fn ($i) => $content['questions'][$i]['statement'], $diversity->repeatedPositions($content['questions'], $exclude));
                     }
                     if ($duplicates) {
                         // A recuperação precisa saber quais enunciados foram repetidos, inclusive fora da amostra.
                         $context['repeated_statements'] = $duplicates;
-                        $validator->fail('Foram detectadas questões repetidas em outra prova.');
+                        $validator->fail('Foram detectadas questões repetidas ou muito similares em outra prova.');
                     }
                     $reportStage?->__invoke('reviewing');
                     // A segunda chamada confere matéria e tópicos. Ela não aprova a prova para download.
                     $reviewContext = ['subject' => $exam->subject, 'topics' => $exam->topics, 'education_level' => $grade,
-                        'instructions' => $content['instructions'], 'questions' => $content['questions']];
+                        'instructions' => $content['instructions'], 'questions' => $content['questions'],
+                        'check_diversity' => true, 'diversity_reference' => $diversity->references($content['questions'], $exclude)];
                     // O perfil é evidência para detectar desvio, nunca uma segunda fonte de conteúdo.
-                    $auditProfile = trim($context['profile']['difficulties'] ?? '') !== '' || trim($context['profile']['criteria'] ?? '') !== '';
+                    $auditProfile = trim($context['profile']['difficulties'] ?? '') !== '' || trim($context['profile']['criteria'] ?? '') !== '' || trim($context['profile']['level'] ?? '') !== '';
                     if ($auditProfile) $reviewContext['adaptation_profile'] = $context['profile'];
                     if ($sources) $reviewContext['sources'] = $sources;
                     if ($research) $reviewContext['external_research'] = $research['text'];
                     $review = $ask('review', $reviewContext);
                     $reviewContract = app(ExamReview::class);
                     $result = $reviewContract->result($review, $reviewContext);
+                    if (in_array($result, ['diversity', 'adaptation'], true)) {
+                        $context['repeated_statements'] = array_column($content['questions'], 'statement');
+                        $context['personalization_feedback'] = $reviewContract->message($result);
+                    }
                     if ($this->geminiOnly() && $result !== 'approved') {
                         $this->retryGeminiContent($context, $reviewContract->message($result));
                     }
@@ -222,7 +224,7 @@ class AiService
                         Log::warning('ai_review_rejected', ['reason' => $result, 'provider' => $provider, 'regenerated' => $regenerated]);
                         throw new RuntimeException($reviewContract->message($result));
                     }
-                    $context['generation_feedback'] = 'A revisão rejeitou a prova anterior ('.$result.'). Gere uma nova prova completa seguindo estritamente matéria, tópicos, cobertura e fontes permitidas. O perfil só adapta o apoio. Preserve a distribuição exigida.';
+                    $context['generation_feedback'] = 'A revisão rejeitou a prova anterior ('.$result.'): '.$reviewContract->message($result).' Gere uma nova prova completa seguindo matéria, tópicos, cobertura e fontes permitidas. Adapte o apoio ao perfil. Preserve a distribuição exigida.';
                 } catch (ValidationException $error) {
                     Log::warning('ai_content_invalid', ['provider' => $provider, 'reason' => collect($error->errors())->flatten()->first()]);
                     if ($this->geminiOnly()) $this->retryGeminiContent($context, (string) collect($error->errors())->flatten()->first());

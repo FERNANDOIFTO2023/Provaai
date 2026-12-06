@@ -85,7 +85,7 @@ class OllamaFallbackTest extends TestCase
         $this->travel(31)->seconds();
         $this->step($uid, $id);
         $this->assertSame([], $exam->fresh()->content['questions'], 'Geração não pode pular a revisão.');
-        $this->finishLocal(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [],
+        $this->finishLocal(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [],
             'profileScopePreserved' => true, 'offProfileScopeQuestions' => []]);
         $this->travel(31)->seconds();
         $this->step($uid, $id);

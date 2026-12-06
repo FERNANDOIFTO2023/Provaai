@@ -42,7 +42,7 @@ class GroqRecoveryTest extends TestCase
 
     private function review(array $changes = []): array
     {
-        return array_replace(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [],
+        return array_replace(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [],
             'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []], $changes);
     }
 
@@ -554,7 +554,7 @@ class GroqRecoveryTest extends TestCase
             $groq = str_contains($request->url(), 'groq.com');
             if (!isset($context['questions'])) return $this->response($this->content('Prova '.++$number));
             $this->assertSame('Cálculo 1', $context['adaptation_profile']['difficulties']);
-            return $this->response($groq ? $this->review() : ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []], $groq);
+            return $this->response($groq ? $this->review() : ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []], $groq);
         });
         for ($i = 0; $i < 30; $i++) (new GenerateBatchStep($first->user_id, $id))->handle(app(BatchService::class), app(AiService::class));
         $batch = ExamBatch::findOrFail($first->user_id);

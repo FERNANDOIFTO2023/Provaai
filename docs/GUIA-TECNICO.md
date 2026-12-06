@@ -63,12 +63,22 @@ conteúdo vazio ou igual à matéria quando não há texto de materiais, antes d
 fila, nas novas tentativas e no serviço de geração. A comparação ignora caixa,
 acentos, espaços e pontuação.
 
-Quando há dificuldades ou critérios, a revisão recebe `adaptation_profile`
+Quando há dificuldades, critérios ou nível de apoio, a revisão recebe `adaptation_profile`
 apenas com os campos pedagógicos e deve devolver `profileScopePreserved: true`
 e `offProfileScopeQuestions: []`. Parecer ausente, inválido ou negativo impede
 o salvamento. O fluxo normal usa a chamada de revisão existente. Falhas podem
 acionar a recuperação limitada descrita abaixo. Os testes de integração ficam
 em `AssessmentScopeTest.php` e `GroqRecoveryTest.php`.
+
+### Personalização e diversidade das questões
+
+O perfil ajusta linguagem, apoio e complexidade dentro de matéria, tópicos e fontes. A geração deve variar a tarefa, a representação ou o raciocínio, sem se limitar a trocar números, nomes ou palavras. Perfis semelhantes podem receber apoio semelhante; isso não exige mudar os conteúdos nem inventar características do aluno.
+
+`QuestionDiversity` compara enunciados com provas da mesma conta, turma, matéria e tópicos, independentemente do título ou do aluno. A triagem local detecta repetições literais e trocas numéricas com a mesma estrutura em cálculos ou problemas contextualizados. Vocabulário parecido sozinho não reprova uma questão. Uma referência próxima por questão segue à revisão, com orçamento de 12.000 caracteres e até 1.500 por referência; os trechos podem ser truncados. Questões da própria prova também entram na comparação. Essa busca é uma triagem, não uma garantia de exclusividade semântica absoluta.
+
+A chamada de revisão existente exige `distinctQuestions` e `similarQuestions`, além de `adaptationAppropriate` e `insufficientAdaptationQuestions` quando há perfil pedagógico. Ela distingue compartilhar a habilidade de repetir a tarefa. Campos ausentes ou inválidos não liberam o rascunho. O processamento em partes remapeia referências e posições, agrega os resultados e mantém a revisão global. Parecer negativo aciona a recuperação limitada já existente e preserva a prioridade de provedor e a cadência configuradas. Não há chamada obrigatória extra; referências aumentam a entrada, e correções podem demandar novas chamadas.
+
+Os checkpoints da geração usam a versão `diversity-v1` para não reutilizar pareceres anteriores ao novo contrato. Provas já preenchidas não são alteradas automaticamente. `QuestionDiversityTest.php` cobre cópias numéricas, tarefas diferentes no mesmo conteúdo, limites de contexto, personalização, nomes privados, recusa de parecer incompleto, referências entre títulos e remapeamento em partes. Testes com respostas simuladas validam o fluxo; a qualidade pedagógica final continua dependendo da revisão docente.
 
 Laravel envia matéria, tópicos, distribuição e perfil pedagógico, sem nome/e-mail do aluno. Gemini e Groq preservam as mesmas regras pedagógicas; exemplos negativos de questões anteriores são compactados no Groq para reduzir o consumo. Não há transferência de raciocínio interno. Falhas de rede, timeout, HTTP 400/401/403/404/408/5xx, JSON inválido, resposta vazia e truncamento do Gemini acionam uma tentativa da etapa no Groq, quando configurado. Recusas explícitas de segurança não são encaminhadas.
 

@@ -97,7 +97,7 @@ class ClassMaterialsTest extends TestCase
             $this->assertSame($this->text, $context['sources']['materials'][0]['text']);
             $this->assertFalse($context['sources']['allow_external']);
             $this->assertArrayNotHasKey('tools', $request->data());
-            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []] : $this->content();
+            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []] : $this->content();
             return Http::response(['candidates' => [['content' => ['parts' => [['text' => json_encode($result)]]]]]]);
         });
         app(AiService::class)->generate($exam->user_id, $exam->id);
@@ -112,7 +112,7 @@ class ClassMaterialsTest extends TestCase
         $sequence = Http::fakeSequence();
         foreach ([[], ['sourcesGrounded' => false, 'offSourceQuestions' => [1]]] as $extra) {
             $sequence->push(['candidates' => [['content' => ['parts' => [['text' => json_encode($this->content())]]]]]])
-                ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], ...$extra])]]]]]]);
+                ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [], ...$extra])]]]]]]);
         }
         foreach ([[], ['sourcesGrounded' => false, 'offSourceQuestions' => [1]]] as $extra) {
             $exam = $this->exam();
@@ -138,7 +138,7 @@ class ClassMaterialsTest extends TestCase
             $context = json_decode($request['contents'][0]['parts'][0]['text'], true);
             $this->assertTrue($context['sources']['allow_external']);
             $this->assertSame('Pesquisa externa sobre fotossíntese.', $context['external_research']);
-            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []] : $this->content();
+            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []] : $this->content();
             return Http::response(['candidates' => [['content' => ['parts' => [['text' => json_encode($result)]]]]]]);
         });
         app(AiService::class)->generate($exam->user_id, $exam->id);
@@ -239,7 +239,7 @@ class ClassMaterialsTest extends TestCase
             $context = json_decode($request['messages'][1]['content'], true);
             $this->assertFalse($context['sources']['allow_external']);
             $this->assertSame($this->text, $context['sources']['materials'][0]['text']);
-            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []] : $this->content();
+            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []] : $this->content();
             return Http::response(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => json_encode($result)]]]]);
         });
         $first = $this->exam();
@@ -264,7 +264,7 @@ class ClassMaterialsTest extends TestCase
             if (isset($context['questions'])) {
                 $this->assertSame($this->content()['questions'], $context['questions']);
                 if (++$reviewed < 3) return Http::response([], 503);
-                $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []];
+                $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []];
             } else {
                 $generated++;
                 $result = $this->content();

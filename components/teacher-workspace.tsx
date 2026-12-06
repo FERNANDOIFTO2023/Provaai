@@ -2330,8 +2330,8 @@ export default function TeacherWorkspace({
               </div>
               <p className="helper-note">
                 Confira correção, adequação e diferenças entre alunos. A
-                verificação automática atual detecta repetições exatas; a
-                revisão de semelhanças é docente.
+                geração confere repetições, semelhanças e adaptação ao perfil;
+                a revisão pedagógica final continua sendo do professor.
               </p>
               <div className="dialog-actions wrap">
                 {exam.status === 'approved' ? (

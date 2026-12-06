@@ -81,7 +81,7 @@ class AiTest extends TestCase
                 $this->assertSame('Segunda questão substituta', $ctx['questions'][7]['statement']);
                 $this->assertSame($questions[1]['statement'], $ctx['questions'][1]['statement']);
                 $this->assertSame('Instrução do professor.', $ctx['instructions']);
-                $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []];
+                $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => []];
             }
             return Http::response(['candidates' => [['content' => ['parts' => [['text' => json_encode($result)]]]]]]);
         });
@@ -122,7 +122,7 @@ class AiTest extends TestCase
             $context = json_decode($request['contents'][0]['parts'][0]['text'], true);
             if (isset($context['questions'])) {
                 $this->assertSame($content['questions'], $context['questions']);
-                $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []];
+                $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []];
             } else {
                 $this->assertStringContainsString('LaTeX', $request['systemInstruction']['parts'][0]['text']);
                 $result = $content;
@@ -151,7 +151,7 @@ class AiTest extends TestCase
                 if (isset($context['questions'])) {
                     $this->assertSame('\\(5\\)', $context['questions'][0]['answer']);
                     $this->assertArrayNotHasKey('answerIndex', $context['questions'][0]);
-                    $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []];
+                    $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []];
                 } else {
                     $this->assertSame(4, $request['generationConfig']['responseJsonSchema']['properties']['questions']['items']['properties']['options']['minItems']);
                     $result = $raw;
@@ -179,7 +179,7 @@ class AiTest extends TestCase
             $this->assertStringNotContainsString('OLD QUESTIONS', $request->body());
             $this->assertStringContainsString('googleapis.com', $request->url());
             $context = json_decode($request['contents'][0]['parts'][0]['text'], true);
-            $content = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []] : $this->content();
+            $content = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []] : $this->content();
 
             return Http::response(['candidates' => [['finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode($content)]]]]]]);
         });
@@ -207,7 +207,7 @@ class AiTest extends TestCase
             }$reviewed++;
             $this->assertSame($this->content()['questions'], $context['questions']);
 
-            return Http::response(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => json_encode(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []])]]]]);
+            return Http::response(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => json_encode(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []])]]]]);
         });
         app(AiService::class)->generate($e->user_id, $e->id);
         $this->assertSame(1, $generated);
@@ -221,7 +221,7 @@ class AiTest extends TestCase
         $exam = $this->exam();
         $response = fn ($data) => ['candidates' => [['content' => ['parts' => [['text' => json_encode($data)]]]]]];
         Http::fakeSequence()->pushStatus(503)->push($response($this->content()))
-            ->push($response(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []]));
+            ->push($response(['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []]));
         $saved = app(AiService::class)->generate($exam->user_id, $exam->id);
         $this->assertSame($this->content()['questions'], $saved->content['questions']);
         Http::assertSentCount(3);
@@ -247,7 +247,7 @@ class AiTest extends TestCase
         config(['provaai.gemini_key' => 'test']);
         $e = $this->exam();
         Http::fakeSequence()->push(['candidates' => [['content' => ['parts' => [['text' => json_encode($this->content())]]]]]])
-            ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode(['aligned' => false, 'offTopicQuestions' => [1], 'missingTopics' => []])]]]]]]);
+            ->push(['candidates' => [['content' => ['parts' => [['text' => json_encode(['aligned' => false, 'offTopicQuestions' => [1], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []])]]]]]]);
         try {
             app(AiService::class)->generate($e->user_id, $e->id);
             $this->fail('Expected failure');
@@ -273,7 +273,7 @@ class AiTest extends TestCase
             $batch->refresh();
             $this->assertSame($reviewing ? 'reviewing' : 'generating', $batch->stage);
             $this->assertSame(0, $batch->completed);
-            $result = $reviewing ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []] : $this->content();
+            $result = $reviewing ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []] : $this->content();
 
             return Http::response(['candidates' => [['content' => ['parts' => [['text' => json_encode($result)]]]]]]);
         });
@@ -300,7 +300,7 @@ class AiTest extends TestCase
         Http::fake(function ($request) {
             if (!str_contains($request->url(), 'groq.com')) return Http::response([], 503);
             $context = json_decode($request['messages'][1]['content'], true);
-            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []] : $this->content();
+            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []] : $this->content();
             return Http::response(['choices' => [['finish_reason' => 'stop', 'message' => ['content' => json_encode($result)]]]]);
         });
         (new GenerateBatchStep($exam->user_id, $id))->handle($service, app(AiService::class));

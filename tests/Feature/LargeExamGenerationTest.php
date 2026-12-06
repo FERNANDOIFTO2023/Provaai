@@ -58,7 +58,7 @@ class LargeExamGenerationTest extends TestCase
 
     private function review(): array
     {
-        return ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [],
+        return ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [],
             'profileScopePreserved' => true, 'offProfileScopeQuestions' => []];
     }
 

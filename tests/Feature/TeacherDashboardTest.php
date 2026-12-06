@@ -122,7 +122,7 @@ class TeacherDashboardTest extends TestCase
         Http::fake(function ($r) {
             if (str_contains($r->url(), 'googleapis')) return Http::response([], 503);
             $context = json_decode($r['messages'][1]['content'], true);
-            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []] : $this->content();
+            $result = isset($context['questions']) ? ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []] : $this->content();
             return Http::response(['usage' => ['prompt_tokens' => 100, 'completion_tokens' => 50, 'total_tokens' => 150], 'choices' => [['finish_reason' => 'stop', 'message' => ['content' => json_encode($result)]]]]);
         });
         app(AiService::class)->generate($this->teacher->id, $exam->id);

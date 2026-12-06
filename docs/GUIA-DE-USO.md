@@ -64,6 +64,12 @@ mais detalhes antes da geração, sem consumir a API. Informe, por exemplo,
 delimitar o assunto dentro da matéria. Uma prova cuja revisão identifique
 desvio pelo perfil não tem as questões salvas; o rascunho permanece disponível.
 
+### Como conferir a personalização
+
+A personalização deve aparecer no apoio, na linguagem, na complexidade e nas tarefas, mantendo os conteúdos solicitados. Trocar somente números, nomes ou a ordem das alternativas não é suficiente. A geração compara referências de outras provas da turma e confere a adaptação ao perfil durante a revisão automática. Necessidades sem relação com a matéria são ignoradas. Se o cadastro trouxer critérios específicos, como instruções curtas ou resolução em etapas, a IA terá orientações mais claras para adaptar a avaliação.
+
+Essa conferência não garante que todas as questões sejam semanticamente exclusivas. Os alunos estudam os mesmos conteúdos e podem compartilhar habilidades; confira se as tarefas e o apoio são adequados a cada um. Provas antigas não são reescritas por essa mudança, e a revisão do professor continua necessária.
+
 ### Quando a geração precisa de recuperação
 
 Com a reserva Groq configurada no servidor, falhas técnicas do Gemini passam

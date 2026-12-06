@@ -111,7 +111,7 @@ class ImportedStudentGenerationTest extends TestCase
             }
             if (isset($context['questions'])) {
                 $this->assertCount(($context['review_scope'] ?? '') === 'question_slice' ? 5 : 10, $context['questions']);
-                $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => []];
+                $result = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [], 'sourcesGrounded' => true, 'offSourceQuestions' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => []];
             } else {
                 $generationCalls++;
                 $this->assertSame($purpose === 'recovery' ? 'Prova individual' : 'Prova coletiva', $context['purpose']);

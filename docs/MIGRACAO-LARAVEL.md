@@ -10,6 +10,16 @@ A produção e a homologação da AWS usam bancos, volumes de documentos e chave
 
 ## Histórico de alterações
 
+### 06/12/2026 — Diversidade e adaptação das questões
+
+A verificação anterior bloqueava repetições textuais, enquanto a revisão do perfil verificava somente desvio de conteúdo. Isso permitia questões parecidas e avaliações com pouca adaptação observável. A comparação também dependia do título nas provas coletivas e do aluno nas individuais.
+
+Adicionada triagem de cópias numéricas e comparação de referências da mesma turma, matéria e tópicos, sem depender do título. A revisão existente passou a exigir parecer de diversidade e adequação ao perfil, preservando a prioridade dos conteúdos e materiais. Prompts orientam tarefas distintas e apoio pedagógico observável; variação apenas cosmética não basta. O fluxo em partes agrega os novos campos, e checkpoints antigos não são reutilizados. Sem nova chamada obrigatória de revisão; correções ainda respeitam cotas, prazos e limites de recuperação.
+
+Validação local com provas e respostas simuladas, sem alterar as trinta provas já salvas, credenciais ou configuração de produção. A conferência não promete exclusividade semântica absoluta e não substitui revisão docente. Alteração local, sem commit, push ou deploy.
+
+Passaram 126 testes focados, com 6.372 asserções, incluindo lotes de trinta alunos, recuperação Gemini, reserva Groq/Ollama, materiais e contratos de revisão. Checagem TypeScript e build concluídos. Três testes de integração de cálculo e leitura real de documentos não passaram no contêiner PHP isolado, que não dispõe dos executáveis Python/Node; ficaram fora dessa rodada focada. Esses três precisam de nova execução no ambiente completo de CI. Não houve chamada real aos provedores para medir a qualidade pedagógica desta alteração.
+
 ### 06/12/2026 — Exclusão em lote antes da revisão
 
 A seleção dentro das pastas passou a incluir provas em revisão. O botão **Excluir selecionadas** abre a lista e a quantidade de provas, exigindo **Excluir** ou **excluir** antes de confirmar. A seleção continua limitada à pasta e aos filtros atuais. Downloads permanecem bloqueados quando houver rascunhos selecionados.

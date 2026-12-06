@@ -94,12 +94,17 @@ abstract class ExamPartsService
         }
         $contract = app(ExamReview::class);
         $combined = ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => []];
-        if (isset($context['adaptation_profile'])) $combined += ['profileScopePreserved' => true, 'offProfileScopeQuestions' => []];
+        if (isset($context['adaptation_profile'])) $combined += ['profileScopePreserved' => true, 'offProfileScopeQuestions' => [],
+            'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => []];
+        if (!empty($context['check_diversity'])) $combined += ['distinctQuestions' => true, 'similarQuestions' => []];
         if (isset($context['sources']) && empty($context['sources']['allow_external'])) $combined += ['sourcesGrounded' => true, 'offSourceQuestions' => []];
         $size = min($this->partSize(), count($questions) - 1);
         for ($offset = 0; $offset < count($questions);) {
             $part = $context;
             $part['questions'] = array_slice($questions, $offset, $size);
+            if (isset($context['diversity_reference'])) $part['diversity_reference'] = array_values(array_map(
+                fn ($pair) => [...$pair, 'question' => $pair['question'] - $offset],
+                array_filter($context['diversity_reference'], fn ($pair) => $pair['question'] > $offset && $pair['question'] <= $offset + count($part['questions']))));
             $part['review_scope'] = 'question_slice';
             try { $review = $this->request('review', $part, $uid, $remaining, $progress); }
             catch (AiRequestTooLarge $e) {
@@ -108,10 +113,10 @@ abstract class ExamPartsService
                 continue;
             }
             if ($contract->result($review, $part) === 'incomplete') return [];
-            foreach (['aligned', 'profileScopePreserved', 'sourcesGrounded'] as $key) {
+            foreach (['aligned', 'profileScopePreserved', 'sourcesGrounded', 'adaptationAppropriate', 'distinctQuestions'] as $key) {
                 if (isset($combined[$key])) $combined[$key] = $combined[$key] && $review[$key];
             }
-            foreach (['offTopicQuestions', 'offProfileScopeQuestions', 'offSourceQuestions'] as $key) {
+            foreach (['offTopicQuestions', 'offProfileScopeQuestions', 'offSourceQuestions', 'insufficientAdaptationQuestions', 'similarQuestions'] as $key) {
                 if (isset($combined[$key])) array_push($combined[$key], ...array_map(fn ($position) => $position + $offset, $review[$key]));
             }
             array_push($combined['missingTopics'], ...$review['missingTopics']);

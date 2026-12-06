@@ -40,7 +40,7 @@ class AssessmentScopeTest extends TestCase
 
     private function approved(): array
     {
-        return ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'sourcesGrounded' => true,
+        return ['aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [], 'sourcesGrounded' => true,
             'offSourceQuestions' => [], 'profileScopePreserved' => true, 'offProfileScopeQuestions' => []];
     }
 
@@ -143,7 +143,7 @@ class AssessmentScopeTest extends TestCase
             'answer' => 'Duas vezes x.', 'objective' => 'Aplicar derivação', 'points' => 10];
         $response = fn ($value) => ['candidates' => [['content' => ['parts' => [['text' => json_encode($value)]]]]]];
         Http::fakeSequence()->push($response($wrong))->push($response([
-            'aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], ...$audit,
+            'aligned' => true, 'offTopicQuestions' => [], 'missingTopics' => [], 'distinctQuestions' => true, 'similarQuestions' => [], 'adaptationAppropriate' => true, 'insufficientAdaptationQuestions' => [], ...$audit,
         ]));
         try {
             app(AiService::class)->generate($exam->user_id, $exam->id);
