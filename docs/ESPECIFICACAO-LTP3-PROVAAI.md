@@ -7,11 +7,11 @@ Professor: Marcos Raimundo
 Equipe: Fernando de Paula Matos, Vinicius Celestino, João Francisco e Gabriel Gutemberg
 Paraíso do Tocantins — 2026
 
-Revisão documental: 02/12/2026. Base funcional: código e registros de validação disponíveis até esta data.
+Revisão documental: 07/12/2026. Base funcional: código e registros de validação disponíveis até esta data.
 
 # 1. HISTÓRICO DE ALTERAÇÕES
 
-O quadro reúne as principais mudanças de escopo, interface e implementação até 02/12/2026. Os registros anteriores à migração foram agrupados por período de desenvolvimento. A indicação 1.x identifica essa fase do projeto, sem atribuir um número de lançamento a cada ajuste. A versão 2.0 corresponde à migração para Laravel e às correções posteriores; as novas linhas não representam lançamentos adicionais.
+O quadro reúne as principais mudanças de escopo, interface e implementação até 07/12/2026. Os registros anteriores à migração foram agrupados por período de desenvolvimento. A indicação 1.x identifica essa fase do projeto, sem atribuir um número de lançamento a cada ajuste. A versão 2.0 corresponde à migração para Laravel e às correções posteriores; as novas linhas não representam lançamentos adicionais.
 
 O início do desenvolvimento é estimado em 04/11/2026, conforme a lembrança da equipe e o registro inicial da documentação. O primeiro commit disponível é de 05/11/2026; por isso, a data de início deve ser lida como aproximada.
 
@@ -54,6 +54,7 @@ O início do desenvolvimento é estimado em 04/11/2026, conforme a lembrança da
 | 01/12/2026 | 2.0 | Revisão da interface: navegação lateral sem faixa superior, filtros sem ícone de confirmação, busca pelo início do nome e seleção individual somente após digitar. Resultados responsivos na largura do painel. | Equipe |
 | 01/12/2026 | 2.0 | Níveis pedagógicos com texto e cor, capas de turmas com proporção 2,5:1 e filtros separados de mês e ano. Atualização dos guias, requisitos e PDFs, preservando a capa institucional. Validação local; sem nova publicação nesta revisão. | Equipe |
 | 02/12/2026 | 2.0 | Atualização do kit Figma com a interface publicada: navegação lateral, cores, buscas, painel do professor e estados de aprovação. Organização de 14 quadros desktop, 13 mobile e 17 formulários e estados. Revisão da redação dos guias e relatórios, com sincronização do PDF acadêmico. | Equipe |
+| 04/12/2026 | 2.0 | Correção da rejeição do esquema de geração pelo Gemini para provas longas. O limite externo de tamanho do array foi retirado da solicitação ao provedor; a validação local continua exigindo a quantidade, a distribuição e a integridade exatas antes de salvar. Teste sintético real do Gemini gerou e revisou uma prova de 30 questões. | Equipe |
 
 Responsáveis pelo projeto: Fernando de Paula Matos, Vinicius Celestino, João Francisco e Gabriel Gutemberg. Professor: Marcos Raimundo. O quadro registra as entregas do projeto de forma conjunta, sem atribuir tarefas individuais não documentadas.
 
@@ -252,6 +253,10 @@ Na verificação de 30/11/2026, executamos 113 testes Laravel com 1.058 verifica
 Os detalhes estão em [Geração de alunos importados](relatorios/2026-11-30-geracao-alunos-importados.md), [Importação entre turmas](relatorios/2026-11-28-importacao-aluno-cadastrado/README.md), [Painel do professor](relatorios/2026-11-27-painel-professor-figma.md) e [Pastas diárias](relatorios/2026-11-27-pastas-diarias-provas-coletivas.md). A inspeção de 27/11 confirmou a nova interface do painel em produção. Esta atualização documental não é uma nova inspeção dos provedores ou da infraestrutura.
 
 Na validação local de 01/12/2026, passaram 70 testes frontend, 31 cenários de navegação, TypeScript e build. Os cenários usam demonstração ou respostas de API simuladas, incluindo larguras de 1440, 375 e 320 pixels. A prévia confirmou a retirada da faixa superior e a abertura e o fechamento do menu. Não foi feita nova inspeção de produção, banco, entrega de e-mail ou provedores de IA. O build mantém o aviso de bundle maior que 500 kB.
+
+Na validação de 04/12/2026, identificamos no registro de produção que o Gemini respondia HTTP 400 à solicitação de 30 questões porque o esquema JSON, com limites exatos no array externo e tipos de questão distintos, produzia restrições demais para o serviço. A remoção desses dois limites externos foi aceita pela API; a distribuição e a quantidade seguem conferidas no servidor antes de persistir qualquer rascunho. Em uma chamada posterior, o Gemini gerou 30 questões inéditas para um contexto sintético em 10,69 segundos; a validação local confirmou 15 objetivas e 15 discursivas, e a revisão do conteúdo retornou alinhada em 4,36 segundos. Uma primeira tentativa recebeu HTTP 503 por alta demanda; a repetição concluiu. Esse teste não alterou provas de usuários nem representa carga de 30 alunos ou garantia de disponibilidade.
+
+Na suíte local do backend, passaram 146 testes com 2.729 verificações em 40,40 segundos, executada com limite de memória de 512 MB devido ao consumo de um teste preexistente de importação ZIP. Os novos cenários simulados cobrem lotes de 30 alunos com 30 questões, verificação de distribuição, respostas excedentes e recuperação. O teste contra o Gemini foi uma chamada sintética separada e não equivale a produção de provas para a turma. O ajuste permanece local para revisão; não foi feito commit nem nova publicação na AWS. Consulte o [relatório da correção do esquema Gemini](relatorios/2026-12-04-correcao-esquema-gemini.md) e os [resultados completos da suíte](relatorios/2026-12-04-correcao-esquema-gemini-tests.txt).
 
 [Relatório da revisão de interface](relatorios/2026-12-01-remocao-faixa-superior.md) e [documentação consolidada](relatorios/2026-12-01-atualizacao-documentacao.md).
 
